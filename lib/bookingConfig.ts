@@ -120,3 +120,20 @@ export function listBookingTimesFor(
   }
   return out;
 }
+
+// Plain-language pieces for server-rendered copy (venue pages, /booking FAQ),
+// so what crawlers read always matches the live config.
+export function bookingTimesText(
+  cfg: Pick<BookingConfig, 'start_hhmm' | 'end_hhmm' | 'step_min'>,
+): string {
+  return `any ${cfg.step_min}-minute time between ${formatBookingTime(cfg.start_hhmm)} and ${formatBookingTime(cfg.end_hhmm)}`;
+}
+
+export function priorityWindowsText(cfg: Pick<BookingConfig, 'priority_windows'>): string {
+  return cfg.priority_windows.map((w) => w.label).join(' and ');
+}
+
+/** True when this config gives the Exclusive-window bill discount. */
+export function hasPriorityDiscount(cfg: Pick<BookingConfig, 'discount_percent' | 'priority_windows'>): boolean {
+  return cfg.discount_percent > 0 && cfg.priority_windows.length > 0;
+}

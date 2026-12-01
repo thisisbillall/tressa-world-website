@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { pool } from '@/lib/db';
 import { getBookingConfig } from '@/lib/bookingConfigDb';
 import { guardDbConfigured, jsonError } from '@/lib/apiError';
@@ -100,6 +101,9 @@ export async function PATCH(
     );
     if (rowCount === 0) return NextResponse.json({ success: false, error: 'Venue row not found — run sql/011_booking_config.sql' }, { status: 404 });
     const cfg = await getBookingConfig(params.venue as any);
+    // These pages print the booking times, fee and windows (cached for an
+    // hour); refresh them now so a change here shows up straight away.
+    for (const path of ['/booking', '/sky', '/soul', '/unwind']) revalidatePath(path);
     return NextResponse.json({ success: true, data: cfg });
   } catch (e) {
     return jsonError(e);

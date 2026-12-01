@@ -6,6 +6,7 @@
 
 import { queryMany, queryOne } from './db';
 import {
+  FALLBACK_CONFIG,
   normaliseConfigRow,
   type BookingConfig,
   type BookingVenue,
@@ -29,4 +30,18 @@ export async function listBookingConfigs(): Promise<BookingConfig[]> {
     `SELECT ${SELECT_COLS} FROM booking_config ORDER BY venue ASC`,
   );
   return rows.map(normaliseConfigRow);
+}
+
+// For server-rendered pages: the venue's live config, or the static fallback
+// when the database isn't configured or can't be reached (e.g. during a build
+// without DB access), so a page never fails to render over it.
+export async function getBookingConfigOrFallback(venue: BookingVenue): Promise<BookingConfig> {
+  const fallback: BookingConfig = { ...FALLBACK_CONFIG, venue };
+  if (!process.env.DATABASE_URL) return fallback;
+  try {
+    return (await getBookingConfig(venue)) ?? fallback;
+  } catch (err) {
+    console.error('[bookingConfig]', venue, (err as Error)?.message || err);
+    return fallback;
+  }
 }

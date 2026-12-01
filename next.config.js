@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
+const NOINDEX = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
+
 const nextConfig = {
   reactStrictMode: true,
   images: {
@@ -10,6 +12,18 @@ const nextConfig = {
       { protocol: 'https', hostname: 'images.unsplash.com' },
       { protocol: 'https', hostname: 'plus.unsplash.com' }
     ]
+  },
+  // Staff pages, personal payment / QR links and the API never belong in
+  // search results. Pages also set robots metadata; the header covers API
+  // responses and anything rendered before the page's metadata.
+  async headers() {
+    return [
+      { source: '/admin/:path*', headers: NOINDEX },
+      { source: '/internal/:path*', headers: NOINDEX },
+      { source: '/pay/:path*', headers: NOINDEX },
+      { source: '/booking/qr/:path*', headers: NOINDEX },
+      { source: '/api/:path*', headers: NOINDEX }
+    ];
   },
   // Digital menu: a static app in public/menu with one page per space, for the
   // table QR codes (?table=12 marks the table). Each space reads its own menu

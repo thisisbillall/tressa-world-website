@@ -11,10 +11,7 @@ import {
   localBusinessSchema,
   restaurantSchema,
   hotelSchema,
-  menuSchema,
-  faqSchema,
-  servicesSchema,
-  DEFAULT_FAQS
+  servicesSchema
 } from '@/lib/jsonld';
 
 const poppins = Poppins({
@@ -105,9 +102,14 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   other: {
     'geo.region': `${SITE.business.country}-${SITE.business.region}`,
-    'geo.placename': `${SITE.business.city}, ${SITE.business.regionName}`,
-    'geo.position': `${SITE.business.latitude};${SITE.business.longitude}`,
-    ICBM: `${SITE.business.latitude}, ${SITE.business.longitude}`,
+    'geo.placename': `${SITE.business.neighborhood}, ${SITE.business.city}, ${SITE.business.regionName}`,
+    // Coordinates only once lib/seo.ts has the real map pin.
+    ...(SITE.business.latitude != null && SITE.business.longitude != null
+      ? {
+          'geo.position': `${SITE.business.latitude};${SITE.business.longitude}`,
+          ICBM: `${SITE.business.latitude}, ${SITE.business.longitude}`,
+        }
+      : {}),
     'DC.title': title,
     'DC.type': 'Service',
     'DC.format': 'text/html',
@@ -138,8 +140,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       localBusinessSchema(),
       restaurantSchema(),
       hotelSchema(),
-      menuSchema(),
-      faqSchema(DEFAULT_FAQS),
+      // The site-wide FAQ and menu blocks live on the home page only
+      // (app/page.tsx): Google expects at most one FAQPage per page, and the
+      // venue and booking pages carry their own.
       ...servicesSchema()
     ]
   };
