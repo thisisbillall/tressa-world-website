@@ -17,7 +17,7 @@ import ScrollProgress from '@/components/ScrollProgress';
 import StatsCounter from '@/components/StatsCounter';
 import RooftopNight from '@/components/RooftopNight';
 import { SITE, fullAddress } from '@/lib/seo';
-import { breadcrumbSchema } from '@/lib/jsonld';
+import { breadcrumbSchema, faqSchema, menuSchema, DEFAULT_FAQS } from '@/lib/jsonld';
 
 export const metadata: Metadata = {
   title: `${SITE.name} — Rooftop Lounge, Family Restaurant, Bar & Luxury Suites in Pune`,
@@ -37,6 +37,8 @@ export default function Home() {
     '@context': 'https://schema.org',
     '@graph': [
       breadcrumbSchema([{ name: 'Home', url: SITE.url }]),
+      menuSchema(),
+      faqSchema(DEFAULT_FAQS),
       {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
@@ -114,7 +116,7 @@ export default function Home() {
           TRESSA World is Pune&apos;s premier luxury hospitality destination, combining a rooftop
           lounge, a fine-dining family restaurant, a signature bar and a collection of curated
           luxury suites under one address in {SITE.business.neighborhood}. Book a table online at
-          our restaurant, rooftop or bar with four daily time slots from 12 PM to midnight, or
+          our restaurant, rooftop or bar for any 15-minute time from 11 AM to midnight, or
           reserve a luxury suite with instant confirmation.
         </p>
         <h3>Services &amp; Experiences</h3>
@@ -122,14 +124,14 @@ export default function Home() {
           <li>Rooftop lounge reservations in {SITE.business.city}</li>
           <li>Family restaurant table booking with live availability</li>
           <li>Signature bar and craft cocktail reservations</li>
-          <li>Luxury suite bookings — Royal, Garden and Heritage categories</li>
+          <li>Luxury suite bookings at Aura Suites — Celebration Suite, Delight Suite and Grand Suite</li>
           <li>Private dining, banquets, weddings and corporate events</li>
           <li>Romantic dinners, anniversary celebrations and birthday parties</li>
         </ul>
         <h3>Cuisines</h3>
         <p>{SITE.business.servesCuisine.join(', ')}</p>
-        <h3>Booking Time Slots</h3>
-        <p>12:00 PM – 3:00 PM · 3:00 PM – 5:00 PM · 5:00 PM – 8:00 PM · 8:00 PM – 12:00 AM</p>
+        <h3>Booking Times</h3>
+        <p>Any 15-minute time from 11:00 AM to 12:00 AM</p>
         <h3>Location</h3>
         <address>{fullAddress()}</address>
         <h3>Contact</h3>

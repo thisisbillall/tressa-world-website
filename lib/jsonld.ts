@@ -1,23 +1,14 @@
-import { SITE, fullAddress } from './seo';
+import { SITE, geoSchema, postalAddressSchema } from './seo';
+import { HOME_FAQS } from './faqs';
 
 const base = SITE.url;
 const ogImageAbs = `${base}${SITE.ogImage}`;
 const logoAbs = `${base}/brand/tressa-logo-horizontal.png`;
 
-const postalAddress = {
-  '@type': 'PostalAddress',
-  streetAddress: SITE.business.street,
-  addressLocality: SITE.business.city,
-  addressRegion: SITE.business.regionName,
-  postalCode: SITE.business.postal,
-  addressCountry: SITE.business.country
-};
+const postalAddress = postalAddressSchema();
 
-const geo = {
-  '@type': 'GeoCoordinates',
-  latitude: SITE.business.latitude,
-  longitude: SITE.business.longitude
-};
+// undefined until lib/seo.ts has the real map pin; JSON.stringify drops it.
+const geo = geoSchema();
 
 const hoursSpec = SITE.business.openingHours.map((h) => ({
   '@type': 'OpeningHoursSpecification',
@@ -264,17 +255,8 @@ export function faqSchema(faqs: { q: string; a: string }[]) {
   };
 }
 
-export const DEFAULT_FAQS = [
-  { q: 'How do I book a table at TRESSA?', a: 'Use the Book page to pick your venue (Soul · Restaurant, Sky · Rooftop, or Unwind · Bar), choose any 15-minute time between 3:00 PM and 11:00 PM, and confirm with your contact details. You pay a flat ₹99 booking charge online and receive a QR + booking code by SMS.' },
-  { q: 'What time slots are available for table reservations?', a: 'Pick any 15-minute time between 3:00 PM and 11:00 PM. Exclusive priority windows (3:00 PM – 7:00 PM and 10:00 PM – 11:00 PM) unlock 10% off the total bill via Tressa Pay; other times are Premium and reserve the slot at the same ₹99 booking charge.' },
-  { q: 'How much is the booking charge?', a: '₹99 per reservation — the only thing you pay online to book. The full ₹99 is redeemed against your total billing at the venue, so you pay nothing extra to reserve.' },
-  { q: 'Is there a cover charge?', a: 'Only at Sky (Rooftop). A per-guest cover charge applies at Sky and is added to your menu bill at the venue — it is not collected at booking time. Soul (Restaurant) and Unwind (Bar) have no cover charge.' },
-  { q: 'Can I book a luxury suite online?', a: 'Aura · Luxury Suites are currently under development. Suite bookings will open soon — meanwhile, dining, rooftop and bar reservations are live.' },
-  { q: 'Where is TRESSA World located?', a: `${SITE.name} is located at ${fullAddress()}.` },
-  { q: 'Do you host private events or banquets?', a: 'Yes. We host private dining, corporate events, weddings and banquet bookings. Get in touch through our contact details or call our reservations team for a tailored proposal.' },
-  { q: 'Is TRESSA World family friendly?', a: 'Absolutely. Soul, our family restaurant, is designed for guests of all ages, with a dedicated kids menu, high chairs and a warm, welcoming atmosphere.' },
-  { q: 'Do you have vegetarian and vegan options?', a: 'Yes — the menu features an extensive selection of vegetarian, vegan and gluten-free dishes across Indian, Continental, Pan-Asian and Mediterranean cuisines.' }
-];
+// The home page FAQ, the same list the visible FAQ section shows (lib/faqs.ts).
+export const DEFAULT_FAQS = HOME_FAQS.map(({ q, a }) => ({ q, a }));
 
 export function menuSchema() {
   return {

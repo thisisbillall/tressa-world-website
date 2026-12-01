@@ -1,7 +1,16 @@
 'use client';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { useSiteContent } from '@/lib/siteContent';
+import Link from 'next/link';
+import { useSiteContent, type SpaceEdit } from '@/lib/siteContent';
+
+// Each space's own page (address, hours, booking).
+const SPACE_PAGE: Record<SpaceEdit['id'], string> = {
+  rooftop: '/sky',
+  restaurant: '/soul',
+  bar: '/unwind',
+  suites: '/suites',
+};
 
 export default function Spaces() {
   const [content] = useSiteContent();
@@ -43,6 +52,11 @@ export default function Spaces() {
               className="object-cover img-enhance transition-transform duration-[900ms] ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-110"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+            {SPACE_PAGE[s.id] && (
+              <Link href={SPACE_PAGE[s.id]} className="absolute inset-0 z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
+                <span className="sr-only">{s.name}: {s.id === 'suites' ? 'rooms, rates and booking' : 'hours and booking'}</span>
+              </Link>
+            )}
 
             <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8 z-10 transition-transform duration-500 group-hover:-translate-y-3">
               <p className="text-[10px] tracking-[0.35em] text-cream/60">{s.num}</p>

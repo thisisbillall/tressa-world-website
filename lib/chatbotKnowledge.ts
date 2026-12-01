@@ -26,7 +26,7 @@ const FACTS = `
 4. Aura (Luxury Suites) — "Rest, re-imagined." Curated luxury rooms. Rooms are LIVE and bookable online now (10 premium rooms). Book at /suites.
 
 ## Location & Contact
-- Address: Tressa Restaurant and Suites, Jarvari Rd, Pimple Saudagar, Pimpri-Chinchwad, Maharashtra 411027 (Pune, India)
+- Address: ${fullAddress()} (Pune, India)
 - Phone / WhatsApp: ${b.phone}
 - Email: ${SITE.business.email}
 - Instagram: https://www.instagram.com/tressa.experience
@@ -34,8 +34,8 @@ const FACTS = `
 
 ## Hours
 - Restaurant (Soul): 11:00 – 23:30 (until 00:30 on Fri & Sat)
-- The Sky (Rooftop): 17:00 – 01:00 daily
-- Unwind (Bar): 18:00 – 01:00 daily
+- The Sky (Rooftop): 11:00 – 00:00 (11 AM – 12 midnight) daily
+- Unwind (Bar): 11:00 – 00:00 (11 AM – 12 midnight) daily
 - Reception: 24/7
 
 ## Cuisine

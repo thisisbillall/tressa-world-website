@@ -1,5 +1,6 @@
 'use client';
 import { Instagram, Facebook, Twitter, Mail, Phone, MapPin } from 'lucide-react';
+import Link from 'next/link';
 import { useSiteContent } from '@/lib/siteContent';
 
 export default function Footer() {
@@ -26,10 +27,16 @@ export default function Footer() {
         <div>
           <p className="text-[10px] tracking-[0.3em] uppercase text-gold mb-5">Explore</p>
           <ul className="space-y-3 text-sm">
-            {['About', 'Spaces', 'Menu', 'Suites'].map((l) => (
-              <li key={l}><a href={`#${l.toLowerCase()}`} className="hover:text-gold transition-colors">{l}</a></li>
+            {[
+              { href: '/sky', label: 'The Sky · Rooftop' },
+              { href: '/soul', label: 'Soul · Restaurant' },
+              { href: '/unwind', label: 'Unwind · Bar' },
+              { href: '/suites', label: 'Aura Suites' },
+              { href: '/#about', label: 'About' },
+            ].map((l) => (
+              <li key={l.href}><Link href={l.href} className="hover:text-gold transition-colors">{l.label}</Link></li>
             ))}
-            <li><a href="/booking" className="hover:text-gold transition-colors">Priority Booking</a></li>
+            <li><Link href="/booking" className="hover:text-gold transition-colors">Priority Booking</Link></li>
             <li><a href="/terms" className="hover:text-gold transition-colors">Terms &amp; Refund Policy</a></li>
           </ul>
         </div>

@@ -117,25 +117,31 @@ function autoDownloadInvoice(ref: string) {
 }
 
 /* ================================================================ page */
-export default function SuitesClient() {
-  const [types, setTypes] = useState<SuiteType[] | null>(null);
+// initialTypes: the room types as rendered on the server (app/suites/page.tsx),
+// so the cards are in the HTML for crawlers and first paint. The client still
+// refetches with today's dates for live availability.
+export default function SuitesClient({ initialTypes = null }: { initialTypes?: SuiteType[] | null }) {
+  const [types, setTypes] = useState<SuiteType[] | null>(initialTypes);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [checkIn, setCheckIn] = useState(todayISO());
   const [checkOut, setCheckOut] = useState(addDaysISO(todayISO(), 1));
   const [selectedName, setSelectedName] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [showLoader, setShowLoader] = useState(true);
+  // The live availability load for today's dates has finished (the cards from
+  // the server sit under the preloader until then).
+  const [liveLoaded, setLiveLoaded] = useState(false);
 
   const nights = nightsBetween(checkIn, checkOut);
 
   // Branded preloader: hold it until the first availability load resolves
   // (or a fail-safe timeout), then fade out.
   useEffect(() => {
-    if (types !== null || loadError) {
+    if (liveLoaded || loadError) {
       const t = setTimeout(() => setShowLoader(false), 400);
       return () => clearTimeout(t);
     }
-  }, [types, loadError]);
+  }, [liveLoaded, loadError]);
   useEffect(() => {
     const t = setTimeout(() => setShowLoader(false), 6000);
     return () => clearTimeout(t);
@@ -149,7 +155,7 @@ export default function SuitesClient() {
     let alive = true;
     const qs = nights >= 1 ? `?check_in=${checkIn}&check_out=${checkOut}` : '';
     apiFetch<SuiteType[]>(`/api/suite-types${qs}`, { cache: 'no-store' })
-      .then((j) => { if (alive) { setTypes(j.data || []); setLoadError(null); } })
+      .then((j) => { if (alive) { setTypes(j.data || []); setLoadError(null); setLiveLoaded(true); } })
       .catch((e) => { if (alive) setLoadError(e?.message || 'Could not load rooms.'); });
     return () => { alive = false; };
   }, [checkIn, checkOut, nights]);

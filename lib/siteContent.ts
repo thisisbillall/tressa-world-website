@@ -4,6 +4,7 @@
 // when a real backend is ready — keep the schema identical.
 
 import { useEffect, useState } from 'react';
+import { HOME_FAQS } from './faqs';
 
 export type Offer = {
   id: string;
@@ -116,12 +117,8 @@ export const DEFAULT_CONTENT: SiteContent = {
       accent: '#E3AB32'
     }
   ],
-  faqs: [
-    { id: 'f1', q: 'How do I book a table at TRESSA?', a: 'Use the Book page to pick your venue (Restaurant, The Sky or Bar), choose a time slot, and select a table from the interactive 3D floor plan.' },
-    { id: 'f2', q: 'What time slots are available?', a: '12:00 PM – 3:00 PM, 3:00 PM – 5:00 PM, 5:00 PM – 8:00 PM, and 8:00 PM – 12:00 AM.' },
-    { id: 'f3', q: 'Can I book a luxury suite online?', a: 'Aura, our suites collection, is currently under development. Please check back soon or contact us for early reservations.' },
-    { id: 'f4', q: 'Do you host private events or banquets?', a: 'Yes. Contact us for private dining, corporate events and banquet bookings.' }
-  ],
+  // Shared with the FAQPage data (lib/jsonld.ts) so both always match.
+  faqs: HOME_FAQS.map((f) => ({ ...f })),
   hero: {
     tagline: 'The Sky · Bar · Restaurant · Suites',
     title: 'TRESSA',
@@ -204,8 +201,8 @@ export const DEFAULT_CONTENT: SiteContent = {
   },
   footerHours: [
     { id: 'h1', label: 'Restaurant', value: '11:00 – 23:30' },
-    { id: 'h2', label: 'The Sky', value: '17:00 – 01:00' },
-    { id: 'h3', label: 'Bar', value: '18:00 – 01:00' },
+    { id: 'h2', label: 'The Sky', value: '11:00 – 00:00' },
+    { id: 'h3', label: 'Bar', value: '11:00 – 00:00' },
     { id: 'h4', label: 'Reception', value: '24 / 7' }
   ],
   timeSlots: [

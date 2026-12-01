@@ -3,10 +3,11 @@
 
 import type { Slot, SlotId } from './venueTypes';
 
-// Bookable window: every 15 minutes from 3:00 PM through 11:00 PM.
+// Bookable window: every 15 minutes from 11:00 AM through 12:00 AM (24:00).
 // The customer picks any HH:MM here; ₹99 reservation is charged regardless.
-export const BOOKING_START_HHMM = '15:00';
-export const BOOKING_END_HHMM = '23:00';
+// Fallback only: the live hours are set per space in /admin/booking-config.
+export const BOOKING_START_HHMM = '11:00';
+export const BOOKING_END_HHMM = '24:00';
 export const BOOKING_STEP_MIN = 15;
 
 // Exclusive (priority) windows — ONLY when reservation_time falls inside one

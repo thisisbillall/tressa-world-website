@@ -96,7 +96,8 @@ export default async function OG() {
                 fontWeight: 500,
               }}
             >
-              {SITE.business.city} · Koregaon Park
+              {/* One string: Satori rejects a non-flex <div> with several text children. */}
+              {`${SITE.business.neighborhood} · ${SITE.business.city}`}
             </div>
           </div>
 

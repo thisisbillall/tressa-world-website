@@ -15,8 +15,8 @@ export const SITE = {
   alternateLocales: ['en_US', 'en_GB'],
   themeColor: '#5E141E',
   twitter: '@tressaworld',
-  // Dynamically generated via app/opengraph-image.tsx when `/og.jpg` is missing.
-  ogImage: '/og.jpg',
+  // Rendered by app/opengraph-image.tsx (there is no static /og.jpg).
+  ogImage: '/opengraph-image',
 
   business: {
     legalName: 'TRESSA Hospitality Pvt. Ltd.',
@@ -29,17 +29,26 @@ export const SITE = {
     priceRange: '₹₹₹',
     currency: 'INR',
     paymentAccepted: ['Cash', 'Credit Card', 'Debit Card', 'UPI', 'Net Banking'],
-    street: 'TRESSA World Lane',
-    neighborhood: 'Koregaon Park',
-    city: 'Pune',
+    // One address for every space (The Sky, Soul, Unwind, Aura). Keep it
+    // word-for-word the same as the Google Business Profile and the contact
+    // block in lib/siteContent.ts: search engines match these exactly.
+    placeName: 'Tressa Restaurant and Suites',
+    street: 'Jarvari Rd',
+    neighborhood: 'Pimple Saudagar',
+    locality: 'Pimpri-Chinchwad', // postal locality, used in the address
+    city: 'Pune', // the metro area guests search for, used in copy
     region: 'MH',
     regionName: 'Maharashtra',
-    postal: '411001',
+    postal: '411027',
     country: 'IN',
     countryName: 'India',
-    latitude: 18.5362,
-    longitude: 73.8939,
-    mapUrl: 'https://maps.google.com/?q=TRESSA+World+Pune',
+    // Map pin. Fill in from the Google Maps listing (right-click the pin →
+    // copy the coordinates). While null, no coordinates are published, so a
+    // wrong pin can't send guests to the wrong place.
+    latitude: null as number | null,
+    longitude: null as number | null,
+    mapUrl:
+      'https://www.google.com/maps/search/?api=1&query=Tressa+Restaurant+and+Suites%2C+Jarvari+Rd%2C+Pimple+Saudagar%2C+Pimpri-Chinchwad%2C+Maharashtra+411027',
     servesCuisine: ['Indian', 'North Indian', 'Continental', 'Pan-Asian', 'Mediterranean', 'Fusion'],
     services: [
       'Rooftop Lounge Reservations',
@@ -53,8 +62,8 @@ export const SITE = {
     openingHours: [
       { days: ['Mo', 'Tu', 'We', 'Th', 'Su'], opens: '11:00', closes: '23:30', name: 'Restaurant' },
       { days: ['Fr', 'Sa'], opens: '11:00', closes: '00:30', name: 'Restaurant' },
-      { days: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], opens: '17:00', closes: '01:00', name: 'Rooftop' },
-      { days: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], opens: '18:00', closes: '01:00', name: 'Bar' }
+      { days: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], opens: '11:00', closes: '00:00', name: 'Rooftop' },
+      { days: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], opens: '11:00', closes: '00:00', name: 'Bar' }
     ],
     social: [
       'https://www.instagram.com/tressa.experience',
@@ -65,9 +74,33 @@ export const SITE = {
   }
 };
 
+// "Tressa Restaurant and Suites, Jarvari Rd, Pimple Saudagar,
+//  Pimpri-Chinchwad, Maharashtra 411027"
 export function fullAddress() {
   const b = SITE.business;
-  return `${b.street}, ${b.neighborhood}, ${b.city} ${b.postal}, ${b.regionName}, ${b.countryName}`;
+  return `${b.placeName}, ${b.street}, ${b.neighborhood}, ${b.locality}, ${b.regionName} ${b.postal}`;
+}
+
+// schema.org PostalAddress for every place at TRESSA (all share one address).
+export function postalAddressSchema() {
+  const b = SITE.business;
+  return {
+    '@type': 'PostalAddress',
+    streetAddress: `${b.street}, ${b.neighborhood}`,
+    addressLocality: b.locality,
+    addressRegion: b.regionName,
+    postalCode: b.postal,
+    addressCountry: b.country,
+  };
+}
+
+// schema.org GeoCoordinates, or undefined (left out of the JSON) until the
+// real map pin is filled in above.
+export function geoSchema() {
+  const { latitude, longitude } = SITE.business;
+  return latitude != null && longitude != null
+    ? { '@type': 'GeoCoordinates', latitude, longitude }
+    : undefined;
 }
 
 export const VERIFICATION = {
@@ -82,7 +115,7 @@ export const keywords = [
   'book a table online Pune', 'restaurant reservation Pune', 'rooftop booking Pune',
   'luxury suite booking Pune', 'private dining booking Pune', 'bar reservation Pune',
   'banquet hall booking Pune', 'family restaurant booking Pune', 'online table booking',
-  'rooftop reservation Koregaon Park', 'best rooftop to book in Pune',
+  'rooftop reservation Pimple Saudagar', 'best rooftop to book in Pune',
   // services
   'fine dining restaurant Pune', 'family restaurant Pune', 'rooftop lounge Pune',
   'signature bar Pune', 'boutique suites Pune', 'luxury hotel suites Pune',
@@ -91,7 +124,8 @@ export const keywords = [
   'date night restaurant Pune', 'cocktail bar Pune', 'craft cocktails Pune',
   // location + discovery
   'restaurants near me Pune', 'best rooftop Pune', 'luxury hotel Pune',
-  'Koregaon Park restaurant', 'Pune fine dining', 'Pune hospitality',
+  'Pimple Saudagar restaurant', 'rooftop Pimple Saudagar', 'restaurant Pimpri-Chinchwad',
+  'rooftop bar PCMC', 'Pune fine dining', 'Pune hospitality',
   'best rooftop lounge', 'best rooftop in Maharashtra',
   // experience
   'romantic rooftop Pune', 'sunset dinner Pune', 'rooftop cocktails Pune',
