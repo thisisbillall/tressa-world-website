@@ -93,6 +93,18 @@ function buildFaqs(def: VenueDef, cfg: BookingConfig) {
 
 /* ---------------------------------------------------------- structured data */
 
+/* ------------------------------------------------------------ suites card */
+
+type CardImage = { src: string; alt: string; blurDataURL?: string; position?: string };
+
+// Real Celebration Suite photo (the first one on /suites). It's portrait, so
+// the landscape card is framed on the bed rather than the ceiling.
+const SUITES_PHOTO: CardImage = {
+  src: '/suites/celebration/5.jpg',
+  alt: 'Aura Celebration Suite bedroom at TRESSA World, Pimple Saudagar',
+  position: '50% 68%',
+};
+
 /* ------------------------------------------------------------------- page */
 
 export default async function VenuePage({ venue }: { venue: VenueKey }) {
@@ -319,10 +331,10 @@ export default async function VenuePage({ venue }: { venue: VenueKey }) {
                 line: VENUES[k].tagline,
                 img: venueImages(k)[0],
               })),
-              { href: '/suites', name: 'Aura Suites', kind: 'Rooms', line: 'Rest, re-imagined.', img: undefined },
+              { href: '/suites', name: 'Aura Suites', kind: 'Rooms', line: 'Rest, re-imagined.', img: SUITES_PHOTO },
             ].map((v) => (
               <li key={v.href}>
-                <Link href={v.href} className="group block border border-maroon/10 bg-white/60 hover:border-gold transition-colors">
+                <Link href={v.href} className="group block h-full border border-maroon/10 bg-white/60 hover:border-gold transition-colors">
                   {v.img && (
                     <div className="relative aspect-[16/10] overflow-hidden">
                       <Image
@@ -331,8 +343,9 @@ export default async function VenuePage({ venue }: { venue: VenueKey }) {
                         fill
                         quality={70}
                         sizes="(max-width: 640px) 100vw, 33vw"
-                        placeholder="blur"
+                        placeholder={v.img.blurDataURL ? 'blur' : 'empty'}
                         blurDataURL={v.img.blurDataURL}
+                        style={'position' in v.img && v.img.position ? { objectPosition: v.img.position } : undefined}
                         className="object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                     </div>

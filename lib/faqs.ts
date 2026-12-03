@@ -12,12 +12,12 @@ export const HOME_FAQS: { id: string; q: string; a: string }[] = [
   {
     id: 'f1',
     q: 'How do I book a table at TRESSA?',
-    a: 'Go to the Book page, choose Soul (restaurant), The Sky (rooftop) or Unwind (bar), pick a date and any 15-minute time between 11:00 AM and 12:00 AM, and confirm with your contact details. You pay a ₹99 booking charge online and get a QR and booking code by SMS.',
+    a: 'Go to the Book page, choose Soul (restaurant), The Sky (rooftop) or Unwind (bar), pick a date and any 15-minute time from 11:00 AM (until 12:00 AM at Soul and The Sky, 11:00 PM at Unwind), and confirm with your contact details. You pay a ₹99 booking charge online and get a QR and booking code by SMS.',
   },
   {
     id: 'f2',
     q: 'What times can I book a table for?',
-    a: 'Any 15-minute time between 11:00 AM and 12:00 AM (midnight). Book a time inside an Exclusive window for 10% off your total bill via Tressa Pay; the Book page shows the current windows.',
+    a: 'Any 15-minute time from 11:00 AM: until 12:00 AM (midnight) at Soul and The Sky, and until 11:00 PM at Unwind. Book a time inside an Exclusive window for 10% off your total bill via Tressa Pay; the Book page shows the current windows.',
   },
   {
     id: 'f3',

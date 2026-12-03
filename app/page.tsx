@@ -113,7 +113,7 @@ export default function Home() {
           TRESSA World is Pune&apos;s premier luxury hospitality destination, combining a rooftop
           lounge, a fine-dining family restaurant, a signature bar and a collection of curated
           luxury suites under one address in {SITE.business.neighborhood}. Book a table online at
-          our restaurant, rooftop or bar for any 15-minute time from 11 AM to midnight, or
+          our restaurant, rooftop or bar for any 15-minute time from 11 AM (until midnight at the restaurant and rooftop, 11 PM at the bar), or
           reserve a luxury suite with instant confirmation.
         </p>
         <h3>Services &amp; Experiences</h3>
@@ -128,7 +128,7 @@ export default function Home() {
         <h3>Cuisines</h3>
         <p>{SITE.business.servesCuisine.join(', ')}</p>
         <h3>Booking Times</h3>
-        <p>Any 15-minute time from 11:00 AM to 12:00 AM</p>
+        <p>Soul and The Sky: any 15-minute time from 11:00 AM to 12:00 AM. Unwind: 11:00 AM to 11:00 PM.</p>
         <h3>Location</h3>
         <address>{fullAddress()}</address>
         <h3>Contact</h3>
