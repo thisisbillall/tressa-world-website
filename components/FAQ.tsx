@@ -1,5 +1,5 @@
 'use client';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Plus, Minus } from 'lucide-react';
 import { useSiteContent } from '@/lib/siteContent';
@@ -38,25 +38,25 @@ export default function FAQ() {
                 onClick={() => setOpen(isOpen ? null : f.id)}
                 className="w-full flex items-center justify-between py-5 text-left group"
                 aria-expanded={isOpen}
+                aria-controls={`faq-a-${f.id}`}
               >
                 <span className="text-ink font-medium group-hover:text-maroon transition-colors text-sm md:text-base pr-4">{f.q}</span>
                 <span className="w-8 h-8 flex-shrink-0 flex items-center justify-center border border-maroon/20 group-hover:border-gold group-hover:text-gold text-maroon transition-colors">
                   {isOpen ? <Minus size={14} /> : <Plus size={14} />}
                 </span>
               </button>
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
-                    className="overflow-hidden"
-                  >
-                    <p className="pb-5 text-sm text-muted leading-relaxed pr-4 sm:pr-12">{f.a}</p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {/* Always in the HTML (collapsed when closed), so search and AI
+                  crawlers that don't run JavaScript still read every answer. */}
+              <motion.div
+                id={`faq-a-${f.id}`}
+                initial={false}
+                animate={isOpen ? { height: 'auto', opacity: 1 } : { height: 0, opacity: 0 }}
+                transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
+                className="overflow-hidden"
+                aria-hidden={!isOpen}
+              >
+                <p className="pb-5 text-sm text-muted leading-relaxed pr-4 sm:pr-12">{f.a}</p>
+              </motion.div>
             </motion.div>
           );
         })}

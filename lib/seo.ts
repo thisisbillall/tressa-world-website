@@ -1,8 +1,16 @@
 // Single source of truth for SEO values. Update the business details here
 // and they will flow into metadata, JSON-LD and sitemap.
 
+// The site is served from www.tressaworld.com; the bare domain redirects
+// there. Canonical URLs, the sitemap and structured data must name the address
+// that answers, not a redirect, so the bare domain is upgraded to www here
+// (NEXT_PUBLIC_SITE_URL may still say https://tressaworld.com).
+function canonicalOrigin(raw: string): string {
+  return raw.replace(/\/+$/, '').replace(/^https?:\/\/tressaworld\.com$/, 'https://www.tressaworld.com');
+}
+
 export const SITE = {
-  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://tressaworld.com',
+  url: canonicalOrigin(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.tressaworld.com'),
   name: 'TRESSA World',
   shortName: 'TRESSA',
   tagline: 'Rooftop · Restaurant · Bar · Suites',

@@ -44,7 +44,7 @@ export default function About() {
           <div className="absolute top-2 left-2 w-16 h-16 sm:w-24 sm:h-24 border-t border-l border-gold group-hover:top-4 group-hover:left-4 transition-all duration-500 z-10" />
           <div className="absolute bottom-2 right-2 w-16 h-16 sm:w-24 sm:h-24 border-b border-r border-gold group-hover:bottom-4 group-hover:right-4 transition-all duration-500 z-10" />
           <div className="absolute bottom-6 left-6 sm:bottom-8 sm:left-8 text-cream z-10 pr-4">
-            <p className="text-[10px] tracking-[0.3em] uppercase opacity-80">Since 2018</p>
+            <p className="text-[10px] tracking-[0.3em] uppercase opacity-80">Est. 2026</p>
             <p className="font-serif text-xl sm:text-2xl mt-2">Hospitality, reimagined.</p>
           </div>
         </motion.div>

@@ -64,7 +64,7 @@ export default function RooftopNight() {
             </p>
             <div className="mt-10 flex items-center gap-4 text-[10px] tracking-[0.4em] uppercase text-cream/60">
               <span className="font-serif text-gold/90">Est.</span>
-              <span>2018</span>
+              <span>2026</span>
               <span className="h-px w-10 bg-cream/20" />
               <span>Pune · India</span>
             </div>

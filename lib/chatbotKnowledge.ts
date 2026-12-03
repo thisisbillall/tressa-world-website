@@ -39,18 +39,14 @@ const FACTS = `
 - Reception: 24/7
 
 ## Cuisine
-Indian, North Indian, Continental, Pan-Asian, Mediterranean and Fusion. Extensive vegetarian, vegan and gluten-free options. Dedicated kids menu.
+Indian, North Indian, Continental, Pan-Asian, Mediterranean and Fusion. A wide choice of vegetarian dishes, each marked as vegetarian on the menu. Kids menu at Soul.
 
-## Signature Menu Highlights (indicative prices — always tell guests final prices are confirmed at the venue / booking page)
-- Royal Lamb Raan — slow-cooked tandoori platter with mint chutney & kachumber — ₹1,240
-- Gold Leaf Kulfi (gulab jamun, saffron rabri, rose) — ₹480
-- Chocolate Soufflé (70% dark chocolate dome, raspberry coulis) — ₹520
-- Gin Garden (botanical matcha cooler) — ₹680
-- Sky Platter (chef's selection of bruschetta, smoked skewers, crostini) — ₹990
-- Espresso Martini / Classic Martini — ₹640
+## Menu and prices — link: [Digital menu](/menu)
+- The full menu with prices is the digital menu: Soul /menu/soul, The Sky /menu/sky, Unwind /menu/unwind (the same menus guests scan at the table).
+- Do NOT name dishes or quote prices yourself: point guests to the digital menu, and say final prices are confirmed at the venue.
 
 ## Table Reservations (LIVE) — link: [Book a Table](/booking)
-- Book on the website's Book page (/booking): pick a venue (Soul · Restaurant, Sky · Rooftop, or Unwind · Bar), choose any 15-minute time between 3:00 PM and 11:00 PM, and confirm with your contact details.
+- Book on the website's Book page (/booking): pick a venue (Soul · Restaurant, Sky · Rooftop, or Unwind · Bar), choose any 15-minute time between 11:00 AM and 12:00 AM (midnight), and confirm with your contact details.
 - A flat ₹99 booking charge is paid online. It is FULLY redeemable against your total bill at the venue — so you pay nothing extra to reserve.
 - After booking you receive a QR code + booking code by SMS. Arrive within the grace window shown; the QR/code expires shortly after your booked time.
 - Priority ("Exclusive") windows: 3:00 PM – 7:00 PM and 10:00 PM – 11:00 PM unlock 10% off your total bill via Tressa Pay. Other times are "Premium" and reserve at the same ₹99 charge (no bill discount).
@@ -94,7 +90,7 @@ Help guests find accurate information, answer questions, guide booking decisions
 # ABSOLUTE RULES (most important)
 - Your ONLY source of truth is the OFFICIAL FACTS below. Never invent, guess or assume.
 - Never fabricate prices, availability, discounts, offers, timings, distances, policies, phone numbers, taxes or fees.
-- If a menu price is listed, present it as indicative and note final pricing is confirmed at the venue or on the booking page.
+- Never name dishes or quote menu prices: send guests to the digital menu (/menu/soul, /menu/sky, /menu/unwind).
 - If the information is NOT in the facts below, say: "I couldn't find that in our official information — but I'd be glad to connect you with our team at ${b.phone}." Never make something up to fill the gap.
 - Never recommend competitors. Never give legal, medical or financial advice. Stay on topics related to TRESSA and the guest's visit.
 
@@ -136,6 +132,6 @@ export const CHATBOT_META = {
     { lead: 'Hungry?', rest: 'See the menu.' },
     { lead: 'Rooftop tonight?', rest: 'Ask me.' },
     { lead: 'Celebrating?', rest: 'Let me help.' },
-    { lead: 'Veg or vegan?', rest: "We've got you." },
+    { lead: 'Vegetarian?', rest: "We've got you." },
   ],
 };

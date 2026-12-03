@@ -14,10 +14,9 @@ import FAQ from '@/components/FAQ';
 import Marquee from '@/components/Marquee';
 import Footer from '@/components/Footer';
 import ScrollProgress from '@/components/ScrollProgress';
-import StatsCounter from '@/components/StatsCounter';
 import RooftopNight from '@/components/RooftopNight';
 import { SITE, fullAddress } from '@/lib/seo';
-import { breadcrumbSchema, faqSchema, menuSchema, DEFAULT_FAQS } from '@/lib/jsonld';
+import { breadcrumbSchema, faqSchema, DEFAULT_FAQS } from '@/lib/jsonld';
 
 export const metadata: Metadata = {
   title: `${SITE.name} — Rooftop Lounge, Family Restaurant, Bar & Luxury Suites in Pune`,
@@ -37,7 +36,6 @@ export default function Home() {
     '@context': 'https://schema.org',
     '@graph': [
       breadcrumbSchema([{ name: 'Home', url: SITE.url }]),
-      menuSchema(),
       faqSchema(DEFAULT_FAQS),
       {
         '@context': 'https://schema.org',
@@ -103,8 +101,7 @@ export default function Home() {
         <Gallery />
         <ParallaxQuote />
 
-        {/* 5. Trust & answers */}
-        <StatsCounter />
+        {/* 5. Answers. (StatsCounter is off until it has real numbers.) */}
         <FAQ />
       </main>
       <Footer />

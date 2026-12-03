@@ -43,6 +43,7 @@ export function organizationSchema() {
     '@type': 'Organization',
     '@id': `${base}/#organization`,
     name: SITE.name,
+    alternateName: SITE.business.placeName,
     legalName: SITE.business.legalName,
     url: base,
     logo: {
@@ -73,11 +74,6 @@ export function websiteSchema() {
     alternateName: SITE.shortName,
     description: SITE.description,
     publisher: { '@id': `${base}/#organization` },
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: { '@type': 'EntryPoint', urlTemplate: `${base}/?q={search_term_string}` },
-      'query-input': 'required name=search_term_string'
-    },
     inLanguage: 'en-IN'
   };
 }
@@ -88,6 +84,7 @@ export function localBusinessSchema() {
     '@type': 'LocalBusiness',
     '@id': `${base}/#localbusiness`,
     name: SITE.name,
+    alternateName: SITE.business.placeName,
     description: SITE.description,
     url: base,
     image: [ogImageAbs],
@@ -105,14 +102,9 @@ export function localBusinessSchema() {
     areaServed: [
       { '@type': 'City', name: SITE.business.city },
       { '@type': 'AdministrativeArea', name: SITE.business.regionName }
-    ],
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.8',
-      reviewCount: '1240',
-      bestRating: '5',
-      worstRating: '1'
-    }
+    ]
+    // No aggregateRating: ratings come from real reviews (Google and review
+    // sites), never from numbers the business writes about itself.
   };
 }
 
@@ -131,33 +123,23 @@ export function restaurantSchema() {
     paymentAccepted: SITE.business.paymentAccepted.join(', '),
     servesCuisine: SITE.business.servesCuisine,
     acceptsReservations: 'https://schema.org/True',
-    hasMenu: `${base}/#menu`,
     address: postalAddress,
     geo,
     hasMap: SITE.business.mapUrl,
     openingHoursSpecification: hoursSpec,
     sameAs: SITE.business.social,
-    smokingAllowed: false,
     publicAccess: true,
+    // Only features the site itself states. Add parking, accessibility and
+    // the like once they are confirmed: AI answers repeat these to guests.
     amenityFeature: [
       { '@type': 'LocationFeatureSpecification', name: 'Rooftop Lounge', value: true },
       { '@type': 'LocationFeatureSpecification', name: 'Bar', value: true },
       { '@type': 'LocationFeatureSpecification', name: 'Family Dining', value: true },
       { '@type': 'LocationFeatureSpecification', name: 'Luxury Suites', value: true },
       { '@type': 'LocationFeatureSpecification', name: 'Private Dining', value: true },
-      { '@type': 'LocationFeatureSpecification', name: 'Valet Parking', value: true },
-      { '@type': 'LocationFeatureSpecification', name: 'Wheelchair Accessible', value: true },
       { '@type': 'LocationFeatureSpecification', name: 'Live Music', value: true },
-      { '@type': 'LocationFeatureSpecification', name: 'Outdoor Seating', value: true },
-      { '@type': 'LocationFeatureSpecification', name: 'Wi-Fi', value: true }
+      { '@type': 'LocationFeatureSpecification', name: 'Outdoor Seating', value: true }
     ],
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.8',
-      reviewCount: '1240',
-      bestRating: '5',
-      worstRating: '1'
-    },
     potentialAction: {
       '@type': 'ReserveAction',
       target: {
@@ -180,29 +162,26 @@ export function hotelSchema() {
     '@type': 'Hotel',
     '@id': `${base}/#hotel`,
     name: `${SITE.name} Suites`,
-    url: `${base}/#suites`,
+    alternateName: 'Aura Suites',
+    url: `${base}/suites`,
     image: [ogImageAbs],
     telephone: SITE.business.phone,
     email: SITE.business.reservationsEmail,
     priceRange: SITE.business.priceRange,
     address: postalAddress,
     geo,
-    starRating: { '@type': 'Rating', ratingValue: '5' },
+    // No starRating: a star rating is awarded by a classification body, not
+    // self-declared. Amenities and check-in/out times only once confirmed.
     amenityFeature: [
-      { '@type': 'LocationFeatureSpecification', name: 'Free Wi-Fi', value: true },
-      { '@type': 'LocationFeatureSpecification', name: 'Room Service', value: true },
-      { '@type': 'LocationFeatureSpecification', name: 'Butler', value: true },
-      { '@type': 'LocationFeatureSpecification', name: 'Rooftop Access', value: true },
-      { '@type': 'LocationFeatureSpecification', name: 'Airport Transfer', value: true },
-      { '@type': 'LocationFeatureSpecification', name: 'Spa', value: true }
+      { '@type': 'LocationFeatureSpecification', name: 'Air conditioning', value: true },
+      { '@type': 'LocationFeatureSpecification', name: 'Wi-Fi', value: true },
+      { '@type': 'LocationFeatureSpecification', name: 'Room Service', value: true }
     ],
-    checkinTime: '14:00',
-    checkoutTime: '11:00',
     potentialAction: {
       '@type': 'ReserveAction',
       target: {
         '@type': 'EntryPoint',
-        urlTemplate: `${base}/booking?venue=suites`,
+        urlTemplate: `${base}/suites`,
         actionPlatform: [
           'https://schema.org/DesktopWebPlatform',
           'https://schema.org/MobileWebPlatform'
@@ -257,31 +236,3 @@ export function faqSchema(faqs: { q: string; a: string }[]) {
 
 // The home page FAQ, the same list the visible FAQ section shows (lib/faqs.ts).
 export const DEFAULT_FAQS = HOME_FAQS.map(({ q, a }) => ({ q, a }));
-
-export function menuSchema() {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Menu',
-    '@id': `${base}/#menu`,
-    name: `${SITE.name} Menu`,
-    inLanguage: 'en-IN',
-    hasMenuSection: [
-      {
-        '@type': 'MenuSection',
-        name: 'Signatures',
-        hasMenuItem: [
-          { '@type': 'MenuItem', name: 'Tressa Truffle Risotto', offers: { '@type': 'Offer', price: '780', priceCurrency: 'INR' } },
-          { '@type': 'MenuItem', name: 'Royal Lamb Raan', offers: { '@type': 'Offer', price: '1240', priceCurrency: 'INR' } }
-        ]
-      },
-      {
-        '@type': 'MenuSection',
-        name: 'Rooftop',
-        hasMenuItem: [
-          { '@type': 'MenuItem', name: 'Sunset Spritz', offers: { '@type': 'Offer', price: '620', priceCurrency: 'INR' } },
-          { '@type': 'MenuItem', name: 'Smoked Old Fashioned', offers: { '@type': 'Offer', price: '740', priceCurrency: 'INR' } }
-        ]
-      }
-    ]
-  };
-}
