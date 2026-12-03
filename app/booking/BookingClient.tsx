@@ -470,7 +470,7 @@ export default function BookingClient() {
                   disabled={v.disabled}
                   title={v.disabled ? v.disabledReason : undefined}
                   className={`px-3 py-2 text-[10px] md:text-[11px] tracking-[0.25em] uppercase border transition-all ${v.disabled
-                      ? 'bg-white/40 border-maroon/10 text-muted/60 cursor-not-allowed italic'
+                      ? 'bg-white/40 border-maroon/10 text-muted/60 cursor-not-allowed'
                       : venueId === v.id
                         ? 'bg-maroon text-cream border-maroon'
                         : 'bg-white border-maroon/20 text-maroon hover:border-gold hover:text-gold'

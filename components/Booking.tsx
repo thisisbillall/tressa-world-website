@@ -353,7 +353,7 @@ export default function Booking() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4 }}
-              className="text-center font-serif italic text-cream/80 mb-8 text-lg"
+              className="text-center font-serif text-cream/80 mb-8 text-lg"
             >
               “{v.tagline}”
             </motion.p>
@@ -645,7 +645,7 @@ function BarAmbience() {
 
       {/* neon sign */}
       <motion.div
-        className="absolute top-[6%] right-[8%] font-serif italic text-3xl text-gold hidden md:block"
+        className="absolute top-[6%] right-[8%] font-serif text-3xl text-gold hidden md:block"
         animate={{ opacity: [0.7, 1, 0.8, 1] }}
         transition={{ duration: 3, repeat: Infinity }}
         style={{ textShadow: '0 0 12px #E3AB32, 0 0 24px #E3AB32' }}

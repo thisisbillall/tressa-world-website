@@ -16,7 +16,7 @@ export default function ParallaxQuote() {
         style={{ opacity: o }}
         className="relative z-10 text-center max-w-3xl px-6"
       >
-        <p className="font-serif italic text-maroon text-xl sm:text-2xl md:text-4xl leading-relaxed font-light">
+        <p className="font-serif text-maroon text-xl sm:text-2xl md:text-4xl leading-relaxed font-light">
           “{content.quote.text}”
         </p>
         <p className="mt-6 sm:mt-8 text-[10px] tracking-[0.35em] sm:tracking-[0.5em] uppercase text-gold">— {content.quote.attr}</p>

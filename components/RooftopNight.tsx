@@ -32,13 +32,13 @@ export default function RooftopNight() {
           transition={smooth}
           className="flex items-center justify-between text-[9px] sm:text-[10px] md:text-[11px] tracking-[0.3em] sm:tracking-[0.4em] uppercase text-gold/80 mb-10 md:mb-14 gap-4"
         >
-          <span className="font-serif italic">Chapter I</span>
+          <span className="font-serif">Chapter I</span>
           <span className="hidden md:inline-flex items-center gap-2">
             <span className="h-px w-8 bg-gold/50" />
             Tressa / After Dark
             <span className="h-px w-8 bg-gold/50" />
           </span>
-          <span className="font-serif italic">MMXXVI</span>
+          <span className="font-serif">MMXXVI</span>
         </motion.div>
 
         {/* HERO EDITORIAL SPLIT */}
@@ -55,7 +55,7 @@ export default function RooftopNight() {
             <h2 className="mt-8 font-serif text-5xl sm:text-6xl md:text-[92px] font-light leading-[0.95] tracking-tight text-cream break-words">
               TRESSA
               <br />
-              <span className="italic text-gold">SKY</span>
+              <span className="text-gold">SKY</span>
             </h2>
             <div className="mt-8 h-px w-20 bg-gold/70" />
             <p className="mt-6 text-[14px] md:text-[15px] text-cream/75 font-light leading-[1.9] max-w-md">
@@ -63,7 +63,7 @@ export default function RooftopNight() {
               is as much about what you feel as what you taste.
             </p>
             <div className="mt-10 flex items-center gap-4 text-[10px] tracking-[0.4em] uppercase text-cream/60">
-              <span className="font-serif italic text-gold/90">Est.</span>
+              <span className="font-serif text-gold/90">Est.</span>
               <span>2018</span>
               <span className="h-px w-10 bg-cream/20" />
               <span>Pune · India</span>
@@ -93,12 +93,12 @@ export default function RooftopNight() {
               />
               <div className="absolute inset-0 bg-gradient-to-tr from-[#10060a]/80 via-transparent to-transparent" />
 
-              <div className="absolute top-4 sm:top-6 left-0 sm:-left-3 bg-gold text-[#1a0810] px-4 sm:px-6 py-2 font-serif italic text-[10px] sm:text-[12px] tracking-[0.2em] sm:tracking-[0.3em] uppercase shadow-[0_6px_30px_rgba(227,171,50,0.35)]">
+              <div className="absolute top-4 sm:top-6 left-0 sm:-left-3 bg-gold text-[#1a0810] px-4 sm:px-6 py-2 font-serif text-[10px] sm:text-[12px] tracking-[0.2em] sm:tracking-[0.3em] uppercase shadow-[0_6px_30px_rgba(227,171,50,0.35)]">
                 Signature Evenings
               </div>
 
               <div className="absolute bottom-5 left-5 right-5 md:bottom-10 md:left-10 md:right-10">
-                <p className="font-serif italic text-[9px] sm:text-[10px] md:text-[11px] tracking-[0.3em] sm:tracking-[0.4em] uppercase text-gold/90 mb-3">
+                <p className="font-serif text-[9px] sm:text-[10px] md:text-[11px] tracking-[0.3em] sm:tracking-[0.4em] uppercase text-gold/90 mb-3">
                   Sky Lounge · Top Floor
                 </p>
                 <p className="font-serif text-xl sm:text-2xl md:text-4xl font-light leading-[1.15] text-cream max-w-xl">
@@ -119,7 +119,7 @@ export default function RooftopNight() {
           className="relative border-y border-gold/20 py-8 md:py-10 mb-20 md:mb-28"
         >
           <div className="flex items-center justify-between mb-6">
-            <p className="font-serif italic text-[11px] tracking-[0.4em] uppercase text-gold/80">
+            <p className="font-serif text-[11px] tracking-[0.4em] uppercase text-gold/80">
               Moments & Scenes
             </p>
             <span className="text-[10px] tracking-[0.4em] uppercase text-cream/40">01 — 03</span>
@@ -145,7 +145,7 @@ export default function RooftopNight() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#10060a]/90 via-[#10060a]/20 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-3 md:p-5">
-                    <p className="font-serif italic text-[9px] md:text-[10px] tracking-[0.4em] uppercase text-gold mb-1">
+                    <p className="font-serif text-[9px] md:text-[10px] tracking-[0.4em] uppercase text-gold mb-1">
                       {String(i + 1).padStart(2, '0')} · {s.label}
                     </p>
                     <p className="font-serif text-[12px] md:text-[15px] font-light text-cream/90 leading-snug">
@@ -177,7 +177,7 @@ export default function RooftopNight() {
               key={f.label}
               className="relative flex items-start gap-4 sm:gap-6 pb-6 border-b border-gold/15"
             >
-              <span className="font-serif italic text-gold/50 text-4xl sm:text-5xl md:text-6xl leading-none w-10 sm:w-14 md:w-16 flex-shrink-0 select-none">
+              <span className="font-serif text-gold/50 text-4xl sm:text-5xl md:text-6xl leading-none w-10 sm:w-14 md:w-16 flex-shrink-0 select-none">
                 {f.no}
               </span>
               <div className="flex-1 min-w-0">
@@ -206,9 +206,9 @@ export default function RooftopNight() {
             <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
             <span className="h-px w-14 bg-gold/50" />
           </div>
-          <p className="font-serif text-xl sm:text-2xl md:text-4xl font-light italic leading-[1.35] text-cream">
+          <p className="font-serif text-xl sm:text-2xl md:text-4xl font-light leading-[1.35] text-cream">
             &ldquo;Tressa is where you come for the food, but you stay for how it{' '}
-            <span className="not-italic text-gold">makes you feel</span>.&rdquo;
+            <span className="text-gold">makes you feel</span>.&rdquo;
           </p>
           <p className="mt-8 text-[10px] tracking-[0.5em] uppercase text-cream/50">— The Tressa Philosophy</p>
         </motion.div>
@@ -231,7 +231,7 @@ export default function RooftopNight() {
               </span>
             </span>
           </a>
-          <p className="mt-5 font-serif italic text-[10px] sm:text-[11px] tracking-[0.25em] sm:tracking-[0.35em] uppercase text-cream/40 break-words">
+          <p className="mt-5 font-serif text-[10px] sm:text-[11px] tracking-[0.25em] sm:tracking-[0.35em] uppercase text-cream/40 break-words">
             The Sky · Lounge · Family Resto · Suites
           </p>
         </motion.div> */}

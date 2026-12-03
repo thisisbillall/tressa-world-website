@@ -42,7 +42,7 @@ export default function MissionVision() {
         <p className="text-[10px] tracking-[0.5em] sm:tracking-[0.6em] uppercase text-gold mb-5">Philosophy</p>
         <h2 className="font-serif text-3xl sm:text-4xl md:text-6xl font-light leading-[1.05]">
           What guides
-          <span className="italic text-gold"> every </span>
+          <span className="text-gold"> every </span>
           evening.
         </h2>
         <div className="mx-auto mt-8 flex items-center justify-center gap-3 text-gold/70">

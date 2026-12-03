@@ -48,7 +48,7 @@ export default function StatsCounter() {
         >
           <p className="text-[10px] sm:text-[11px] tracking-[0.4em] sm:tracking-[0.5em] uppercase text-gold mb-4">By The Numbers</p>
           <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl font-light text-cream">
-            A legacy <span className="italic text-gold">measured in moments</span>
+            A legacy <span className="text-gold">measured in moments</span>
           </h2>
           <div className="mt-6 mx-auto w-16 h-px bg-gold" />
         </motion.div>

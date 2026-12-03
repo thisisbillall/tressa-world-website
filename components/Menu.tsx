@@ -33,7 +33,7 @@ export default function Menu() {
         <p className="text-[10px] tracking-[0.4em] sm:tracking-[0.6em] uppercase text-gold mb-5">Culinary</p>
         <h2 className="font-serif text-3xl sm:text-4xl md:text-6xl font-light leading-[1.05]">
           The
-          <span className="italic text-gold"> Curated </span>
+          <span className="text-gold"> Curated </span>
           Menus
         </h2>
         <div className="mx-auto mt-8 flex items-center justify-center gap-3 text-gold/70">
@@ -81,7 +81,7 @@ export default function Menu() {
                 {item.name}
               </h3>
 
-              <p className="mt-3 text-[13px] leading-relaxed text-cream/60 font-light italic">
+              <p className="mt-3 text-[13px] leading-relaxed text-cream/60 font-light">
                 {item.desc}
               </p>
 

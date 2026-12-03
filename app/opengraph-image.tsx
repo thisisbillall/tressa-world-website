@@ -116,7 +116,6 @@ export default async function OG() {
               style={{
                 fontSize: 36,
                 color: '#E3AB32',
-                fontStyle: 'italic',
                 fontWeight: 400,
                 marginTop: 24,
               }}
