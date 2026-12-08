@@ -22,6 +22,7 @@ import {
 import type { VenueId } from '@/lib/venueTypes';
 import { sky, soul, unwind } from '@/lib/brandImages';
 import { apiFetch } from '@/lib/apiClient';
+import { track } from '@/lib/analytics';
 import { broadcastTables } from '@/utils/broadcast';
 
 type ApiVenue = 'restaurant' | 'rooftop' | 'bar' | 'suite';
@@ -211,6 +212,7 @@ export default function BookingClient() {
     setVenueId(id);
     setErrorMsg(null);
     setConfirmed(null);
+    track('booking_space_selected', { space: v.label });
     router.replace(`/booking?venue=${id}`, { scroll: false });
   };
 
@@ -250,6 +252,9 @@ export default function BookingClient() {
       guests,
       notes,
     };
+    // Funnel properties only: never the guest's name, phone or email.
+    const funnel = { space: venue.label, guests, fee, exclusive_time: priority };
+    track('booking_submitted', funnel);
 
     try {
       setSending(true);
@@ -272,6 +277,7 @@ export default function BookingClient() {
           content_category: venue.apiVenue,
           num_items: guests,
         });
+        track('booking_completed', { ...funnel, paid: false });
         setConfirmed({
           id: booking.id,
           booking_code: booking.booking_code,
@@ -294,10 +300,12 @@ export default function BookingClient() {
         content_category: venue.apiVenue,
         num_items: guests,
       });
+      track('booking_checkout_opened', funnel);
 
       let paid = false;
       const releaseSlot = (reason: 'dismissed' | 'failed') => {
         if (paid) return;
+        track(reason === 'dismissed' ? 'booking_payment_cancelled' : 'booking_payment_failed', funnel);
         broadcastTables(['bookings']);
         setErrorMsg(
           reason === 'dismissed'
@@ -341,6 +349,7 @@ export default function BookingClient() {
               num_items: guests,
               order_id: response.razorpay_order_id,
             });
+            track('booking_completed', { ...funnel, paid: true });
             setConfirmed({
               id: vj.data.id,
               booking_code: vj.data.booking_code,
@@ -350,6 +359,7 @@ export default function BookingClient() {
               venue: vj.data.venue,
             });
           } catch (err: any) {
+            track('booking_error', { ...funnel, stage: 'verify', message: err?.message });
             setErrorMsg(err?.message || 'Payment verification failed.');
           } finally {
             setSending(false);
@@ -360,6 +370,7 @@ export default function BookingClient() {
       rz.on('payment.failed', () => { setSending(false); releaseSlot('failed'); });
       rz.open();
     } catch (err: any) {
+      track('booking_error', { ...funnel, stage: 'create', message: err?.message });
       setErrorMsg(err?.message || 'Something went wrong.');
       setSending(false);
     }

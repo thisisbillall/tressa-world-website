@@ -8,6 +8,7 @@ import {
   Minus, Plus, ShieldCheck, Sparkles, Users, X,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/apiClient';
+import { track } from '@/lib/analytics';
 
 /* ------------------------------------------------------------------ types */
 type SuiteType = {
@@ -172,6 +173,7 @@ export default function SuitesClient({ initialTypes = null }: { initialTypes?: S
     // and this is the guard for anything that still calls through.
     if (!t.booking_enabled) return;
     setSelectedName(t.name); setQty(1);
+    track('suite_opened', { suite: t.name, nights });
   };
 
   return (
@@ -428,6 +430,9 @@ function BookingModal({ type, nights, checkIn, checkOut, qty, setCheckIn, setChe
     if (!name.trim()) { setErr('Please enter your name.'); return; }
     if (!/^[0-9]{10}$/.test(phone.trim())) { setErr('Please enter a valid 10-digit phone number.'); return; }
     if (!agreed) { setErr('Please accept the terms to continue.'); return; }
+    // Funnel properties only: never the guest's name, phone or email.
+    const funnel = { suite: type.name, rooms: q, nights, check_in: checkIn };
+    track('suite_submitted', funnel);
 
     try {
       setSending(true);
@@ -444,9 +449,11 @@ function BookingModal({ type, nights, checkIn, checkOut, qty, setCheckIn, setChe
       const loaded = await loadRazorpay();
       if (!loaded) throw new Error('Could not load the payment gateway. Please retry.');
 
+      track('suite_checkout_opened', funnel);
       let paid = false;
-      const release = () => {
+      const release = (reason: 'cancelled' | 'failed') => {
         if (paid) return;
+        track(`suite_payment_${reason}`, funnel);
         fetch('/api/suite-bookings/release', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ order_id: rzpCfg.order_id }), keepalive: true,
@@ -472,18 +479,21 @@ function BookingModal({ type, nights, checkIn, checkOut, qty, setCheckIn, setChe
             });
             const rooms: ConfirmedRoom[] = vj.bookings || [];
             const total = rooms.reduce((s, r) => s + (Number(r.total_amount) || 0), 0);
+            track('suite_booked', { ...funnel, total });
             setConfirmed({ ref: vj.group_ref, rooms, total });
             autoDownloadInvoice(vj.group_ref);
           } catch (verErr: any) {
+            track('suite_booking_error', { ...funnel, stage: 'verify', message: verErr?.message });
             setErr(verErr?.message || 'Payment verification failed. If charged, contact us with your payment ID.');
           } finally { setSending(false); }
         },
-        modal: { ondismiss: () => { setSending(false); release(); setErr('Payment cancelled. No amount was charged.'); } },
+        modal: { ondismiss: () => { setSending(false); release('cancelled'); setErr('Payment cancelled. No amount was charged.'); } },
       });
-      rz.on('payment.failed', () => { setSending(false); release(); setErr('Payment failed. Please try again.'); });
+      rz.on('payment.failed', () => { setSending(false); release('failed'); setErr('Payment failed. Please try again.'); });
       rz.open();
     } catch (e: any) {
       setSending(false);
+      track('suite_booking_error', { ...funnel, stage: 'create', message: e?.message });
       setErr((e?.code === 'ALREADY_BOOKED' || e?.code === 'NOT_ENOUGH') ? e.message : (e?.message || 'Something went wrong. Please retry.'));
     }
   };

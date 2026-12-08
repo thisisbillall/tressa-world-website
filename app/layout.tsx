@@ -4,6 +4,7 @@ import './globals.css';
 import TransitionProvider from '@/components/TransitionProvider';
 import OfferBanner from '@/components/OfferBanner';
 import ChatWidget from '@/components/ChatWidget';
+import Analytics from '@/components/Analytics';
 import { SITE, keywords, VERIFICATION } from '@/lib/seo';
 import {
   organizationSchema,
@@ -203,6 +204,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <OfferBanner />
         <TransitionProvider>{children}</TransitionProvider>
         <ChatWidget />
+        <Analytics />
       </body>
     </html>
   );

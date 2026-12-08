@@ -1,8 +1,17 @@
 /** @type {import('next').NextConfig} */
 const NOINDEX = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
 
+// Visitor analytics (lib/analytics.ts) posts to /ingest on our own domain,
+// passed through to PostHog. US cloud by default; for an EU project set
+// NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com.
+const POSTHOG_HOST = (process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com').replace(/\/+$/, '');
+const POSTHOG_ASSETS = POSTHOG_HOST.replace('.i.posthog.com', '-assets.i.posthog.com');
+
 const nextConfig = {
   reactStrictMode: true,
+  // PostHog's endpoints end in a slash (/e/, /flags/); without this Next
+  // would redirect them. Other trailing-slash URLs still redirect, below.
+  skipTrailingSlashRedirect: true,
   images: {
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920, 2048, 3840],
@@ -25,11 +34,19 @@ const nextConfig = {
       { source: '/api/:path*', headers: NOINDEX }
     ];
   },
-  // Digital menu: a static app in public/menu with one page per space, for the
-  // table QR codes (?table=12 marks the table). Each space reads its own menu
-  // from public/menu/data/<space>.js; /menu and /menu/aura use the full menu.
+  async redirects() {
+    return [
+      // What Next does by default (/sky/ -> /sky), minus /ingest.
+      { source: '/:path((?!ingest/).+)/', destination: '/:path', permanent: true }
+    ];
+  },
   async rewrites() {
     return [
+      { source: '/ingest/static/:path*', destination: `${POSTHOG_ASSETS}/static/:path*` },
+      { source: '/ingest/:path*', destination: `${POSTHOG_HOST}/:path*` },
+      // Digital menu: a static app in public/menu with one page per space, for
+      // the table QR codes (?table=12 marks the table). Each space reads its own
+      // menu from public/menu/data/<space>.js; /menu and /menu/aura use the full menu.
       { source: '/menu', destination: '/menu/index.html' },
       { source: '/menu/:venue(soul|unwind|sky|aura)', destination: '/menu/:venue/index.html' }
     ];
