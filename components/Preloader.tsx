@@ -1,14 +1,16 @@
 'use client';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useEffect, useState } from 'react';
-import dynamic from 'next/dynamic';
-import { useChristmasSeason } from '@/lib/christmas';
+import dynamic from 'next/dynamic'; // CHRISTMAS THEME
+import { useChristmasSeason } from '@/lib/christmas'; // CHRISTMAS THEME
 
+// CHRISTMAS THEME: gold sparkle burst when the loader ends. Not part of the hero
+// decorations. Removal steps are at the top of components/christmas/ChristmasBurst.tsx.
 const ChristmasBurst = dynamic(() => import('./christmas/ChristmasBurst'), { ssr: false });
 
 export default function Preloader() {
   const [done, setDone] = useState(false);
-  const festive = useChristmasSeason();
+  const festive = useChristmasSeason(); // CHRISTMAS THEME
   useEffect(() => {
     // Tie dismissal to actual document readiness when possible, with a short
     // hard cap so we never block the user behind the splash for >800ms even
@@ -26,6 +28,7 @@ export default function Preloader() {
     };
   }, []);
   return (
+    // CHRISTMAS THEME: the <>...</> wrapper only exists to hold the burst below.
     <>
       <AnimatePresence>
         {!done && (
@@ -52,7 +55,7 @@ export default function Preloader() {
           </motion.div>
         )}
       </AnimatePresence>
-      {/* Mounted while the loader is still up so its code is ready; fires when it ends. */}
+      {/* CHRISTMAS THEME: mounted while the loader is still up so its code is ready; fires when it ends. */}
       {festive && <ChristmasBurst armed={done} />}
     </>
   );

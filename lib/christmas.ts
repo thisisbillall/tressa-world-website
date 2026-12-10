@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 
+// CHRISTMAS THEME: shared by ChristmasHero.tsx (hero) and ChristmasBurst.tsx
+// (loader). Delete only once both are gone.
 // Festive decorations run from 1 December to 6 January (Epiphany) and switch
 // themselves off afterwards, so nobody has to remember to take them down.
 export function isChristmasSeason(d: Date = new Date()): boolean {

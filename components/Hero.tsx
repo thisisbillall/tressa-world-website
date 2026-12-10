@@ -2,13 +2,16 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
+import dynamic from 'next/dynamic'; // CHRISTMAS THEME
 import { useSiteContent } from '@/lib/siteContent';
-import { useChristmasSeason } from '@/lib/christmas';
+import { useChristmasSeason } from '@/lib/christmas'; // CHRISTMAS THEME
 
-// Loaded only during the festive season (1 Dec to 6 Jan).
+// CHRISTMAS THEME: hero decorations (Santa, tree, Merry Christmas text, lights).
+// Loaded only during the festive season (1 Dec to 6 Jan). Removal steps are at
+// the top of components/christmas/ChristmasHero.tsx.
 const ChristmasHero = dynamic(() => import('./christmas/ChristmasHero'), { ssr: false });
 const ChristmasMobileTree = dynamic(() => import('./christmas/ChristmasHero').then((m) => m.MobileTree), { ssr: false });
+// END CHRISTMAS THEME
 
 export default function Hero() {
   const [content] = useSiteContent();
@@ -17,7 +20,7 @@ export default function Hero() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], [0, 200]);
   const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
-  const festive = useChristmasSeason();
+  const festive = useChristmasSeason(); // CHRISTMAS THEME
 
   return (
     <section id="home" ref={ref} aria-label="TRESSA World | luxury hospitality in Pune" className="relative h-screen overflow-hidden flex items-center justify-center">
@@ -31,9 +34,11 @@ export default function Hero() {
         />
       </div>
 
+      {/* CHRISTMAS THEME: lights, snow, Santa + greeting, desktop tree */}
       {festive && <ChristmasHero />}
 
       <motion.div style={{ y, opacity }} className="relative z-10 text-center px-6">
+        {/* CHRISTMAS THEME: tree above the tagline on phones */}
         {festive && <ChristmasMobileTree />}
         <motion.p
           initial={{ opacity: 0, y: 30 }}

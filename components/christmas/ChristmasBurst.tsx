@@ -2,6 +2,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { drawSparkle } from '@/lib/christmas';
 
+// ═══════════════════════════ CHRISTMAS THEME ═══════════════════════════
+// Loader sparkle burst. Separate from the hero decorations (ChristmasHero.tsx).
+// To remove it: delete this file, delete the lines marked "CHRISTMAS THEME" in
+// components/Preloader.tsx (and unwrap its <>...</> back to just the
+// AnimatePresence), then delete lib/christmas.ts once ChristmasHero.tsx is gone too.
+// ═════════════════════════════════════════════════════════════════════════
+
 // A one-off gold burst that plays as the preloader curtain lifts. It sits just
 // under the curtain (z 9998), so the sparks are revealed as the white slides up.
 

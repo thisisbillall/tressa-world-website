@@ -8,9 +8,24 @@ import { drawSparkle } from '@/lib/christmas';
 // Script face for the greeting. Lives in this seasonal chunk, so it only loads in December.
 const script = Great_Vibes({ weight: '400', subsets: ['latin'], display: 'swap' });
 
-// Seasonal layer for the homepage hero: hanging lights in the top corners,
-// slow gold snow, and a Santa greeting in the bottom-left. Purely decorative,
-// it never takes clicks and never moves the hero content.
+// ═══════════════════════════ CHRISTMAS THEME ═══════════════════════════
+// Seasonal layer for the homepage hero. Purely decorative: it never takes
+// clicks and never moves the hero content. It holds:
+//   - 2 images: Santa peeking in bottom-left, the Christmas tree (bottom-right
+//     above the chat button on tablet/desktop, above the tagline on phones)
+//   - text: "Merry Christmas / From all of us at Tressa" next to Santa
+//   - lighting: hanging lights in the top corners, warm corner glow, gold snow
+//
+// It already shows only from 1 Dec to 6 Jan (lib/christmas.ts), so leaving it
+// in is harmless. To REMOVE THE HERO CHRISTMAS THEME for good:
+//   1. Delete this file and the folder public/images/christmas/.
+//   2. components/Hero.tsx: delete every line marked "CHRISTMAS THEME".
+//   3. tailwind.config.ts: delete the sway, twinkle and peek keyframes and
+//      animations marked "CHRISTMAS THEME" (nothing else uses them).
+//   The gold sparkle burst after the loader is NOT part of the hero. It lives
+//   in ChristmasBurst.tsx + Preloader.tsx and needs lib/christmas.ts, so keep
+//   those unless the burst is going too (steps are in ChristmasBurst.tsx).
+// ═════════════════════════════════════════════════════════════════════════
 
 type Kind = 'bulb' | 'star' | 'bauble';
 type Strand = { len: number; kind: Kind; sway: number; delay: number; dots: number };
