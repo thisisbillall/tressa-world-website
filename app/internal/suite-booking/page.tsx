@@ -2,6 +2,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Lock, Loader2, BedDouble, Check, Send } from 'lucide-react';
+import { ADVANCE_PERCENT, type PaymentPlan } from '@/lib/suiteAdvance';
 
 // Staff-only "internal booking" page. Reception is redirected here (prefilled)
 // from the POS webapp's "Pay with SMS" flow. It creates the booking and SMSes
@@ -54,6 +55,8 @@ function InternalBooking() {
   const [phone, setPhone] = useState('');
   const [typeName, setTypeName] = useState('');
   const [quantity, setQuantity] = useState('1');
+  // Full stay now, or a 50% advance with the balance paid at the hotel.
+  const [plan, setPlan] = useState<PaymentPlan>('full');
 
   useEffect(() => {
     const ci = qp.get('check_in') || todayISO();
@@ -64,12 +67,16 @@ function InternalBooking() {
     setPhone((qp.get('phone') || '').replace(/\D/g, '').slice(-10));
     setTypeName(qp.get('type') || '');
     setQuantity(qp.get('quantity') || '1');
+    setPlan(qp.get('plan') === 'advance' ? 'advance' : 'full');
   }, [qp]);
 
   const [types, setTypes] = useState<SuiteType[]>([]);
   const [loadingTypes, setLoadingTypes] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ ref: string; total: number; sms: boolean; url: string } | null>(null);
+  const [result, setResult] = useState<{
+    ref: string; total: number; sms: boolean; url: string;
+    plan: PaymentPlan; payNow: number; balance: number;
+  } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -122,6 +129,8 @@ function InternalBooking() {
     const per = selType.base_price * (1 - (selType.offer_percent || 0) / 100) * (1 + selType.gst_rate / 100) * nights;
     return per * q;
   }, [selType, quantity, nights]);
+  // Same rounding as the server (whole rupees), so the estimate matches the SMS.
+  const estAdvance = Math.round((estTotal * ADVANCE_PERCENT) / 100);
 
   const submit = async () => {
     setErr(null);
@@ -143,12 +152,18 @@ function InternalBooking() {
           customer_name: name.trim(),
           customer_phone: phone,
           guests: parseInt(guests) || 1,
+          payment_plan: plan,
         }),
       });
       const j = await r.json();
       if (r.status === 401) { setErr('Wrong staff key.'); setAuthed(false); localStorage.removeItem(AUTH_KEY); return; }
       if (j.success) {
-        setResult({ ref: j.group.group_ref, total: j.total_amount, sms: j.sms_sent, url: j.pay_url });
+        setResult({
+          ref: j.group.group_ref, total: j.total_amount, sms: j.sms_sent, url: j.pay_url,
+          plan: j.payment_plan === 'advance' ? 'advance' : 'full',
+          payNow: j.pay_now ?? j.total_amount,
+          balance: j.balance ?? 0,
+        });
       } else {
         setErr(j.error || 'Could not create booking');
       }
@@ -200,7 +215,15 @@ function InternalBooking() {
           <p className="text-sm text-stone-500 mt-1">
             {result.sms ? 'Pay link SMS sent to the guest.' : 'Booking created (SMS not sent, check Twilio).'}
           </p>
-          <p className="text-sm text-stone-600 mt-3">Amount: <b>{money(result.total)}</b></p>
+          {result.plan === 'advance' ? (
+            <div className="text-sm text-stone-600 mt-3 space-y-0.5">
+              <p>Advance via link: <b>{money(result.payNow)}</b></p>
+              <p>Balance at check-in: <b>{money(result.balance)}</b></p>
+              <p className="text-xs text-stone-400">Stay total {money(result.total)}</p>
+            </div>
+          ) : (
+            <p className="text-sm text-stone-600 mt-3">Amount: <b>{money(result.total)}</b></p>
+          )}
           <a href={result.url} target="_blank" rel="noreferrer" className="text-xs text-[#5E141E] underline break-all mt-2 block">
             {result.url}
           </a>
@@ -314,6 +337,34 @@ function InternalBooking() {
               <span className="text-stone-400 text-xs">(incl. GST, est.)</span>
             </p>
           </div>
+        )}
+
+        <p className="text-xs font-semibold uppercase tracking-wider text-stone-500 mt-5 mb-2">Guest pays</p>
+        <div className="grid grid-cols-2 gap-2">
+          {([
+            ['full', 'Full payment'],
+            ['advance', `${ADVANCE_PERCENT}% advance`],
+          ] as const).map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setPlan(k)}
+              className={`rounded-xl border py-2.5 text-sm font-medium transition-colors ${
+                plan === k
+                  ? 'border-[#5E141E] bg-[#5E141E]/[0.06] text-[#5E141E]'
+                  : 'border-stone-200 text-stone-600 hover:border-[#5E141E]/40'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {plan === 'advance' && selType && (
+          <p className="text-sm text-stone-600 mt-2">
+            Link collects <b className="text-stone-900">{money(estAdvance)}</b> now ·{' '}
+            balance <b className="text-stone-900">{money(estTotal - estAdvance)}</b> at check-in{' '}
+            <span className="text-stone-400 text-xs">(est.)</span>
+          </p>
         )}
 
         {err && <p className="mt-3 text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">{err}</p>}

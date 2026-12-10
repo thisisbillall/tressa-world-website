@@ -11,6 +11,7 @@ import { isRazorpayConfigured, rzp, RZP_APP_TAG } from '@/lib/razorpay';
 import { guardDbConfigured, jsonError } from '@/lib/apiError';
 import { generateBookingCode } from '@/lib/bookingCode';
 import { sendSms, isTwilioConfigured } from '@/lib/twilio';
+import { isPaymentPlan, payLinkSms, splitAdvance, type PaymentPlan } from '@/lib/suiteAdvance';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -34,6 +35,9 @@ type Input = {
   customer_phone: string;
   customer_email?: string;
   notes?: string;
+  // 'advance' = the guest pays ADVANCE_PERCENT online now, the rest at the
+  // hotel. Anything else (or absent, from an older page) = pay in full.
+  payment_plan?: PaymentPlan;
 };
 
 export async function POST(req: NextRequest) {
@@ -55,6 +59,7 @@ export async function POST(req: NextRequest) {
   }
 
   const quantity = Math.floor(Number(body.quantity) || 0);
+  const plan: PaymentPlan = isPaymentPlan(body.payment_plan) ? body.payment_plan : 'full';
   if (!body.type_name?.trim()) return NextResponse.json({ success: false, error: 'Room type is required' }, { status: 400 });
   if (quantity < 1) return NextResponse.json({ success: false, error: 'Pick at least one room' }, { status: 400 });
   if (!body.customer_name?.trim()) return NextResponse.json({ success: false, error: 'Name is required' }, { status: 400 });
@@ -92,6 +97,10 @@ export async function POST(req: NextRequest) {
 
     const assigned = free.slice(0, quantity);
     const grandTotal = charge.total * quantity;
+    // What the guest pays through the link: the whole stay, or the advance.
+    const advance = plan === 'advance' ? splitAdvance(assigned.map(() => charge.total)) : null;
+    const payNow = advance ? advance.total : grandTotal;
+    if (payNow <= 0) return NextResponse.json({ success: false, error: 'Could not price this booking' }, { status: 400 });
 
     // reserve atomically (booking_source='reception-link')
     const client = await pool.connect();
@@ -102,7 +111,16 @@ export async function POST(req: NextRequest) {
       await client.query('BEGIN');
       groupId = (await client.query('SELECT gen_random_uuid() AS id')).rows[0].id;
       groupRef = generateBookingCode();
-      for (const room of assigned) {
+      for (const [i, room] of assigned.entries()) {
+        const values = [
+          generateBookingCode(), groupId, groupRef,
+          room.id, room.room_number, room.name,
+          body.customer_name.trim(), phone, (body.customer_email ?? '').trim() || null,
+          body.check_in, body.check_out, nights, room.max_guests,
+          charge.base, charge.discount, charge.gstRate, charge.gst, charge.total, body.notes?.trim() || null,
+        ];
+        // advance_amount is only named for an advance booking, so a full-pay
+        // link keeps working on a database that hasn't had sql/027 yet.
         const { rows } = await client.query(
           `INSERT INTO suite_bookings (
              booking_code, group_id, group_ref,
@@ -110,16 +128,10 @@ export async function POST(req: NextRequest) {
              customer_name, customer_phone, customer_email,
              check_in, check_out, nights, guests,
              base_amount, discount_amount, gst_rate, gst_amount, total_amount,
-             payment_status, status, notes, booking_source
-           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,'pending','pending',$19,'reception-link')
+             payment_status, status, notes, booking_source${advance ? ', advance_amount' : ''}
+           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,'pending','pending',$19,'reception-link'${advance ? ',$20' : ''})
            RETURNING *`,
-          [
-            generateBookingCode(), groupId, groupRef,
-            room.id, room.room_number, room.name,
-            body.customer_name.trim(), phone, (body.customer_email ?? '').trim() || null,
-            body.check_in, body.check_out, nights, room.max_guests,
-            charge.base, charge.discount, charge.gstRate, charge.gst, charge.total, body.notes?.trim() || null,
-          ],
+          advance ? [...values, advance.perRoom[i]] : values,
         );
         created.push(rows[0]);
       }
@@ -133,15 +145,22 @@ export async function POST(req: NextRequest) {
           { status: 409 },
         );
       }
+      if (e?.code === '42703' && advance) {
+        return NextResponse.json(
+          { success: false, error: 'Advance payments need a database update first (sql/027_suite_advance.sql). Use full payment for now.' },
+          { status: 500 },
+        );
+      }
       throw e;
     }
     client.release();
 
-    // one tagged Razorpay order (same shape as the public flow)
+    // one tagged Razorpay order (same shape as the public flow), for whatever
+    // the guest pays now: the whole stay, or just the advance
     let order;
     try {
       order = await rzp().orders.create({
-        amount: Math.round(grandTotal * 100),
+        amount: Math.round(payNow * 100),
         currency: 'INR',
         receipt: `suitegrp_${groupId.slice(0, 12)}`,
         notes: {
@@ -150,6 +169,8 @@ export async function POST(req: NextRequest) {
           rooms: created.map((b) => b.room_number).join(','), nights: String(nights),
           customer_name: body.customer_name, customer_phone: phone,
           source: 'reception-link',
+          plan,
+          stay_total: String(grandTotal),
         },
       });
     } catch (rzpErr: any) {
@@ -159,16 +180,22 @@ export async function POST(req: NextRequest) {
     }
     await pool.query(`UPDATE suite_bookings SET razorpay_order_id=$1 WHERE group_id=$2`, [order.id, groupId]);
 
-    // SMS the guest a link to the pay page
+    // SMS the guest a link to the pay page. Amounts use "Rs", never ₹: one
+    // non-GSM character turns the whole text into UCS-2 and multiplies the
+    // number of SMS credits it costs.
     const payUrl = `${SITE_ORIGIN}/pay/${encodeURIComponent(groupRef)}`;
-    const amountStr = `₹${grandTotal.toLocaleString('en-IN')}`;
     let smsSent = false;
     if (isTwilioConfigured()) {
-      const msg =
-        `TRESSA: Hi ${body.customer_name.trim()}, your ${quantity} ${body.type_name} ` +
-        `(${nights} night${nights > 1 ? 's' : ''}) is reserved.\n` +
-        `Pay ${amountStr} to confirm: ${payUrl}\n` +
-        `Hold expires in 20 min. Team Tressa`;
+      const msg = payLinkSms({
+        name: body.customer_name,
+        quantity,
+        typeName: body.type_name,
+        nights,
+        total: grandTotal,
+        payNow,
+        advance: !!advance,
+        url: payUrl,
+      });
       const res = await sendSms(phone, msg);
       smsSent = res.success;
       if (!res.success) console.error('[internal-book] sms failed:', res.error);
@@ -178,6 +205,9 @@ export async function POST(req: NextRequest) {
       success: true,
       group: { group_id: groupId, group_ref: groupRef, nights, quantity, type_name: body.type_name },
       total_amount: grandTotal,
+      payment_plan: plan,
+      pay_now: payNow,
+      balance: Math.round((grandTotal - payNow) * 100) / 100,
       pay_url: payUrl,
       sms_sent: smsSent,
     });

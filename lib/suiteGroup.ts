@@ -4,6 +4,7 @@
 
 import { sendSms } from './twilio';
 import { uploadSuiteInvoicePdf, type SuiteInvoiceInput, type SuiteInvoiceLine } from './suiteInvoicePdf';
+import { groupMoney } from './suiteAdvance';
 
 const SITE_ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL || 'https://tressaworld.com').replace(/\/$/, '');
 
@@ -19,7 +20,7 @@ const GROUP_COLUMNS = `
   id, group_id, group_ref, booking_code, room_number, room_name,
   customer_name, customer_phone, customer_email,
   check_in, check_out, nights, guests,
-  base_amount, discount_amount, gst_rate, gst_amount, total_amount,
+  base_amount, discount_amount, gst_rate, gst_amount, total_amount, amount_paid,
   payment_status, razorpay_order_id, razorpay_payment_id, created_at, invoice_url`;
 
 // Resolve every row of the group that a ref OR a single room code belongs to.
@@ -35,6 +36,18 @@ export async function loadGroupRows(pool: PoolLike, refOrCode: string): Promise<
     [groupId],
   );
   return rows;
+}
+
+// A DATE column as 'YYYY-MM-DD'. node-postgres hands DATE back as midnight in
+// the server's own timezone, so it is read with local getters: toISOString()
+// would convert to UTC and, on a server east of UTC (e.g. IST), print the day
+// before. A plain string passes through.
+function ymd(v: string | Date): string {
+  if (v instanceof Date) {
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${v.getFullYear()}-${p(v.getMonth() + 1)}-${p(v.getDate())}`;
+  }
+  return String(v).slice(0, 10);
 }
 
 // Build the invoice input (multi-room) from a group's rows.
@@ -55,9 +68,12 @@ export function buildInvoiceInputFromRows(rows: any[]): SuiteInvoiceInput {
     customer_name: head.customer_name,
     customer_phone: head.customer_phone,
     customer_email: head.customer_email,
-    check_in: new Date(head.check_in).toISOString().slice(0, 10),
-    check_out: new Date(head.check_out).toISOString().slice(0, 10),
+    check_in: ymd(head.check_in),
+    check_out: ymd(head.check_out),
     nights: head.nights,
+    // What has been received so far: the whole stay, or the advance on a
+    // reception pay link. The invoice shows the balance against it.
+    amount_paid: groupMoney(rows).paid,
     payment_status: head.payment_status,
     razorpay_order_id: head.razorpay_order_id,
     razorpay_payment_id: head.razorpay_payment_id,
@@ -69,7 +85,7 @@ export function buildInvoiceInputFromRows(rows: any[]): SuiteInvoiceInput {
 function buildGroupSmsBody(rows: any[], invoiceUrl: string): string {
   const head = rows[0];
   const name = (head.customer_name || '').split(' ')[0] || 'there';
-  const total = rows.reduce((s, r) => s + (Number(r.total_amount) || 0), 0);
+  const money = groupMoney(rows);
   const lines: string[] = [];
   lines.push(`TRESSA: Hi ${name}, your booking is confirmed.`);
   lines.push('');
@@ -79,7 +95,13 @@ function buildGroupSmsBody(rows: any[], invoiceUrl: string): string {
   lines.push(`Room${rows.length > 1 ? `s (${rows.length})` : ''}:`);
   for (const r of rows) lines.push(`- ${r.room_name} #${r.room_number}`);
   lines.push('');
-  lines.push(`Total paid: ${inr(total)} (incl. GST)`);
+  if (money.partPaid) {
+    lines.push(`Advance paid: ${inr(money.paid)}`);
+    lines.push(`Balance due at hotel: ${inr(money.balance)}`);
+    lines.push(`Total: ${inr(money.total)} (incl. GST)`);
+  } else {
+    lines.push(`Total paid: ${inr(money.total)} (incl. GST)`);
+  }
   lines.push(`Invoice: ${invoiceUrl}`);
   lines.push('');
   lines.push('Show your ref at reception on arrival. Thank you for choosing TRESSA.');

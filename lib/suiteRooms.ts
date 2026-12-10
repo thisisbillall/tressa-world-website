@@ -216,10 +216,18 @@ export async function cleanupStaleSuiteBookings(maxAgeMinutes = 15): Promise<num
     // longer grace so a guest paying from the SMS link is never swept
     // mid-payment (which would orphan a captured payment). Public web holds keep
     // the normal short window.
+    //
+    // Only ever sweeps a hold this site created that never took a payment.
+    // The management app writes walk-in and OTA rows into the same table and
+    // cancels stays by flipping status; a cancelled advance booking is still
+    // 'pending' on payment (money was owed), and deleting it would erase the
+    // record of the advance the guest paid.
     const { rowCount } = await pool.query(
       `DELETE FROM suite_bookings
         WHERE status IN ('pending','cancelled')
           AND payment_status NOT IN ('paid','refunded')
+          AND razorpay_payment_id IS NULL
+          AND (booking_source IS NULL OR booking_source IN ('web','reception-link'))
           AND created_at < NOW() - (
             (CASE WHEN booking_source = 'reception-link' THEN '20' ELSE $1 END) || ' minutes'
           )::interval`,

@@ -17,6 +17,14 @@ type PayInfo = {
   nights: number;
   quantity: number;
   total_amount: number;
+  // 'advance' = this link collects part of the stay; the rest is paid at the
+  // hotel. Older API responses omit these, which reads as a full payment.
+  payment_plan?: 'full' | 'advance';
+  pay_now?: number;
+  balance_after?: number;
+  amount_paid?: number;
+  balance_due?: number;
+  settled_online?: boolean;
   payment_status: string;
   status: string;
   razorpay: { order_id: string; amount: number; currency: string; key_id: string } | null;
@@ -59,7 +67,7 @@ export default function PayPage() {
       const j = await r.json();
       if (j.success) {
         setInfo(j.data);
-        if (j.data.payment_status === 'paid') setDone(true);
+        if (j.data.payment_status === 'paid' || j.data.settled_online) setDone(true);
         setErr(null);
       } else {
         setErr(j.error || 'Booking not found');
@@ -101,7 +109,8 @@ export default function PayPage() {
               }),
             });
             const vj = await vr.json();
-            if (vj.success) setDone(true);
+            // Reload so the confirmation shows what was paid and what is left.
+            if (vj.success) { setDone(true); void load(); }
             else setErr(vj.error || 'Payment verification failed. If charged, contact us with your payment ID.');
           } catch {
             setErr('Payment verification failed. If charged, contact us with your payment ID.');
@@ -118,6 +127,9 @@ export default function PayPage() {
       setErr(e?.message || 'Something went wrong. Please retry.');
     }
   };
+
+  const isAdvance = info?.payment_plan === 'advance';
+  const payNow = info?.pay_now ?? info?.total_amount ?? 0;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#fdf8ea] px-5 py-10">
@@ -136,6 +148,12 @@ export default function PayPage() {
             <p className="text-sm text-stone-500 mt-1">
               {info?.group_ref} · {info?.quantity} {info?.room_name}
             </p>
+            {info && (info.balance_due ?? 0) > 0 && (
+              <div className="mt-4 text-sm text-stone-700 border border-stone-100 rounded-xl p-3 bg-stone-50/50 space-y-1 text-left">
+                <Row k="Advance paid" v={money(info.amount_paid ?? 0)} />
+                <Row k="Balance at the hotel" v={money(info.balance_due ?? 0)} />
+              </div>
+            )}
             <p className="text-sm text-stone-500 mt-3">A confirmation SMS with your invoice is on its way.</p>
           </div>
         ) : info ? (
@@ -144,10 +162,23 @@ export default function PayPage() {
               <Row k="Guest" v={info.customer_name} />
               <Row k="Rooms" v={`${info.quantity} × ${info.room_name} (${info.room_numbers.join(', ')})`} />
               <Row k="Stay" v={`${fmtDate(info.check_in)} → ${fmtDate(info.check_out)} · ${info.nights} night${info.nights > 1 ? 's' : ''}`} />
-              <div className="border-t border-stone-200 pt-2 mt-2 flex items-center justify-between">
-                <span className="font-semibold text-stone-900">Total (incl. GST)</span>
-                <span className="font-bold text-lg text-[#5E141E]">{money(info.total_amount)}</span>
-              </div>
+              {isAdvance ? (
+                <>
+                  <div className="border-t border-stone-200 pt-2 mt-2">
+                    <Row k="Total (incl. GST)" v={money(info.total_amount)} />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-stone-900">Pay now (advance)</span>
+                    <span className="font-bold text-lg text-[#5E141E]">{money(payNow)}</span>
+                  </div>
+                  <Row k="Balance at the hotel" v={money(info.balance_after ?? 0)} />
+                </>
+              ) : (
+                <div className="border-t border-stone-200 pt-2 mt-2 flex items-center justify-between">
+                  <span className="font-semibold text-stone-900">Total (incl. GST)</span>
+                  <span className="font-bold text-lg text-[#5E141E]">{money(info.total_amount)}</span>
+                </div>
+              )}
             </div>
 
             {err && (
@@ -159,7 +190,7 @@ export default function PayPage() {
               disabled={paying}
               className="mt-5 w-full rounded-xl bg-[#5E141E] text-white font-semibold py-3.5 hover:bg-[#4a0f18] transition-colors disabled:opacity-60"
             >
-              {paying ? 'Opening payment…' : `Pay ${money(info.total_amount)}`}
+              {paying ? 'Opening payment…' : isAdvance ? `Pay advance ${money(payNow)}` : `Pay ${money(info.total_amount)}`}
             </button>
             <p className="text-[11px] text-stone-400 text-center mt-3">
               Secure payment via Razorpay. Your room is held for 20 minutes.

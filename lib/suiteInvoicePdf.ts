@@ -36,6 +36,9 @@ export type SuiteInvoiceInput = {
   check_in: string;   // YYYY-MM-DD
   check_out: string;  // YYYY-MM-DD
   nights: number;
+  // Received so far. Less than the total on an advance booking, where the
+  // rest is paid at the hotel. Absent = the total was paid.
+  amount_paid?: number;
   payment_status: string;
   razorpay_order_id: string | null;
   razorpay_payment_id: string | null;
@@ -179,13 +182,26 @@ export async function buildSuiteInvoicePdf(b: SuiteInvoiceInput): Promise<Uint8A
   if (gDisc > 0) totalRow('Offer discount', `- INR ${money(gDisc)}`, { color: MAROON });
   totalRow('GST', `INR ${money(gGst)}`);
   y -= 2;
-  totalRow('TOTAL PAID', `INR ${money(gTotal)}`, { bold: true, color: MAROON });
+  // An advance booking shows what was taken and what is left to pay at the
+  // hotel; a booking paid in full reads exactly as before.
+  const received = b.amount_paid == null ? gTotal : Math.min(num(b.amount_paid), gTotal);
+  const balance = Math.round((gTotal - received) * 100) / 100;
+  const partPaid = received > 0.005 && balance > 0.005;
+  if (partPaid) {
+    totalRow('TOTAL', `INR ${money(gTotal)}`, { bold: true, color: MAROON });
+    totalRow('Advance paid', `INR ${money(received)}`);
+    totalRow('BALANCE DUE', `INR ${money(balance)}`, { bold: true, color: MAROON });
+    page.drawText('Balance payable at the hotel.', { x: cX.base, y: y + 4, size: 8, font: sans, color: MUTED });
+    y -= 10;
+  } else {
+    totalRow('TOTAL PAID', `INR ${money(gTotal)}`, { bold: true, color: MAROON });
+  }
 
   // Payment refs
   y -= 16;
   page.drawRectangle({ x: margin, y: y - 60, width: contentW, height: 64, color: rgb(0.985, 0.975, 0.95), borderColor: RULE, borderWidth: 0.6 });
   const payRows = [
-    ['Payment Status', (b.payment_status || '').toUpperCase() || '-'],
+    ['Payment Status', partPaid ? 'ADVANCE PAID' : (b.payment_status || '').toUpperCase() || '-'],
     ['Razorpay Payment ID', b.razorpay_payment_id || '-'],
     ['Razorpay Order ID', b.razorpay_order_id || '-'],
   ];

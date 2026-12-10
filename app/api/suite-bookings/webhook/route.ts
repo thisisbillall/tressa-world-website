@@ -4,6 +4,7 @@ import { pool } from '@/lib/db';
 import { verifyWebhookSignature } from '@/lib/razorpay';
 import { isOurSuiteOrder } from '@/lib/refundGuard';
 import { sendSuiteGroupSmsOnce } from '@/lib/suiteGroup';
+import { PAID_ONLINE_SQL, STATUS_ONLINE_SQL } from '@/lib/suiteAdvance';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -44,14 +45,19 @@ export async function POST(req: NextRequest) {
 
   try {
     if (type === 'payment.captured') {
+      // Same money rule as /verify, written only on the first confirmation.
+      // A retry landing on a stay that is already confirmed must not touch
+      // it: that would turn an advance booking into "paid in full", or undo
+      // a balance the desk has since collected.
       const { rows } = await pool.query(
-        `UPDATE suite_bookings
-            SET payment_status = 'paid',
-                razorpay_payment_id = COALESCE(razorpay_payment_id, $1),
-                status = CASE WHEN status = 'pending' THEN 'confirmed' ELSE status END
-          WHERE razorpay_order_id = $2
-            AND status IN ('pending','confirmed')
-          RETURNING id, group_id`,
+        `UPDATE suite_bookings b
+            SET razorpay_payment_id = COALESCE(b.razorpay_payment_id, $1),
+                amount_paid    = CASE WHEN b.status = 'pending' THEN ${PAID_ONLINE_SQL} ELSE b.amount_paid END,
+                payment_status = CASE WHEN b.status = 'pending' THEN ${STATUS_ONLINE_SQL} ELSE b.payment_status END,
+                status         = CASE WHEN b.status = 'pending' THEN 'confirmed' ELSE b.status END
+          WHERE b.razorpay_order_id = $2
+            AND b.status IN ('pending','confirmed')
+          RETURNING b.id, b.group_id`,
         [paymentId || null, orderId],
       );
       // Backstop confirmation SMS for the whole group (idempotent) — fires if

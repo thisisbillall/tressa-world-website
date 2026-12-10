@@ -2,13 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
 import { RZP_KEY_ID } from '@/lib/razorpay';
 import { guardDbConfigured, jsonError } from '@/lib/apiError';
+import { ADVANCE_COLUMN_SQL, groupMoney } from '@/lib/suiteAdvance';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 // GET /api/suite-bookings/pay-info?ref=TW-XXXXXX
 // Public: the pay page uses this to render the amount and re-open checkout for
-// an existing (staff-created) order. Returns the group's payment status.
+// an existing (staff-created) order. Returns the group's payment status, and
+// for an advance booking what is due now online vs. later at the hotel.
 export async function GET(req: NextRequest) {
   const dbGuard = guardDbConfigured();
   if (dbGuard) return dbGuard;
@@ -18,19 +20,29 @@ export async function GET(req: NextRequest) {
 
   try {
     const { rows } = await pool.query(
-      `SELECT group_ref, group_id, room_name, room_number, customer_name,
-              customer_phone, check_in, check_out, nights, guests,
-              total_amount, payment_status, status, razorpay_order_id
-         FROM suite_bookings
-        WHERE group_ref = $1
-        ORDER BY room_number ASC`,
+      `SELECT b.group_ref, b.group_id, b.room_name, b.room_number, b.customer_name,
+              b.customer_phone, b.check_in, b.check_out, b.nights, b.guests,
+              b.total_amount, b.amount_paid, b.payment_status, b.status,
+              b.razorpay_order_id, b.razorpay_payment_id, ${ADVANCE_COLUMN_SQL}
+         FROM suite_bookings b
+        WHERE b.group_ref = $1
+        ORDER BY b.room_number ASC`,
       [ref],
     );
     if (!rows.length) return NextResponse.json({ success: false, error: 'Booking not found' }, { status: 404 });
 
     const first = rows[0];
-    const total = rows.reduce((s, r) => s + (Number(r.total_amount) || 0), 0);
+    const money = groupMoney(rows);
+    const total = money.total;
+    const isAdvance = rows.some((r) => r.advance_amount != null);
+    const advanceTotal = isAdvance
+      ? Math.round(rows.reduce((s, r) => s + (Number(r.advance_amount ?? r.total_amount) || 0), 0) * 100) / 100
+      : total;
     const paid = rows.every((r) => r.payment_status === 'paid');
+    // The link's job is done once its Razorpay order has been paid: in full,
+    // or the advance (the order itself can't be paid twice). Any balance is
+    // collected at the hotel, not through this link.
+    const settledOnline = paid || rows.some((r) => !!r.razorpay_payment_id && r.status === 'confirmed');
 
     return NextResponse.json({
       success: true,
@@ -44,13 +56,21 @@ export async function GET(req: NextRequest) {
         nights: first.nights,
         quantity: rows.length,
         total_amount: total,
+        payment_plan: isAdvance ? 'advance' : 'full',
+        // What the guest pays through this link, and what is left after it.
+        pay_now: advanceTotal,
+        balance_after: Math.max(0, Math.round((total - advanceTotal) * 100) / 100),
+        // What has actually been received so far, and what is still owed.
+        amount_paid: money.paid,
+        balance_due: money.balance,
+        settled_online: settledOnline,
         payment_status: paid ? 'paid' : first.payment_status,
         status: first.status,
-        razorpay: paid
+        razorpay: settledOnline
           ? null
           : {
               order_id: first.razorpay_order_id,
-              amount: Math.round(total * 100),
+              amount: Math.round(advanceTotal * 100),
               currency: 'INR',
               key_id: RZP_KEY_ID,
             },
