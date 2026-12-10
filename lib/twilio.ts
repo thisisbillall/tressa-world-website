@@ -220,7 +220,7 @@ export function buildBookingSmsBody(b: BookingSmsInput): string {
   const venueLabel = VENUE_SMS_LABEL[b.venue];
 
   const lines: string[] = [];
-  lines.push(`TRESSA — Hi ${name}, your booking is confirmed.`);
+  lines.push(`TRESSA: Hi ${name}, your booking is confirmed.`);
   lines.push('');
 
   let priority = false;
@@ -250,7 +250,7 @@ export function buildBookingSmsBody(b: BookingSmsInput): string {
     );
     if (validFrom && validUntil) {
       lines.push(
-        `Valid: ${formatExpiryIST(validFrom)} – ${formatExpiryIST(validUntil)} IST (${BOOKING_CODE_GRACE_MIN} min)`,
+        `Valid: ${formatExpiryIST(validFrom)} to ${formatExpiryIST(validUntil)} IST (${BOOKING_CODE_GRACE_MIN} min)`,
       );
     } else {
       const expiryStr = formatExpiryIST(b.code_expires_at);
@@ -266,8 +266,8 @@ export function buildBookingSmsBody(b: BookingSmsInput): string {
     lines.push('');
     lines.push(
       priority
-        ? `Exclusive slot — show QR at billing for ${BOOKING_DISCOUNT_PERCENT}% OFF via Tressa Pay.`
-        : `Premium slot — ${BOOKING_DISCOUNT_PERCENT}% discount applies only in Exclusive windows (3-7 PM, 10-11 PM).`,
+        ? `Exclusive slot: show QR at billing for ${BOOKING_DISCOUNT_PERCENT}% OFF via Tressa Pay.`
+        : `Premium slot: ${BOOKING_DISCOUNT_PERCENT}% discount applies only in Exclusive windows (3-7 PM, 10-11 PM).`,
     );
   }
 

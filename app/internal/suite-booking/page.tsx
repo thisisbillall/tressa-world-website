@@ -90,7 +90,7 @@ function InternalBooking() {
       });
       const j = await r.json();
       if (j.success && j.released > 0) { setResult(null); setErr(null); void loadTypes(); }
-      else if (j.success) { setErr(j.note || 'Nothing to cancel — the guest may have already paid.'); }
+      else if (j.success) { setErr(j.note || 'Nothing to cancel. The guest may have already paid.'); }
       else { setErr(j.error || 'Could not cancel'); }
     } catch { setErr('Could not cancel'); }
     finally { setCancelling(false); }
@@ -198,7 +198,7 @@ function InternalBooking() {
             Booking held · {result.ref}
           </p>
           <p className="text-sm text-stone-500 mt-1">
-            {result.sms ? 'Pay link SMS sent to the guest.' : 'Booking created (SMS not sent — check Twilio).'}
+            {result.sms ? 'Pay link SMS sent to the guest.' : 'Booking created (SMS not sent, check Twilio).'}
           </p>
           <p className="text-sm text-stone-600 mt-3">Amount: <b>{money(result.total)}</b></p>
           <a href={result.url} target="_blank" rel="noreferrer" className="text-xs text-[#5E141E] underline break-all mt-2 block">

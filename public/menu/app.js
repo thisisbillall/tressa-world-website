@@ -34,7 +34,9 @@ const TABS = { kitchen: "Kitchen", bar: "Bar" };
 /* ---------------- helpers ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// No long dashes (— or –) anywhere on the menu, including text published from the management app.
+const noDashes = s => s.replace(/^[ \t]*[—–][ \t]*/gm, "").replace(/(\d|AM|PM|am|pm)\s+[—–]\s+(?=\d)/g, "$1 to ").replace(/(\w)–(\w)/g, "$1-$2").replace(/\s*[—–]\s*/g, ", ");
+const esc = s => noDashes(String(s == null ? "" : s)).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = n => Number(n).toLocaleString("en-IN");
 const arr = p => Array.isArray(p) ? p : [p];
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -755,7 +757,7 @@ function infoView() {
   return { dark: false, html: `${backHTML()}<div class="info-top"><span class="info-crest logo" role="img" aria-label="Tressa crest"></span><h3 class="sh-name" id="sh-title"><span>TRESSA</span></h3><p class="sh-eyebrow">A world of experiences</p></div>
     <dl class="ilist">
       <div><dt>Address</dt><dd>Jarvari Road, Pimple Saudagar, Pune 411027</dd></div>
-      <div><dt>Hours</dt><dd>12 PM – 12 AM, every day</dd></div>
+      <div><dt>Hours</dt><dd>12 PM to 12 AM, every day</dd></div>
       <div><dt>Phone</dt><dd>+91 86006 27270</dd></div>
       <div><dt>Instagram</dt><dd>@tressa.experience</dd></div>
     </dl>
@@ -783,11 +785,11 @@ function offerView(id) {
 }
 /* ---------------- order for me: five taps to a planned table ---------------- */
 const PLAN_Q = [
-  { k: "n", step: "Guests", q: "How many of you are eating?", nums: true, opts: [[1, "1"], [2, "2"], [4, "3–4"], [6, "5–6"], [8, "7+"]] },
+  { k: "n", step: "Guests", q: "How many of you are eating?", nums: true, opts: [[1, "1"], [2, "2"], [4, "3-4"], [6, "5-6"], [8, "7+"]] },
   { k: "diet", step: "Food", q: "What does the table eat?", opts: [["veg", "Vegetarian", "Only veg dishes"], ["non", "Non-veg", "Chicken, mutton and seafood"], ["mix", "A mix of both", "Half veg, half non-veg"]] },
   { k: "spice", step: "Spice", q: "How much heat?", opts: [[1, "Mild", "Creamy and gentle"], [2, "Medium", "A little kick"], [3, "Fiery", "Bring on the chilli"]] },
   { k: "drinks", step: "Drinks", q: "Anything to drink?", opts: [["cocktail", "Cocktails", "House signatures and classics"], ["beerwine", "Beer or wine", "Draught, glasses or a bottle"], ["zero", "Zero proof", "Coolers and mocktails"], ["none", "No drinks", "Just the food"]] },
-  { k: "budget", step: "Budget", q: "What kind of evening?", opts: [["low", "Keep it light", "About ₹1,000 – 1,500 a head"], ["mid", "The full evening", "About ₹1,500 – 2,500 a head"], ["high", "Go all out", "₹2,500 and up, signatures and premium pours"]] }
+  { k: "budget", step: "Budget", q: "What kind of evening?", opts: [["low", "Keep it light", "About ₹1,000 to 1,500 a head"], ["mid", "The full evening", "About ₹1,500 to 2,500 a head"], ["high", "Go all out", "₹2,500 and up, signatures and premium pours"]] }
 ];
 let plan = null;
 function startPlan() { plan = { step: 0, a: { diet: state.veg ? "veg" : undefined }, seed: 1, items: null }; openView({ v: "plan" }, false); }

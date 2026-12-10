@@ -48,7 +48,7 @@ export async function fetchVenue(id: VenueId): Promise<VenueData> {
       return {
         id,
         name: 'The Sky · Rooftop',
-        description: 'Open-air rooftop lounge — laid out from the hand-drawn TRESSA Sky floor plan.',
+        description: 'Open-air rooftop lounge, laid out from the hand-drawn TRESSA Sky floor plan.',
         groundColor: SKY_LAYOUT.groundColor,
         ambient: SKY_LAYOUT.ambient,
         tables: SKY_LAYOUT.tables,
@@ -91,7 +91,7 @@ export async function fetchVenue(id: VenueId): Promise<VenueData> {
       return {
         id,
         name: 'Luxury Suites',
-        description: 'Curated stays — select a suite and your dates.',
+        description: 'Curated stays. Select a suite and your dates.',
         groundColor: AURA_LAYOUT.groundColor,
         ambient: AURA_LAYOUT.ambient,
         suites,

@@ -29,8 +29,8 @@ const playfair = Playfair_Display({
   display: 'swap'
 });
 
-const title = `${SITE.name} — Rooftop Lounge, Family Restaurant, Bar & Luxury Suites in Pune`;
-const ogTitle = `${SITE.name} — Rooftop · Restaurant · Bar · Suites in Pune`;
+const title = `${SITE.name} | Rooftop Lounge, Family Restaurant, Bar & Luxury Suites in Pune`;
+const ogTitle = `${SITE.name} | Rooftop · Restaurant · Bar · Suites in Pune`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),

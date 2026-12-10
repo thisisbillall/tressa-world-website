@@ -5,6 +5,7 @@
 // `pg` into the browser bundle. DB fetchers live in lib/bookingConfigDb.ts —
 // import that ONLY from server routes / server libs.
 
+import { noDashes } from './noDashes';
 import {
   BOOKING_CODE_GRACE_MIN,
   BOOKING_DISCOUNT_PERCENT,
@@ -51,7 +52,7 @@ export function normaliseWindows(raw: unknown): PriorityWindow[] {
   return raw
     .filter((w) => w && typeof w === 'object')
     .map((w: any) => ({
-      label: String(w.label ?? `${w.start ?? ''}–${w.end ?? ''}`),
+      label: noDashes(String(w.label ?? `${w.start ?? ''}-${w.end ?? ''}`)),
       start: String(w.start ?? ''),
       end: String(w.end ?? ''),
     }))

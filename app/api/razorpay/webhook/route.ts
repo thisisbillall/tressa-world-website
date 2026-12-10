@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
       // matching booking row is flagged for manual review instead of being
       // refunded automatically (auto-refund previously misfired on a shared
       // account). Handle any real orphan manually from the Razorpay dashboard.
-      console.warn('[rzp webhook] ORPHAN dining capture — NOT auto-refunding (log-only). Review manually:', { orderId, paymentId });
+      console.warn('[rzp webhook] ORPHAN dining capture, NOT auto-refunding (log-only). Review manually:', { orderId, paymentId });
     }
   } else if (type === 'payment.failed') {
     // Also flip status to 'cancelled' so the partial unique index releases the

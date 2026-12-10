@@ -291,7 +291,7 @@ export default function Booking() {
         >
           <p className="text-[11px] tracking-[0.5em] uppercase text-gold mb-4">Reserve</p>
           <h2 className="font-serif text-4xl md:text-5xl font-light text-cream">Book Your Moment</h2>
-          <p className="text-cream/70 mt-4 text-sm">Four worlds, one address — choose your floor.</p>
+          <p className="text-cream/70 mt-4 text-sm">Four worlds, one address. Choose your floor.</p>
         </motion.div>
 
         {/* Floor-level tab selector */}
@@ -403,7 +403,7 @@ export default function Booking() {
                     {suites.map((s) => (
                       <option key={s.id} value={s.id} className="bg-maroon text-cream">
                         {s.name}
-                        {s.floor ? ` (${s.floor})` : ''} — ₹ {Number(s.price_per_night).toLocaleString('en-IN')}/night
+                        {s.floor ? ` (${s.floor})` : ''} · ₹ {Number(s.price_per_night).toLocaleString('en-IN')}/night
                       </option>
                     ))}
                   </select>

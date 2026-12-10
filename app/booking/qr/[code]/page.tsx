@@ -162,7 +162,7 @@ export default async function BookingQrPage({ params }: { params: { code: string
                 <Cell label="Date" value={fmtDate(booking.reservation_date)} />
                 <Cell label="Time" value={timeLabel || booking.reservation_time || ''} />
                 <Cell label="Guests" value={String(booking.guests ?? '')} />
-                <Cell label="Reservation" value={amount ? `₹${amount.toLocaleString('en-IN')}` : '—'} />
+                <Cell label="Reservation" value={amount ? `₹${amount.toLocaleString('en-IN')}` : '-'} />
               </>
             )}
           </dl>
@@ -175,7 +175,7 @@ export default async function BookingQrPage({ params }: { params: { code: string
               <p className="mt-1.5 text-[12px] text-ink leading-relaxed">
                 Show this QR / code at the venue and get{' '}
                 <strong>{BOOKING_DISCOUNT_PERCENT}% OFF</strong> on the total bill via
-                Tressa Pay — better than Zomato or Swiggy. Your ₹{amount.toLocaleString('en-IN')} booking
+                Tressa Pay, better than Zomato or Swiggy. Your ₹{amount.toLocaleString('en-IN')} booking
                 amount is redeemed against your total billing at the venue.
               </p>
             </div>
@@ -202,7 +202,7 @@ export default async function BookingQrPage({ params }: { params: { code: string
             >
               {expired
                 ? `Expired ${fmtExpiry(validUntil.toISOString())}`
-                : `Valid ${fmtExpiry(validFrom.toISOString())} – ${fmtExpiry(validUntil.toISOString())}`}
+                : `Valid ${fmtExpiry(validFrom.toISOString())} to ${fmtExpiry(validUntil.toISOString())}`}
             </p>
           )}
         </div>
@@ -231,7 +231,7 @@ function Cell({ label, value }: { label: string; value: string }) {
   return (
     <div className="border border-maroon/10 px-3 py-2">
       <p className="text-[9px] tracking-[0.3em] uppercase text-muted">{label}</p>
-      <p className="text-sm text-ink mt-0.5 truncate">{value || '—'}</p>
+      <p className="text-sm text-ink mt-0.5 truncate">{value || '-'}</p>
     </div>
   );
 }

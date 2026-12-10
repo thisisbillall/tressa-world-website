@@ -229,7 +229,7 @@ function VenueCard({ initial, onSaved }: { initial: BookingConfig; onSaved: (cfg
 
       <div className="mb-5">
         <div className="flex items-center justify-between mb-2">
-          <Label>Priority (Exclusive) windows — discount applies inside these</Label>
+          <Label>Priority (Exclusive) windows (discount applies inside these)</Label>
           <button
             type="button"
             onClick={() => patch({ priority_windows: [...draft.priority_windows, { label: '', start: '15:00', end: '19:00' }] })}
@@ -240,7 +240,7 @@ function VenueCard({ initial, onSaved }: { initial: BookingConfig; onSaved: (cfg
         </div>
         <div className="space-y-2">
           {draft.priority_windows.length === 0 && (
-            <p className="text-[11px] text-cream/40 italic">No priority windows — the discount label still shows but no slot will be marked Exclusive.</p>
+            <p className="text-[11px] text-cream/40 italic">No priority windows. The discount label still shows but no slot will be marked Exclusive.</p>
           )}
           {draft.priority_windows.map((w, i) => (
             <PriorityWindowRow
@@ -292,7 +292,7 @@ function PriorityWindowRow({ window, onChange, onRemove }:
         <input
           type="text"
           value={window.label}
-          placeholder="e.g. 3:00 PM – 7:00 PM"
+          placeholder="e.g. 3:00 PM to 7:00 PM"
           onChange={(e) => onChange({ ...window, label: e.target.value })}
           className="w-full bg-transparent border border-cream/20 px-3 py-2 text-sm text-cream focus:outline-none focus:border-gold"
         />

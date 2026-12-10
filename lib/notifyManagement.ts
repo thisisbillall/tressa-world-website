@@ -19,7 +19,7 @@ export async function notifyNewSuiteBooking(
   if (!groupId) return;
   if (!ALERT_URL || !ALERT_SECRET) {
     // Not configured is a normal state (local dev) — say so once, quietly.
-    console.warn('[suite alert] MANAGEMENT_ALERT_URL/SECRET not set — skipping');
+    console.warn('[suite alert] MANAGEMENT_ALERT_URL/SECRET not set, skipping');
     return;
   }
   try {

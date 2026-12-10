@@ -30,7 +30,7 @@ function validateWindows(raw: unknown):
     if (!HHMM_RE.test(start) || !HHMM_RE.test(end)) {
       return { ok: false, error: 'priority window start/end must be HH:MM' };
     }
-    const label = String((w as any).label ?? `${start}–${end}`).slice(0, 80);
+    const label = String((w as any).label ?? `${start}-${end}`).slice(0, 80);
     out.push({ label, start, end });
   }
   return { ok: true, value: out };
@@ -99,7 +99,7 @@ export async function PATCH(
       `UPDATE booking_config SET ${sets.join(', ')} WHERE venue = $${vals.length}`,
       vals,
     );
-    if (rowCount === 0) return NextResponse.json({ success: false, error: 'Venue row not found — run sql/011_booking_config.sql' }, { status: 404 });
+    if (rowCount === 0) return NextResponse.json({ success: false, error: 'Venue row not found. Run sql/011_booking_config.sql' }, { status: 404 });
     const cfg = await getBookingConfig(params.venue as any);
     // These pages print the booking times, fee and windows (cached for an
     // hour); refresh them now so a change here shows up straight away.

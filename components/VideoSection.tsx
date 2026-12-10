@@ -35,7 +35,7 @@ export default function VideoSection() {
               loop
               playsInline
               preload="metadata"
-              aria-label={`${v.title} — ${v.captionTitle}`}
+              aria-label={`${v.title}: ${v.captionTitle}`}
               poster="/images/sky/tressa-sky-rooftop-hero.png"
               className="w-full h-[55vh] sm:h-[70vh] md:h-[90vh] object-cover"
             />

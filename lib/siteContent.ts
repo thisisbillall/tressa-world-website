@@ -127,24 +127,24 @@ export const DEFAULT_CONTENT: SiteContent = {
   about: {
     label: 'Our Story',
     title: 'Where every moment is crafted with care.',
-    p1: 'TRESSA is more than a destination — it is a world unto itself. From the sun-drenched rooftop lounge to the intimate family restaurant, our signature bar, and the quiet luxury of our suites, every space is composed to stir the senses.',
-    p2: 'Rooted in warmth and elevated by detail, we celebrate the art of hospitality the way it was always meant to be — unhurried, generous, unforgettable.',
+    p1: 'TRESSA is more than a destination. It is a world unto itself. From the sun-drenched rooftop lounge to the intimate family restaurant, our signature bar, and the quiet luxury of our suites, every space is composed to stir the senses.',
+    p2: 'Rooted in warmth and elevated by detail, we celebrate the art of hospitality the way it was always meant to be: unhurried, generous, unforgettable.',
     mission: {
       label: 'Our Mission',
       title: 'To craft unforgettable moments, one guest at a time.',
-      body: 'We exist to elevate everyday gatherings into lasting memories — through thoughtful service, sincere warmth, and spaces designed to slow time down. Every plate, every pour, every welcome is a quiet promise kept.'
+      body: 'We exist to elevate everyday gatherings into lasting memories, through thoughtful service, sincere warmth, and spaces designed to slow time down. Every plate, every pour, every welcome is a quiet promise kept.'
     },
     vision: {
       label: 'Our Vision',
       title: 'To be the benchmark of warm, elevated hospitality.',
-      body: 'A world where luxury feels personal, where family and celebration share the same table, and where TRESSA is the name remembered long after the evening ends — in India and beyond.'
+      body: 'A world where luxury feels personal, where family and celebration share the same table, and where TRESSA is the name remembered long after the evening ends, in India and beyond.'
     }
   },
   spaces: [
-    { id: 'rooftop', name: 'The Sky', tagline: 'Skyline. Stars. Stories.', desc: 'Unwind above the city with cocktails, live acoustics and a view that never sleeps.', img: '/images/sky/tressa-sky-rooftop-hero.png' },
-    { id: 'restaurant', name: 'Soul · Family Restaurant', tagline: 'Warmth on every plate.', desc: 'A global menu served with the heart of a home kitchen — designed for every generation.', img: '/images/venues/soul/tressa-soul-01.webp' },
-    { id: 'bar', name: 'Unwind · Bar', tagline: 'Spirits, elevated.', desc: 'Rare labels, house-aged infusions and bartenders who remember your drink.', img: '/images/venues/unwind/tressa-unwind-01.webp' },
-    { id: 'suites', name: 'Luxury Suites', tagline: 'Rest, re-imagined.', desc: 'Curated suites where quiet luxury meets thoughtful design — your private retreat.', img: '/images/cave-dining.jpg' }
+    { id: 'rooftop', name: 'The Sky', tagline: 'Skyline. Stars. Stories.', desc: 'Unwind above the city with cocktails, live acoustics and a view that never sleeps.', img: '/images/venues/sky/tressa-sky-08.webp' },
+    { id: 'restaurant', name: 'Soul · Family Restaurant', tagline: 'Warmth on every plate.', desc: 'A global menu served with the heart of a home kitchen, designed for every generation.', img: '/images/venues/soul/tressa-soul-01.webp' },
+    { id: 'bar', name: 'Unwind · Bar', tagline: 'Spirits, elevated.', desc: 'Rare labels, house-aged infusions and bartenders who remember your drink.', img: '/images/venues/unwind/tressa-unwind-16.webp' },
+    { id: 'suites', name: 'Luxury Suites', tagline: 'Rest, re-imagined.', desc: 'Curated suites where quiet luxury meets thoughtful design: your private retreat.', img: '/suites/grand/1.jpg' }
   ],
   suites: [
     { id: 's1', tag: 'Signature', name: 'The Royal Suite', desc: 'A 1,200 sq.ft haven with private terrace and sunken tub.', rate: '₹ 28,000', feat: ['King Bed', 'Terrace', 'Butler'], img: '/images/cave-dining.jpg' },
@@ -172,13 +172,13 @@ export const DEFAULT_CONTENT: SiteContent = {
     }
   ],
   gallery: [
-    { id: 'g1', src: '/images/sky/tressa-sky-rooftop-01.png', alt: 'TRESSA Sky rooftop lounge — evening panorama in Pune' },
-    { id: 'g2', src: '/images/venues/soul/tressa-soul-02.webp', alt: 'TRESSA Soul family restaurant — elegant interior in Pune' },
-    { id: 'g3', src: '/images/venues/unwind/tressa-unwind-02.webp', alt: 'TRESSA Unwind bar — signature cocktails and ambient lighting' },
-    { id: 'g4', src: '/images/venues/soul/tressa-soul-03.webp', alt: 'TRESSA Soul — intimate dining moment' },
-    { id: 'g5', src: '/images/sky/tressa-sky-rooftop-02.png', alt: 'TRESSA Sky rooftop — Pune skyline at golden hour' },
-    { id: 'g6', src: '/images/venues/soul/tressa-soul-04.webp', alt: 'TRESSA Soul restaurant — table setting detail' },
-    { id: 'g7', src: '/images/venues/unwind/tressa-unwind-03.webp', alt: 'TRESSA Unwind bar — crafted evenings' },
+    { id: 'g1', src: '/images/sky/tressa-sky-rooftop-01.png', alt: 'TRESSA Sky rooftop lounge, evening panorama in Pune' },
+    { id: 'g2', src: '/images/venues/soul/tressa-soul-02.webp', alt: 'TRESSA Soul family restaurant, elegant interior in Pune' },
+    { id: 'g3', src: '/images/venues/unwind/tressa-unwind-02.webp', alt: 'TRESSA Unwind bar, signature cocktails and ambient lighting' },
+    { id: 'g4', src: '/images/venues/soul/tressa-soul-03.webp', alt: 'TRESSA Soul, intimate dining moment' },
+    { id: 'g5', src: '/images/sky/tressa-sky-rooftop-02.png', alt: 'TRESSA Sky rooftop, Pune skyline at golden hour' },
+    { id: 'g6', src: '/images/venues/soul/tressa-soul-04.webp', alt: 'TRESSA Soul restaurant, table setting detail' },
+    { id: 'g7', src: '/images/venues/unwind/tressa-unwind-03.webp', alt: 'TRESSA Unwind bar, crafted evenings' },
     { id: 'g8', src: '/images/sky/tressa-sky-rooftop-03.png', alt: 'TRESSA Sky terrace seating under the stars' }
   ],
   marquee: ['The Sky', 'Family Restaurant', 'Signature Bar', 'Luxury Suites', 'Private Dining', 'Banquet Hall'],
@@ -200,14 +200,14 @@ export const DEFAULT_CONTENT: SiteContent = {
     ]
   },
   footerHours: [
-    { id: 'h1', label: 'Restaurant', value: '11:00 – 23:30' },
-    { id: 'h2', label: 'The Sky', value: '11:00 – 00:00' },
-    { id: 'h3', label: 'Bar', value: '11:00 – 00:00' },
+    { id: 'h1', label: 'Restaurant', value: '11:00 to 23:30' },
+    { id: 'h2', label: 'The Sky', value: '11:00 to 00:00' },
+    { id: 'h3', label: 'Bar', value: '11:00 to 00:00' },
     { id: 'h4', label: 'Reception', value: '24 / 7' }
   ],
   timeSlots: [
-    { id: 'evening', label: '3:00 PM – 7:00 PM', start: '15:00', end: '19:00' },
-    { id: 'late', label: '10:00 PM – 12:00 AM', start: '22:00', end: '23:45' }
+    { id: 'evening', label: '3:00 PM to 7:00 PM', start: '15:00', end: '19:00' },
+    { id: 'late', label: '10:00 PM to 12:00 AM', start: '22:00', end: '23:45' }
   ],
   contact: {
     phone: '+91 8600627270',
@@ -216,7 +216,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     city: 'Pune, India',
     instagram: 'https://www.instagram.com/tressa.experience?igsh=MTNpMXFibHB4bm54aA=='
   },
-  seoTitle: 'TRESSA World — Rooftop Lounge, Family Restaurant, Bar & Luxury Suites',
+  seoTitle: 'TRESSA World | Rooftop Lounge, Family Restaurant, Bar & Luxury Suites',
   seoDescription:
     'An immersive hospitality destination featuring a rooftop lounge, award-winning family restaurant, signature bar and luxury suites.'
 };

@@ -19,7 +19,7 @@ import { SITE, fullAddress } from '@/lib/seo';
 import { breadcrumbSchema, faqSchema, DEFAULT_FAQS } from '@/lib/jsonld';
 
 export const metadata: Metadata = {
-  title: `${SITE.name} — Rooftop Lounge, Family Restaurant, Bar & Luxury Suites in Pune`,
+  title: `${SITE.name} | Rooftop Lounge, Family Restaurant, Bar & Luxury Suites in Pune`,
   description: SITE.description,
   alternates: {
     canonical: SITE.url,
@@ -56,8 +56,8 @@ export default function Home() {
       {
         '@context': 'https://schema.org',
         '@type': 'VideoObject',
-        name: `${SITE.name} — A World of Experiences`,
-        description: 'An evening at TRESSA World — rooftop lounge, fine dining restaurant, signature bar and luxury suites in Pune.',
+        name: `${SITE.name} | A World of Experiences`,
+        description: 'An evening at TRESSA World: rooftop lounge, fine dining restaurant, signature bar and luxury suites in Pune.',
         thumbnailUrl: [`${SITE.url}/images/sky/tressa-sky-rooftop-hero.png`],
         uploadDate: SITE.business.foundingDate,
         contentUrl: `${SITE.url}/videos/tressa-hero.mp4`,
@@ -108,7 +108,7 @@ export default function Home() {
 
       {/* Crawlable SEO copy — screen-reader accessible, search-engine-indexed */}
       <section className="sr-only" aria-label="About TRESSA World Pune">
-        <h2>TRESSA World — Luxury Hospitality in Pune</h2>
+        <h2>TRESSA World | Luxury Hospitality in Pune</h2>
         <p>
           TRESSA World is Pune&apos;s premier luxury hospitality destination, combining a rooftop
           lounge, a fine-dining family restaurant, a signature bar and a collection of curated
@@ -121,7 +121,7 @@ export default function Home() {
           <li>Rooftop lounge reservations in {SITE.business.city}</li>
           <li>Family restaurant table booking with live availability</li>
           <li>Signature bar and craft cocktail reservations</li>
-          <li>Luxury suite bookings at Aura Suites — Celebration Suite, Delight Suite and Grand Suite</li>
+          <li>Luxury suite bookings at Aura Suites: Celebration Suite, Delight Suite and Grand Suite</li>
           <li>Private dining, banquets, weddings and corporate events</li>
           <li>Romantic dinners, anniversary celebrations and birthday parties</li>
         </ul>

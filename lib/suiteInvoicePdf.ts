@@ -104,7 +104,7 @@ export async function buildSuiteInvoicePdf(b: SuiteInvoiceInput): Promise<Uint8A
     titleX = margin + lw + 12;
   }
   page.drawText('TRESSA SUITES', { x: titleX, y: height - 46, size: 22, font: serifBold, color: CREAM });
-  page.drawText('PREMIUM SUITE — TAX INVOICE', { x: titleX, y: height - 70, size: 9, font: sansBold, color: GOLD });
+  page.drawText('PREMIUM SUITE · TAX INVOICE', { x: titleX, y: height - 70, size: 9, font: sansBold, color: GOLD });
   const ref = `REF ${b.group_ref}`;
   page.drawText(ref, { x: width - margin - sansBold.widthOfTextAtSize(ref, 9), y: height - 46, size: 9, font: sansBold, color: GOLD });
   const issued = `Issued ${fmtDateTime(b.created_at)} IST`;
@@ -129,7 +129,7 @@ export async function buildSuiteInvoicePdf(b: SuiteInvoiceInput): Promise<Uint8A
   const col = contentW / 2;
   const drawKV = (label: string, value: string, x: number, yy: number) => {
     page.drawText(label.toUpperCase(), { x, y: yy, size: 7, font: sansBold, color: MUTED });
-    page.drawText(value || '—', { x, y: yy - 13, size: 12, font: serif, color: INK });
+    page.drawText(value || '-', { x, y: yy - 13, size: 12, font: serif, color: INK });
   };
   drawKV('Guest', b.customer_name, margin, y);
   drawKV('Check-In', fmtDate(b.check_in), margin + col, y);
@@ -137,7 +137,7 @@ export async function buildSuiteInvoicePdf(b: SuiteInvoiceInput): Promise<Uint8A
   drawKV('Phone', b.customer_phone, margin, y);
   drawKV('Check-Out', fmtDate(b.check_out), margin + col, y);
   y -= 34;
-  drawKV('Email', b.customer_email || '—', margin, y);
+  drawKV('Email', b.customer_email || '-', margin, y);
   drawKV('Booking Reference', b.group_ref, margin + col, y);
 
   // Room table
@@ -159,7 +159,7 @@ export async function buildSuiteInvoicePdf(b: SuiteInvoiceInput): Promise<Uint8A
     page.drawText(`${it.room_name} · #${it.room_number}`, { x: cX.room, y, size: 9.5, font: serif, color: INK });
     page.drawText(String(it.guests), { x: cX.guests + 8, y, size: 9.5, font: sans, color: INK });
     page.drawText(money(it.base_amount), { x: cX.base, y, size: 9.5, font: sans, color: INK });
-    page.drawText(num(it.discount_amount) > 0 ? `-${money(it.discount_amount)}` : '—', { x: cX.disc, y, size: 9.5, font: sans, color: num(it.discount_amount) > 0 ? MAROON : MUTED });
+    page.drawText(num(it.discount_amount) > 0 ? `-${money(it.discount_amount)}` : '-', { x: cX.disc, y, size: 9.5, font: sans, color: num(it.discount_amount) > 0 ? MAROON : MUTED });
     const lt = money(num(it.base_amount) - num(it.discount_amount) + num(it.gst_amount));
     page.drawText(lt, { x: cX.total - sans.widthOfTextAtSize(lt, 9.5), y, size: 9.5, font: sans, color: INK });
     y -= 20;
@@ -185,9 +185,9 @@ export async function buildSuiteInvoicePdf(b: SuiteInvoiceInput): Promise<Uint8A
   y -= 16;
   page.drawRectangle({ x: margin, y: y - 60, width: contentW, height: 64, color: rgb(0.985, 0.975, 0.95), borderColor: RULE, borderWidth: 0.6 });
   const payRows = [
-    ['Payment Status', (b.payment_status || '').toUpperCase() || '—'],
-    ['Razorpay Payment ID', b.razorpay_payment_id || '—'],
-    ['Razorpay Order ID', b.razorpay_order_id || '—'],
+    ['Payment Status', (b.payment_status || '').toUpperCase() || '-'],
+    ['Razorpay Payment ID', b.razorpay_payment_id || '-'],
+    ['Razorpay Order ID', b.razorpay_order_id || '-'],
   ];
   let py = y - 12;
   for (const [k, v] of payRows) {

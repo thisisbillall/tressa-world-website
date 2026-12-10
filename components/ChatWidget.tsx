@@ -10,6 +10,7 @@ import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CHATBOT_META } from '@/lib/chatbotKnowledge';
+import { noDashes } from '@/lib/noDashes';
 
 // Routes where the concierge is hidden — all booking/payment flows (public +
 // internal), so it never overlaps the booking UI.
@@ -131,7 +132,7 @@ export default function ChatWidget() {
         const copy = [...m];
         copy[copy.length - 1] = {
           role: 'assistant',
-          content: `I'm so sorry — I'm having trouble right now. Please try again, or reach our team directly at ${CHATBOT_META.phone}.`,
+          content: `I'm so sorry, I'm having trouble right now. Please try again, or reach our team directly at ${CHATBOT_META.phone}.`,
         };
         return copy;
       });
@@ -300,7 +301,7 @@ function Bubble({ role, content, pending }: { role: 'user' | 'assistant'; conten
             : 'rounded-bl-md bg-white/60 text-ink ring-1 ring-white/50'
         }`}
       >
-        {pending ? <Typing /> : <RichText text={content} isUser={isUser} />}
+        {pending ? <Typing /> : <RichText text={isUser ? content : noDashes(content)} isUser={isUser} />}
       </div>
     </motion.div>
   );

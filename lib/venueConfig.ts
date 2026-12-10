@@ -14,8 +14,8 @@ export const BOOKING_STEP_MIN = 15;
 // of these is the 10% Tressa Pay discount honored at the venue POS. Endpoints
 // are inclusive: 19:00 qualifies, 19:15 does not. 22:00 qualifies, 23:00 qualifies.
 export const PRIORITY_WINDOWS: { label: string; start: string; end: string }[] = [
-  { label: '3:00 PM – 7:00 PM',    start: '15:00', end: '19:00' },
-  { label: '10:00 PM – 11:00 PM',  start: '22:00', end: '23:00' },
+  { label: '3:00 PM to 7:00 PM',    start: '15:00', end: '19:00' },
+  { label: '10:00 PM to 11:00 PM',  start: '22:00', end: '23:00' },
 ];
 
 // Convert HH:MM into total minutes since midnight (used for window math).
@@ -70,8 +70,8 @@ export function listBookingTimes(): { value: string; label: string; priority: bo
 // page no longer uses fixed slots — these are kept so the 3D layouts (still
 // in lib/layouts/) typecheck without changes.
 export const TIME_SLOTS: Slot[] = [
-  { id: 'evening', label: '3:00 PM – 7:00 PM',   start: '15:00', end: '19:00' },
-  { id: 'late',    label: '10:00 PM – 12:00 AM', start: '22:00', end: '23:45' },
+  { id: 'evening', label: '3:00 PM to 7:00 PM',   start: '15:00', end: '19:00' },
+  { id: 'late',    label: '10:00 PM to 12:00 AM', start: '22:00', end: '23:45' },
 ];
 
 export const DEFAULT_AVAILABILITY: Record<SlotId, boolean> = {

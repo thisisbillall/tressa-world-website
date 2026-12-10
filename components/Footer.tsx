@@ -13,7 +13,7 @@ export default function Footer() {
         <div>
           <p className="font-serif tracking-[0.4em] text-gold text-xl">TRESSA</p>
           <p className="mt-5 text-sm leading-relaxed text-cream/60">
-            A world of rooftop, restaurant, bar and suites — crafted for those who notice the details.
+            A world of rooftop, restaurant, bar and suites, crafted for those who notice the details.
           </p>
           <div className="flex gap-4 mt-6">
             {[{ Icon: Instagram, url: contact.instagram }].map(({ Icon, url }, i) => (

@@ -13,7 +13,7 @@ export default function Hero() {
   const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
   return (
-    <section id="home" ref={ref} aria-label="TRESSA World — luxury hospitality in Pune" className="relative h-screen overflow-hidden flex items-center justify-center">
+    <section id="home" ref={ref} aria-label="TRESSA World | luxury hospitality in Pune" className="relative h-screen overflow-hidden flex items-center justify-center">
       <div className="absolute inset-0 grain" aria-hidden>
         <div
           className="absolute inset-0"
@@ -42,7 +42,7 @@ export default function Hero() {
           style={{ fontSize: 'clamp(2.6rem, 10vw, 9rem)' }}
         >
           {hero.title}
-          <span className="sr-only"> — Rooftop Lounge, Family Restaurant, Signature Bar & Luxury Suites in Pune</span>
+          <span className="sr-only">: Rooftop Lounge, Family Restaurant, Signature Bar & Luxury Suites in Pune</span>
         </motion.h1>
 
         <motion.p

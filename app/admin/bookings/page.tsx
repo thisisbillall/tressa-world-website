@@ -288,7 +288,7 @@ export default function AdminBookingsPage() {
                     {b.notes && <div className="text-cream/50 italic mt-1">“{b.notes}”</div>}
                   </td>
                   <td className="px-4 py-3">
-                    {Number(b.amount) > 0 ? `₹ ${Number(b.amount).toLocaleString('en-IN')}` : '—'}
+                    {Number(b.amount) > 0 ? `₹ ${Number(b.amount).toLocaleString('en-IN')}` : '-'}
                   </td>
                   <td className={`px-4 py-3 text-xs ${PAY_COLORS[b.payment_status]}`}>
                     {b.payment_status.replace('_', ' ')}

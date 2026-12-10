@@ -71,7 +71,7 @@ function buildGroupSmsBody(rows: any[], invoiceUrl: string): string {
   const name = (head.customer_name || '').split(' ')[0] || 'there';
   const total = rows.reduce((s, r) => s + (Number(r.total_amount) || 0), 0);
   const lines: string[] = [];
-  lines.push(`TRESSA — Hi ${name}, your booking is confirmed.`);
+  lines.push(`TRESSA: Hi ${name}, your booking is confirmed.`);
   lines.push('');
   lines.push(`Ref: ${head.group_ref}`);
   lines.push(`${fmtDate(head.check_in)} -> ${fmtDate(head.check_out)} (${head.nights} night${head.nights > 1 ? 's' : ''})`);

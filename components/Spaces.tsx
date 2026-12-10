@@ -40,7 +40,7 @@ export default function Spaces() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.9, delay: i * 0.12 }}
-            className="group relative h-[380px] sm:h-[450px] overflow-hidden cursor-pointer"
+            className="group relative h-[380px] sm:h-[450px] overflow-hidden rounded-xl isolate cursor-pointer"
           >
             <Image
               src={s.img}
@@ -51,7 +51,7 @@ export default function Spaces() {
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               className="object-cover img-enhance transition-transform duration-[900ms] ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-110"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 via-35% to-transparent to-60%" />
             {SPACE_PAGE[s.id] && (
               <Link href={SPACE_PAGE[s.id]} className="absolute inset-0 z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
                 <span className="sr-only">{s.name}: {s.id === 'suites' ? 'rooms, rates and booking' : 'hours and booking'}</span>

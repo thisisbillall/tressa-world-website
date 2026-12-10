@@ -95,7 +95,7 @@ const DAY_NAMES: Record<string, string> = {
 function dayLabel(days: string[]): string {
   const set = [...days].sort().join(',');
   if (days.length === 7) return 'Daily';
-  if (set === ['Mo', 'Tu', 'We', 'Th', 'Su'].sort().join(',')) return 'Sun–Thu';
+  if (set === ['Mo', 'Tu', 'We', 'Th', 'Su'].sort().join(',')) return 'Sun-Thu';
   if (set === ['Fr', 'Sa'].sort().join(',')) return 'Fri & Sat';
   return days.map((d) => DAY_NAMES[d] ?? d).join(', ');
 }
@@ -107,7 +107,7 @@ export function hoursFor(def: VenueDef) {
 /** ["Daily · 11:00 AM – 12:00 AM"] or ["Sun–Thu · 11:00 AM – 11:30 PM", "Fri & Sat · …"] */
 export function hoursLines(def: VenueDef): string[] {
   return hoursFor(def).map(
-    (h) => `${dayLabel(h.days)} · ${formatBookingTime(h.opens)} – ${formatBookingTime(h.closes)}`,
+    (h) => `${dayLabel(h.days)} · ${formatBookingTime(h.opens)} to ${formatBookingTime(h.closes)}`,
   );
 }
 

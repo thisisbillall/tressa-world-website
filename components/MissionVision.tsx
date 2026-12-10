@@ -65,8 +65,8 @@ export default function MissionVision() {
         </motion.div>
 
         <div className="grid md:grid-cols-2 gap-16 md:gap-24">
-          <Panel number="01" label={mission.label} title={mission.title} body={mission.body} align="left" delay={0} />
-          <Panel number="02" label={vision.label} title={vision.title} body={vision.body} align="right" delay={0.15} />
+          <Panel number="01" label={mission.label} title={mission.title} body={mission.body} side="left" delay={0} />
+          <Panel number="02" label={vision.label} title={vision.title} body={vision.body} side="right" delay={0.15} />
         </div>
       </div>
     </section>
@@ -78,29 +78,29 @@ function Panel({
   label,
   title,
   body,
-  align,
+  side,
   delay
 }: {
   number: string;
   label: string;
   title: string;
   body: string;
-  align: 'left' | 'right';
+  // Which column the panel sits in: sets its slide-in direction and its gap
+  // from the centre line. Both panels are left-aligned.
+  side: 'left' | 'right';
   delay: number;
 }) {
-  const fromX = align === 'left' ? -30 : 30;
+  const fromX = side === 'left' ? -30 : 30;
   return (
     <motion.article
       initial={{ opacity: 0, x: fromX }}
       whileInView={{ opacity: 1, x: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 1.1, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className={`relative will-change-transform ${align === 'right' ? 'md:text-right md:pl-6' : 'md:pr-6'}`}
+      className={`relative will-change-transform ${side === 'right' ? 'md:pl-6' : 'md:pr-6'}`}
     >
       <div
-        className={`flex items-baseline gap-4 sm:gap-5 mb-8 flex-wrap ${
-          align === 'right' ? 'md:justify-end md:flex-row-reverse md:[&>*]:text-right' : ''
-        }`}
+        className="flex items-baseline gap-4 sm:gap-5 mb-8 flex-wrap"
       >
         <span className="font-serif text-[44px] sm:text-[56px] md:text-[72px] leading-none text-gold/25 select-none">
           {number}
@@ -112,12 +112,12 @@ function Panel({
         {title}
       </h3>
 
-      <div className={`flex items-center gap-3 mb-8 ${align === 'right' ? 'md:justify-end' : ''}`}>
+      <div className="flex items-center gap-3 mb-8">
         <span className="h-px w-10 bg-gold/70" />
         <span className="h-1 w-1 rotate-45 bg-gold" />
       </div>
 
-      <p className="text-[13px] md:text-[15px] leading-loose text-cream/70 font-light max-w-prose md:ml-auto">
+      <p className="text-[13px] md:text-[15px] leading-loose text-cream/70 font-light max-w-prose text-justify">
         {body}
       </p>
     </motion.article>

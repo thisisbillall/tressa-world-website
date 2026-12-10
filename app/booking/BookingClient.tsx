@@ -68,7 +68,7 @@ const VENUES_META: {
       apiVenue: 'suite',
       label: 'Aura',
       tag: 'Luxury Suites',
-      hero: { src: sky[3]?.src ?? sky[0]?.src ?? '', alt: 'TRESSA Aura — Luxury Suites' },
+      hero: { src: sky[3]?.src ?? sky[0]?.src ?? '', alt: 'TRESSA Aura, Luxury Suites' },
       fallbackDisabled: true,
       fallbackDisabledReason: 'Aura suite booking opens soon. Stay tuned.',
     },
@@ -469,7 +469,7 @@ export default function BookingClient() {
                 </span>
               )}
               <span className="block mt-1 text-[11px] text-maroon">
-                <span className="font-extrabold">₹{fee}</span> is the booking charge only — it is redeemed against your total billing at the venue.
+                <span className="font-extrabold">₹{fee}</span> is the booking charge only. It is redeemed against your total billing at the venue.
               </span>
             </p>
 
@@ -566,7 +566,7 @@ export default function BookingClient() {
                           day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true,
                           timeZone: 'Asia/Kolkata',
                         })}
-                        {' – '}
+                        {' to '}
                         {confirmedWindow.validUntil.toLocaleString('en-IN', {
                           hour: 'numeric', minute: '2-digit', hour12: true,
                           timeZone: 'Asia/Kolkata',

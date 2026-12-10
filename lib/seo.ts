@@ -15,7 +15,7 @@ export const SITE = {
   shortName: 'TRESSA',
   tagline: 'Rooftop · Restaurant · Bar · Suites',
   description:
-    'TRESSA World — Pune\'s luxury hospitality destination. A rooftop lounge, fine-dining family restaurant, signature bar and curated suites under one address. Reserve a table or book a suite online with instant confirmation and real-time availability.',
+    'TRESSA World | Pune\'s luxury hospitality destination. A rooftop lounge, fine-dining family restaurant, signature bar and curated suites under one address. Reserve a table or book a suite online with instant confirmation and real-time availability.',
   shortDescription:
     'Rooftop lounge, family restaurant, signature bar and luxury suites in Pune. Book online with instant confirmation.',
   locale: 'en_IN',

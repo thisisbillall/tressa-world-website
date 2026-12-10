@@ -183,7 +183,7 @@ export async function buildBookingPdf(b: BookingPdfInput): Promise<Uint8Array> {
   } else {
     rows.push({ label: 'Date', value: fmtDate(b.reservation_date) });
     rows.push({ label: 'Time', value: timeLabel });
-    rows.push({ label: 'Guests', value: String(b.guests ?? '—') });
+    rows.push({ label: 'Guests', value: String(b.guests ?? '-') });
   }
 
   let ry = y;
@@ -191,7 +191,7 @@ export async function buildBookingPdf(b: BookingPdfInput): Promise<Uint8Array> {
     page.drawText(r.label.toUpperCase(), {
       x: leftX, y: ry, size: 7, font: sansBold, color: MUTED,
     });
-    drawWrapped(page, r.value || '—', leftX, ry - 12, {
+    drawWrapped(page, r.value || '-', leftX, ry - 12, {
       font: serif, size: 13, maxWidth: leftW, color: INK,
     });
     ry -= detailGap + 5;
@@ -243,7 +243,7 @@ export async function buildBookingPdf(b: BookingPdfInput): Promise<Uint8Array> {
       BOOKING_CODE_GRACE_MIN,
     );
     if (validFrom && validUntil) {
-      const expSub = `${fmtDateTime(validFrom)} – ${fmtDateTime(validUntil)} IST`;
+      const expSub = `${fmtDateTime(validFrom)} to ${fmtDateTime(validUntil)} IST`;
       const ew = sans.widthOfTextAtSize(expSub, 7);
       page.drawText(expSub, {
         x: qrX + (qrSize - ew) / 2,
@@ -263,9 +263,9 @@ export async function buildBookingPdf(b: BookingPdfInput): Promise<Uint8Array> {
   const amount = Number(b.amount) || 0;
   const payRows: { label: string; value: string }[] = [
     { label: 'Amount Paid', value: `INR ${amount.toLocaleString('en-IN')}.00` },
-    { label: 'Status', value: (b.payment_status || '').toUpperCase() || '—' },
-    { label: 'Razorpay Payment ID', value: b.razorpay_payment_id || '—' },
-    { label: 'Razorpay Order ID', value: b.razorpay_order_id || '—' },
+    { label: 'Status', value: (b.payment_status || '').toUpperCase() || '-' },
+    { label: 'Razorpay Payment ID', value: b.razorpay_payment_id || '-' },
+    { label: 'Razorpay Order ID', value: b.razorpay_order_id || '-' },
     {
       label: `Validity (${BOOKING_CODE_GRACE_MIN}-min window from booking time)`,
       value: (() => {
@@ -276,7 +276,7 @@ export async function buildBookingPdf(b: BookingPdfInput): Promise<Uint8Array> {
           BOOKING_CODE_GRACE_MIN,
         );
         return validFrom && validUntil
-          ? `${fmtDateTime(validFrom)} – ${fmtDateTime(validUntil)} IST`
+          ? `${fmtDateTime(validFrom)} to ${fmtDateTime(validUntil)} IST`
           : 'See booking time';
       })(),
     },
@@ -286,7 +286,7 @@ export async function buildBookingPdf(b: BookingPdfInput): Promise<Uint8Array> {
     page.drawText(r.label.toUpperCase(), {
       x: margin, y: py, size: 7, font: sansBold, color: MUTED,
     });
-    const v = r.value || '—';
+    const v = r.value || '-';
     const vw = sans.widthOfTextAtSize(v, 10);
     page.drawText(v, {
       x: width - margin - vw, y: py, size: 10, font: sans, color: INK,
@@ -310,7 +310,7 @@ export async function buildBookingPdf(b: BookingPdfInput): Promise<Uint8Array> {
     x: margin + 14, y: py - 22, size: 9, font: sansBold, color: MAROON,
   });
   const benefit = priority
-    ? `Show this slip / QR / code at the venue billing to get ${BOOKING_DISCOUNT_PERCENT}% OFF on your total bill via Tressa Pay — better than Zomato or Swiggy. Reservation fee of INR ${amount.toLocaleString('en-IN')} is non-refundable.`
+    ? `Show this slip / QR / code at the venue billing to get ${BOOKING_DISCOUNT_PERCENT}% OFF on your total bill via Tressa Pay, better than Zomato or Swiggy. Reservation fee of INR ${amount.toLocaleString('en-IN')} is non-refundable.`
     : `Your slot is reserved. The ${BOOKING_DISCOUNT_PERCENT}% Tressa Pay discount applies only for bookings in ${PRIORITY_WINDOWS.map((w) => w.label).join(' or ')}. Reservation fee of INR ${amount.toLocaleString('en-IN')} is non-refundable.`;
   drawWrapped(page, benefit, margin + 14, py - 40, {
     font: sans, size: 9.5, maxWidth: contentW - 28, lineHeight: 13, color: INK,

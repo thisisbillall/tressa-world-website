@@ -52,15 +52,15 @@ export default function Menu() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.55, delay: i * 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
-            whileHover={{ y: -6 }}
-            className="group relative bg-white/[0.035] backdrop-blur-[1px] border border-cream/10 flex flex-col transition-all duration-500 hover:border-gold/50 hover:bg-white/[0.06]"
+            whileHover={{ y: -6, transition: { duration: 0.35, delay: 0 } }}
+            // Only colours transition in CSS: a CSS transition on transform/
+            // opacity fights framer-motion's fade-in and makes the cards
+            // flicker. No backdrop-blur either, it repaints badly while the
+            // card's opacity animates.
+            className="group relative rounded-xl bg-white/[0.035] border border-cream/10 flex flex-col transition-colors duration-500 hover:border-gold/50 hover:bg-white/[0.06]"
           >
-            {/* Gold corner ornaments */}
-            <span className="pointer-events-none absolute -top-px -left-px h-6 w-6 border-t border-l border-gold/70 transition-all duration-500 group-hover:h-10 group-hover:w-10" />
-            <span className="pointer-events-none absolute -bottom-px -right-px h-6 w-6 border-b border-r border-gold/70 transition-all duration-500 group-hover:h-10 group-hover:w-10" />
-
             {item.img && (
-              <div className="relative h-52 overflow-hidden">
+              <div className="relative h-64 sm:h-72 overflow-hidden rounded-t-[11px]">
                 <Image
                   src={item.img}
                   alt={item.name}
@@ -69,23 +69,23 @@ export default function Menu() {
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover img-enhance transition-transform duration-[1100ms] ease-out group-hover:scale-[1.07]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1a0810] via-[#1a0810]/40 to-transparent" />
-                <span className="absolute top-4 left-4 text-[9px] tracking-[0.4em] uppercase text-cream bg-black/40 backdrop-blur-sm px-2.5 py-1 border border-gold/40">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#1a0810] via-[#1a0810]/20 via-25% to-transparent to-50%" />
+                <span className="absolute top-4 left-4 text-[9px] tracking-[0.4em] uppercase text-cream bg-black/55 px-2.5 py-1 border border-gold/40">
                   Signature
                 </span>
               </div>
             )}
 
-            <div className="relative flex-1 p-5 sm:p-6 md:p-7">
+            <div className="relative flex-1 px-5 pt-3 pb-4 sm:px-6 sm:pb-5">
               <h3 className="font-serif text-base sm:text-lg md:text-[19px] font-medium text-cream leading-snug break-words">
                 {item.name}
               </h3>
 
-              <p className="mt-3 text-[13px] leading-relaxed text-cream/60 font-light">
+              <p className="mt-1.5 text-[13px] leading-relaxed text-cream/60 font-light">
                 {item.desc}
               </p>
 
-              <div className="mt-5 flex items-center gap-2 text-gold/80 transition-opacity duration-500 opacity-60 group-hover:opacity-100">
+              <div className="mt-3 flex items-center gap-2 text-gold/80 transition-opacity duration-500 opacity-60 group-hover:opacity-100">
                 <span className="h-px w-5 bg-gold/70 transition-all duration-500 group-hover:w-10" />
                 <span className="text-[9px] tracking-[0.4em] uppercase">Chef&apos;s Pick</span>
               </div>

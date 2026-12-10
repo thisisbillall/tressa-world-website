@@ -33,19 +33,19 @@ const VENUES = [
     src: 'Sky',
     slug: 'sky',
     prefix: 'tressa-sky',
-    altBase: 'TRESSA Sky — rooftop lounge in Pune'
+    altBase: 'TRESSA Sky, rooftop lounge in Pune'
   },
   {
     src: 'Soul',
     slug: 'soul',
     prefix: 'tressa-soul',
-    altBase: 'TRESSA Soul — family restaurant in Pune'
+    altBase: 'TRESSA Soul, family restaurant in Pune'
   },
   {
     src: 'Unwind',
     slug: 'unwind',
     prefix: 'tressa-unwind',
-    altBase: 'TRESSA Unwind — signature bar in Pune'
+    altBase: 'TRESSA Unwind, signature bar in Pune'
   }
 ];
 
@@ -114,7 +114,7 @@ async function processVenue(venue) {
 
       manifest.push({
         src: `/images/venues/${venue.slug}/${outName}`,
-        alt: `${venue.altBase} — scene ${idx}`,
+        alt: `${venue.altBase}, scene ${idx}`,
         width: width ?? null,
         height: height ?? null,
         blurDataURL

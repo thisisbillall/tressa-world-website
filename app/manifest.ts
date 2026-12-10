@@ -3,7 +3,7 @@ import { SITE } from '@/lib/seo';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${SITE.name} — Rooftop · Restaurant · Bar · Suites`,
+    name: `${SITE.name} | Rooftop · Restaurant · Bar · Suites`,
     short_name: SITE.shortName,
     description: SITE.shortDescription,
     start_url: '/',

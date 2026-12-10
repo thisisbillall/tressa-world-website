@@ -19,7 +19,7 @@ async function loadSuiteTypes(): Promise<SuiteType[] | null> {
   }
 }
 
-const title = 'Book a Premium Suite at TRESSA Pune — Luxury Rooms from ₹4,000/night';
+const title = 'Book a Premium Suite at TRESSA Pune | Luxury Rooms from ₹4,000/night';
 const description =
   'Reserve one of TRESSA\'s 10 premium rooms in Pune. Instant online booking with secure payment, live availability and seasonal offers. King & twin rooms with AC, Wi-Fi, room service and skyline views.';
 
@@ -109,7 +109,7 @@ export default async function Page() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <h1 className="sr-only">TRESSA Premium Suites Pune — book luxury rooms online from ₹4,000 per night</h1>
+      <h1 className="sr-only">TRESSA Premium Suites Pune: book luxury rooms online from ₹4,000 per night</h1>
       <Suspense fallback={null}>
         <SuitesClient initialTypes={types} />
       </Suspense>

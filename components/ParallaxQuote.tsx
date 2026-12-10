@@ -19,7 +19,7 @@ export default function ParallaxQuote() {
         <p className="font-serif text-maroon text-xl sm:text-2xl md:text-4xl leading-relaxed font-light">
           “{content.quote.text}”
         </p>
-        <p className="mt-6 sm:mt-8 text-[10px] tracking-[0.35em] sm:tracking-[0.5em] uppercase text-gold">— {content.quote.attr}</p>
+        <p className="mt-6 sm:mt-8 text-[10px] tracking-[0.35em] sm:tracking-[0.5em] uppercase text-gold">{content.quote.attr}</p>
       </motion.div>
     </section>
   );

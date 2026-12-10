@@ -1,7 +1,7 @@
 'use client';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { sky, soul, unwind } from '@/lib/brandImages';
+import { sky } from '@/lib/brandImages';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -33,11 +33,6 @@ export default function RooftopNight() {
           className="flex items-center justify-between text-[9px] sm:text-[10px] md:text-[11px] tracking-[0.3em] sm:tracking-[0.4em] uppercase text-gold/80 mb-10 md:mb-14 gap-4"
         >
           <span className="font-serif">Chapter I</span>
-          <span className="hidden md:inline-flex items-center gap-2">
-            <span className="h-px w-8 bg-gold/50" />
-            Tressa / After Dark
-            <span className="h-px w-8 bg-gold/50" />
-          </span>
           <span className="font-serif">MMXXVI</span>
         </motion.div>
 
@@ -52,20 +47,16 @@ export default function RooftopNight() {
             className="md:col-span-5"
           >
             {/* <CrescentMark /> */}
-            <h2 className="mt-8 font-serif text-5xl sm:text-6xl md:text-[92px] font-light leading-[0.95] tracking-tight text-cream break-words">
-              TRESSA
-              <br />
-              <span className="text-gold">SKY</span>
+            {/* One line: sized to fit the left column at each breakpoint. */}
+            <h2 className="mt-8 font-serif text-5xl sm:text-6xl md:text-[40px] lg:text-[52px] xl:text-[64px] 2xl:text-[76px] font-light leading-[0.95] tracking-tight text-cream whitespace-nowrap">
+              TRESSA <span className="text-gold">SKY</span>
             </h2>
             <div className="mt-8 h-px w-20 bg-gold/70" />
-            <p className="mt-6 text-[14px] md:text-[15px] text-cream/75 font-light leading-[1.9] max-w-md">
-              A medley of earthy aromas, soft lighting, and soulful flavours — an evening at Tressa
+            <p className="mt-6 text-[14px] md:text-[15px] text-cream/75 font-light leading-[1.9] max-w-md text-justify">
+              A medley of earthy aromas, soft lighting, and soulful flavours. An evening at Tressa
               is as much about what you feel as what you taste.
             </p>
             <div className="mt-10 flex items-center gap-4 text-[10px] tracking-[0.4em] uppercase text-cream/60">
-              <span className="font-serif text-gold/90">Est.</span>
-              <span>2026</span>
-              <span className="h-px w-10 bg-cream/20" />
               <span>Pune · India</span>
             </div>
           </motion.div>
@@ -109,55 +100,6 @@ export default function RooftopNight() {
           </motion.div>
         </div>
 
-        {/* FILM STRIP — one image per venue */}
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, amount: 0.3 }}
-          transition={smooth}
-          className="relative border-y border-gold/20 py-8 md:py-10 mb-20 md:mb-28"
-        >
-          <div className="flex items-center justify-between mb-6">
-            <p className="font-serif text-[11px] tracking-[0.4em] uppercase text-gold/80">
-              Moments & Scenes
-            </p>
-            <span className="text-[10px] tracking-[0.4em] uppercase text-cream/40">01 — 03</span>
-          </div>
-
-          <div className="grid grid-cols-3 gap-4 md:gap-6">
-            {[
-              { img: sky[1], label: 'Sky', caption: 'Softly lit, always inviting.' },
-              { img: soul[0], label: 'Soul', caption: 'Where the city slows down.' },
-              { img: unwind[0], label: 'Unwind', caption: 'Spirits that linger.' }
-            ].map((s, i) => (
-              <div key={s.label} className="relative">
-                <div className="relative aspect-[3/4] overflow-hidden">
-                  <Image
-                    src={s.img.src}
-                    alt={s.img.alt}
-                    fill
-                    quality={75}
-                    sizes="(max-width: 768px) 33vw, 25vw"
-                    placeholder="blur"
-                    blurDataURL={s.img.blurDataURL}
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#10060a]/90 via-[#10060a]/20 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-3 md:p-5">
-                    <p className="font-serif text-[9px] md:text-[10px] tracking-[0.4em] uppercase text-gold mb-1">
-                      {String(i + 1).padStart(2, '0')} · {s.label}
-                    </p>
-                    <p className="font-serif text-[12px] md:text-[15px] font-light text-cream/90 leading-snug">
-                      {s.caption}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </motion.div>
-
         {/* PILLARS */}
         <motion.div
           variants={fadeUp}
@@ -165,12 +107,12 @@ export default function RooftopNight() {
           whileInView="show"
           viewport={{ once: true, amount: 0.25 }}
           transition={smooth}
-          className="grid md:grid-cols-2 gap-10 md:gap-x-20 md:gap-y-14 mb-20 md:mb-28"
+          className="grid md:grid-cols-2 gap-10 md:gap-x-20 md:gap-y-14 mb-20 md:mb-28 border-t border-gold/20 pt-10 md:pt-14"
         >
           {[
             { no: 'I', label: 'Experiential', text: 'A living experience that transforms with every visit.' },
             { no: 'II', label: 'Artistic', text: 'Every plate, playlist, and detail curated with intent.' },
-            { no: 'III', label: 'Sophisticated', text: 'Understated luxury — elevated, yet approachable.' },
+            { no: 'III', label: 'Sophisticated', text: 'Understated luxury: elevated, yet approachable.' },
             { no: 'IV', label: 'Soulful', text: 'A warmth guests carry long after they leave.' }
           ].map((f) => (
             <div
@@ -210,7 +152,7 @@ export default function RooftopNight() {
             &ldquo;Tressa is where you come for the food, but you stay for how it{' '}
             <span className="text-gold">makes you feel</span>.&rdquo;
           </p>
-          <p className="mt-8 text-[10px] tracking-[0.5em] uppercase text-cream/50">— The Tressa Philosophy</p>
+          <p className="mt-8 text-[10px] tracking-[0.5em] uppercase text-cream/50">The Tressa Philosophy</p>
         </motion.div>
 
         {/* CTA */}

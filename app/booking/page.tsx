@@ -12,9 +12,9 @@ import {
   type BookingConfig,
 } from '@/lib/bookingConfig';
 
-const title = 'Priority Booking at TRESSA Pune — 10% Off Bill, ₹99 Reservation';
+const title = 'Priority Booking at TRESSA Pune | 10% Off Bill, ₹99 Reservation';
 const description =
-  'Reserve your Exclusive slot at TRESSA Soul, Sky or Unwind in Pune. Pick any 15-minute window between 3 PM and 11 PM, pay ₹99 (redeemed on your total billing at the venue) and get a QR + booking code. 10% OFF on the total bill (via Tressa Pay, better than Zomato or Swiggy) applies only for bookings in 3:00 PM – 7:00 PM or 10:00 PM – 11:00 PM (Exclusive).';
+  'Reserve your Exclusive slot at TRESSA Soul, Sky or Unwind in Pune. Pick any 15-minute window between 3 PM and 11 PM, pay ₹99 (redeemed on your total billing at the venue) and get a QR + booking code. 10% OFF on the total bill (via Tressa Pay, better than Zomato or Swiggy) applies only for bookings in 3:00 PM to 7:00 PM or 10:00 PM to 11:00 PM (Exclusive).';
 
 export const metadata: Metadata = {
   title,
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: `${SITE.url}/booking`,
-    title: `Book at ${SITE.name} — Interactive 3D Reservation`,
+    title: `Book at ${SITE.name} | Interactive 3D Reservation`,
     description,
     siteName: SITE.name,
     locale: SITE.defaultLocale
@@ -187,7 +187,7 @@ export default async function Page() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <h1 className="sr-only">
-        TRESSA Priority Booking Pune — <span className="font-bold">₹99</span> reservation (redeemed on total booking) for 10% OFF total bill at Soul, Sky and Unwind
+        TRESSA Priority Booking Pune: <span className="font-bold">₹99</span> reservation (redeemed on total booking) for 10% OFF total bill at Soul, Sky and Unwind
       </h1>
       <Suspense fallback={null}>
         <BookingClient />

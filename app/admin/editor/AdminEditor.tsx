@@ -276,7 +276,7 @@ function OffersPane({ content, update }: PP) {
 
   return (
     <>
-      <Heading title="Offers & Top Banner" desc="Create a promotional banner that appears at the top of the site. Set an expiry — the banner disappears automatically." />
+      <Heading title="Offers & Top Banner" desc="Create a promotional banner that appears at the top of the site. Set an expiry and the banner disappears automatically." />
 
       <button onClick={add} className="btn-primary mb-6 inline-flex items-center gap-2"><Plus size={12} /><span>Add Offer</span></button>
 
@@ -457,7 +457,7 @@ function SeoPane({ content, update }: PP) {
       <Heading title="SEO" desc="These override the defaults baked into the site." />
       <Text label="Site Title" value={content.seoTitle} onChange={(v: string) => update({ seoTitle: v })} />
       <Text label="Meta Description" multiline rows={3} value={content.seoDescription} onChange={(v: string) => update({ seoDescription: v })} />
-      <p className="text-xs text-muted">Note: Next.js static metadata cannot be overridden at runtime — these fields drive client-side UI (share buttons, etc.) but the crawlable HTML still uses the values in app/layout.tsx.</p>
+      <p className="text-xs text-muted">Note: Next.js static metadata cannot be overridden at runtime. These fields drive client-side UI (share buttons, etc.) but the crawlable HTML still uses the values in app/layout.tsx.</p>
     </>
   );
 }
@@ -647,7 +647,7 @@ function HoursPane({ content, update }: PP) {
   return (
     <>
       <Heading title="Footer Opening Hours" />
-      <button onClick={() => set([...content.footerHours, { id: uid(), label: 'Area', value: '00:00 – 00:00' }])} className="btn-primary mb-6 inline-flex items-center gap-2">
+      <button onClick={() => set([...content.footerHours, { id: uid(), label: 'Area', value: '00:00 to 00:00' }])} className="btn-primary mb-6 inline-flex items-center gap-2">
         <Plus size={12} /><span>Add Row</span>
       </button>
       <div className="space-y-3">

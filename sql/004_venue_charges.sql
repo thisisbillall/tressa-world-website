@@ -31,7 +31,7 @@ DELETE FROM venue_charges WHERE venue IN ('bar', 'restaurant');
 -- Seed Sky only. Tune the amount as needed; this is the per-guest cover
 -- charge added to the menu bill at the venue, not collected at booking.
 INSERT INTO venue_charges (venue, price_per_person, description) VALUES
-  ('rooftop', 1000, 'Sky cover charge per guest — added to your menu bill at the venue')
+  ('rooftop', 1000, 'Sky cover charge per guest, added to your menu bill at the venue')
 ON CONFLICT (venue) DO UPDATE
   SET price_per_person = EXCLUDED.price_per_person,
       description      = EXCLUDED.description,

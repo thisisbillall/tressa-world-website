@@ -93,7 +93,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
 
     if (booking.payment_status === 'paid') {
       return NextResponse.json(
-        { success: false, error: 'Payment already captured — cannot delete. Contact support for a refund.' },
+        { success: false, error: 'Payment already captured, cannot delete. Contact support for a refund.' },
         { status: 409 },
       );
     }

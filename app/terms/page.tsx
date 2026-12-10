@@ -13,7 +13,7 @@ import {
 export const metadata: Metadata = {
   title: 'Terms & Conditions',
   description:
-    'Priority Booking terms for TRESSA World — ₹99 reservation (redeemable on total booking), 10% Tressa Pay discount on Exclusive slots, QR + booking code validity, and refund policy.',
+    'Priority Booking terms for TRESSA World | ₹99 reservation (redeemable on total booking), 10% Tressa Pay discount on Exclusive slots, QR + booking code validity, and refund policy.',
   alternates: { canonical: `${SITE.url}/terms` },
   robots: { index: true, follow: true },
 };
@@ -36,7 +36,7 @@ export default function TermsPage() {
             Last updated · {LAST_UPDATED}
           </p>
 
-          <Section title="1. TRESSA Priority Booking — What you're paying for">
+          <Section title="1. TRESSA Priority Booking: what you're paying for">
             <p>
               The booking flow at <code>tressaworld.com/booking</code> is a{' '}
               <strong>Priority Booking</strong> service. By paying the flat{' '}
@@ -46,7 +46,7 @@ export default function TermsPage() {
               items={[
                 'A held Exclusive or Premium slot at the selected TRESSA venue (Soul · Restaurant, Sky · Rooftop, or Unwind · Bar) for the date and 15-minute time you chose.',
                 'A unique booking code (e.g. <code>TW-XXXXXX</code>) plus a QR image, delivered via SMS, the on-screen confirmation, and a downloadable PDF slip.',
-                `When the booked time falls inside a priority window (${PRIORITY_WINDOW_TEXT}), a <strong>${BOOKING_DISCOUNT_PERCENT}% discount on the total bill</strong> — applied at billing via Tressa Pay only.`,
+                `When the booked time falls inside a priority window (${PRIORITY_WINDOW_TEXT}), a <strong>${BOOKING_DISCOUNT_PERCENT}% discount on the total bill</strong>, applied at billing via Tressa Pay only.`,
               ]}
             />
             <p>
@@ -57,17 +57,17 @@ export default function TermsPage() {
             <p>
               The ₹{BOOKING_FEE_INR} is the <strong>booking charge only</strong>.
               A separate per-guest <strong>cover charge applies for Sky
-              (Rooftop)</strong> and is added to your menu bill at the venue —
+              (Rooftop)</strong> and is added to your menu bill at the venue;
               it is <strong>not</strong> collected at booking time. Soul and
               Unwind do not have a cover charge.
             </p>
           </Section>
 
-          <Section title={`2. ₹${BOOKING_FEE_INR} booking charge — redeemed on your total booking`}>
+          <Section title={`2. ₹${BOOKING_FEE_INR} booking charge, redeemed on your total booking`}>
             <p>
               When you arrive at the venue and use your slot, the full{' '}
               <strong>₹{BOOKING_FEE_INR} reservation fee is redeemed against your
-                total booking</strong> at billing — so you pay nothing extra to
+                total booking</strong> at billing, so you pay nothing extra to
               reserve. If you don&apos;t use the slot, the ₹{BOOKING_FEE_INR} is{' '}
               <strong>strictly non-refundable</strong> once payment is captured
               successfully via Razorpay. This non-refundable rule applies
@@ -80,12 +80,12 @@ export default function TermsPage() {
                 `On a used booking, ₹${BOOKING_FEE_INR} is automatically adjusted against your total billing at the venue via Tressa Pay.`,
                 'No partial refunds for changes in party size, time, date, or venue.',
                 'No refunds for no-shows or late arrivals past the QR / code expiry.',
-                `No refunds if the customer chooses a time outside the priority windows (${PRIORITY_WINDOW_TEXT}) — the reservation is still held; only the ${BOOKING_DISCOUNT_PERCENT}% discount does not apply.`,
+                `No refunds if the customer chooses a time outside the priority windows (${PRIORITY_WINDOW_TEXT}). The reservation is still held; only the ${BOOKING_DISCOUNT_PERCENT}% discount does not apply.`,
                 'Failed or unverified payments do not create a booking and never charge the customer; abandoned pending bookings are released automatically after 5 minutes.',
               ]}
             />
             <p>
-              Exceptions — described in section 5 — apply only when TRESSA cancels
+              Exceptions, described in section 5, apply only when TRESSA cancels
               the slot.
             </p>
           </Section>
@@ -99,7 +99,7 @@ export default function TermsPage() {
             </p>
             <List
               items={[
-                `Exclusive windows: <strong>${PRIORITY_WINDOW_TEXT}</strong>. Endpoints are inclusive — a 7:00 PM booking qualifies; a 7:15 PM booking does not.`,
+                `Exclusive windows: <strong>${PRIORITY_WINDOW_TEXT}</strong>. Endpoints are inclusive: a 7:00 PM booking qualifies; a 7:15 PM booking does not.`,
                 'Discount applies to food &amp; beverage (F&B) consumed during the same visit only. It does not apply to room tariffs, government taxes, gratuity, service charge, MRP-bound items, or any third-party charges.',
                 'Discount is only honored when the bill is settled via <strong>Tressa Pay</strong>. Bills settled via cash, card, UPI, netbanking, or any other method are not eligible.',
                 'Bookings outside the priority windows do not qualify for the discount even though the ₹99 reservation fee still applies.',
@@ -125,7 +125,7 @@ export default function TermsPage() {
             />
           </Section>
 
-          <Section title="5. When TRESSA cancels — full refund">
+          <Section title="5. When TRESSA cancels: full refund">
             <p>
               If TRESSA closes the venue, cancels the slot, or otherwise prevents
               you from using a paid booking through no fault of yours, the full
@@ -142,7 +142,7 @@ export default function TermsPage() {
             <p>
               Refunds, where applicable, are routed back to the same card / UPI /
               netbanking account used to pay. Razorpay typically credits the
-              amount within <strong>5–7 working days</strong>; some banks may take
+              amount within <strong>5-7 working days</strong>; some banks may take
               longer. For disputes, share the Razorpay reference when contacting
               us.
             </p>
@@ -159,7 +159,7 @@ export default function TermsPage() {
               items={[
                 'All amounts shown on the booking page are in Indian Rupees (INR) and are inclusive of applicable taxes unless stated otherwise.',
                 'The PDF slip and the booking record include both the Razorpay <code>order_id</code> and <code>payment_id</code> for reconciliation and refund disputes.',
-                'Bookings whose payment is not verified within the checkout window are marked pending and automatically released after 5 minutes — no charge is captured against the customer in that case.',
+                'Bookings whose payment is not verified within the checkout window are marked pending and automatically released after 5 minutes; no charge is captured against the customer in that case.',
               ]}
             />
           </Section>
@@ -183,7 +183,7 @@ export default function TermsPage() {
             </p>
             <List
               items={[
-                'Provide an accurate phone number — the SMS is the primary delivery channel for the QR / code.',
+                'Provide an accurate phone number: the SMS is the primary delivery channel for the QR / code.',
                 'TRESSA does not share the customer&apos;s contact details with third parties for marketing without consent.',
                 'Razorpay, Twilio, and Vercel Blob are processors for payment, SMS, and PDF storage respectively.',
               ]}
@@ -194,7 +194,7 @@ export default function TermsPage() {
             <p>
               We take reasonable care of property left at the venue, but do not
               accept liability for loss of personal belongings. Allergens are
-              noted to the best of our ability — please inform our staff of any
+              noted to the best of our ability. Please inform our staff of any
               allergies before ordering. TRESSA&apos;s aggregate liability for any
               claim arising from a Priority Booking is limited to the ₹{BOOKING_FEE_INR}{' '}
               reservation fee paid.
@@ -232,8 +232,8 @@ export default function TermsPage() {
           <Section title="12. Privacy &amp; Policy">
             <p>
               We collect only the information needed to hold your slot and
-              deliver your booking code — your name, phone number, party size,
-              chosen venue, date, and time — plus the Razorpay transaction
+              deliver your booking code: your name, phone number, party size,
+              chosen venue, date, and time, plus the Razorpay transaction
               references generated when you pay. We do not ask for or store your
               full card, UPI, or netbanking credentials; those are handled
               entirely by Razorpay on their PCI-DSS-compliant systems.
@@ -243,7 +243,7 @@ export default function TermsPage() {
                 'Your phone number is used to send the booking code, QR-page link, and PDF-slip link via SMS through Twilio, and to contact you about that specific booking if needed.',
                 'Payment data is processed by <strong>Razorpay</strong>; SMS delivery by <strong>Twilio</strong>; PDF slips are stored on <strong>Vercel Blob</strong>. These processors handle your data only to provide their respective service.',
                 'We do <strong>not</strong> sell your personal data, and we do not share your contact details with third parties for marketing without your explicit consent.',
-                'Booking records — including the Razorpay <code>order_id</code> and <code>payment_id</code> — are retained for reconciliation, refund handling, tax, and legal compliance, and may be kept after the QR expires.',
+                'Booking records, including the Razorpay <code>order_id</code> and <code>payment_id</code>, are retained for reconciliation, refund handling, tax, and legal compliance, and may be kept after the QR expires.',
                 'The PDF slip is hosted on a CDN and may remain accessible at its URL after expiry so you can retrieve your records; treat that link as private and do not share it publicly.',
                 'You may request access to, correction of, or deletion of your personal data (subject to records we are legally required to keep) by contacting us using the details in section 11.',
               ]}

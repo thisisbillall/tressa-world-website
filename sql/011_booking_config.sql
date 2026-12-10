@@ -55,19 +55,19 @@ INSERT INTO booking_config (
 ) VALUES
   ('restaurant', 99, 15, '15:00', '23:00', 15, 15, TRUE,  NULL,
     '[
-      {"label":"3:00 PM – 7:00 PM",   "start":"15:00","end":"19:00"},
-      {"label":"10:00 PM – 11:00 PM", "start":"22:00","end":"23:00"}
+      {"label":"3:00 PM to 7:00 PM",   "start":"15:00","end":"19:00"},
+      {"label":"10:00 PM to 11:00 PM", "start":"22:00","end":"23:00"}
     ]'::jsonb),
   ('bar',        99, 15, '15:00', '23:00', 15, 15, TRUE,  NULL,
     '[
-      {"label":"3:00 PM – 7:00 PM",   "start":"15:00","end":"19:00"},
-      {"label":"10:00 PM – 11:00 PM", "start":"22:00","end":"23:00"}
+      {"label":"3:00 PM to 7:00 PM",   "start":"15:00","end":"19:00"},
+      {"label":"10:00 PM to 11:00 PM", "start":"22:00","end":"23:00"}
     ]'::jsonb),
   ('rooftop',    99, 15, '15:00', '23:00', 15, 15, FALSE,
     'Sky is temporarily closed. Please check back soon.',
     '[
-      {"label":"3:00 PM – 7:00 PM",   "start":"15:00","end":"19:00"},
-      {"label":"10:00 PM – 11:00 PM", "start":"22:00","end":"23:00"}
+      {"label":"3:00 PM to 7:00 PM",   "start":"15:00","end":"19:00"},
+      {"label":"10:00 PM to 11:00 PM", "start":"22:00","end":"23:00"}
     ]'::jsonb),
   ('suite',      0,  0,  '15:00', '23:00', 15, 15, FALSE,
     'Aura suite booking opens soon. Stay tuned.',

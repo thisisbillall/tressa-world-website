@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queryMany } from '@/lib/db';
 import { guardDbConfigured, jsonError } from '@/lib/apiError';
+import { noDashes } from '@/lib/noDashes';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,7 +18,8 @@ export async function GET() {
         WHERE is_active = TRUE
         ORDER BY venue ASC`,
     );
-    return NextResponse.json({ success: true, data: rows });
+    const data = rows.map((r: any) => ({ ...r, description: r.description && noDashes(String(r.description)) }));
+    return NextResponse.json({ success: true, data });
   } catch (e) {
     return jsonError(e);
   }

@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
       // matching booking row is flagged for manual review instead of being
       // refunded automatically. Handle any real orphan from the dashboard.
       if (rows.length === 0 && paymentId) {
-        console.warn('[suite webhook] ORPHAN suite capture — NOT auto-refunding (log-only). Review manually:', { orderId, paymentId });
+        console.warn('[suite webhook] ORPHAN suite capture, NOT auto-refunding (log-only). Review manually:', { orderId, paymentId });
       }
     } else if (type === 'payment.failed') {
       await pool.query(

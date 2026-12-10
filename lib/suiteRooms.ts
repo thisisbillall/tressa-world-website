@@ -3,6 +3,7 @@
 // the DB row — the client's numbers are display-only and never trusted.
 
 import { pool, queryOne } from './db';
+import { noDashes } from './noDashes';
 
 export type SuiteRoom = {
   id: string;
@@ -158,8 +159,8 @@ export function aggregateSuiteTypes(rooms: RoomWithFree[]): SuiteType[] {
     }
     return {
       name,
-      subtitle: rep.subtitle,
-      description: rep.description,
+      subtitle: rep.subtitle && noDashes(rep.subtitle),
+      description: rep.description && noDashes(rep.description),
       images: rep.images?.length ? rep.images : [],
       amenities: rep.amenities || [],
       base_price: Number(rep.base_price) || 0,
@@ -167,7 +168,7 @@ export function aggregateSuiteTypes(rooms: RoomWithFree[]): SuiteType[] {
       max_guests: Math.max(...group.map((r) => r.max_guests)),
       offer_active: offerPercent > 0,
       offer_percent: offerPercent,
-      offer_label: offerLabel,
+      offer_label: offerLabel && noDashes(offerLabel),
       total_rooms: group.length,
       // A paused room is never offered, however free its dates are.
       available_rooms: group.filter((r) => r.is_free && r.booking_enabled).length,
