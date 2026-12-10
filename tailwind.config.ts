@@ -20,13 +20,19 @@ const config: Config = {
         fadeUp: { '0%': { opacity: '0', transform: 'translateY(40px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
         shimmer: { '0%': { backgroundPosition: '-1000px 0' }, '100%': { backgroundPosition: '1000px 0' } },
         scrollPulse: { '0%,100%': { opacity: '1', transform: 'scaleY(1)' }, '50%': { opacity: '0.3', transform: 'scaleY(0.5)' } },
-        marquee: { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(-50%)' } }
+        marquee: { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(-50%)' } },
+        sway: { '0%,100%': { transform: 'rotate(-2.5deg)' }, '50%': { transform: 'rotate(2.5deg)' } },
+        twinkle: { '0%,100%': { opacity: '0.35' }, '50%': { opacity: '1' } },
+        peek: { '0%,100%': { transform: 'rotate(0deg)' }, '50%': { transform: 'rotate(-3deg)' } }
       },
       animation: {
         fadeUp: 'fadeUp 1s ease forwards',
         shimmer: 'shimmer 2.4s linear infinite',
         scrollPulse: 'scrollPulse 2s ease-in-out infinite',
-        marquee: 'marquee 30s linear infinite'
+        marquee: 'marquee 30s linear infinite',
+        sway: 'sway 5s ease-in-out infinite',
+        twinkle: 'twinkle 2.8s ease-in-out infinite',
+        peek: 'peek 3.6s ease-in-out infinite'
       }
     }
   },

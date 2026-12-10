@@ -2,7 +2,13 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useSiteContent } from '@/lib/siteContent';
+import { useChristmasSeason } from '@/lib/christmas';
+
+// Loaded only during the festive season (1 Dec to 6 Jan).
+const ChristmasHero = dynamic(() => import('./christmas/ChristmasHero'), { ssr: false });
+const ChristmasMobileTree = dynamic(() => import('./christmas/ChristmasHero').then((m) => m.MobileTree), { ssr: false });
 
 export default function Hero() {
   const [content] = useSiteContent();
@@ -11,6 +17,7 @@ export default function Hero() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], [0, 200]);
   const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+  const festive = useChristmasSeason();
 
   return (
     <section id="home" ref={ref} aria-label="TRESSA World | luxury hospitality in Pune" className="relative h-screen overflow-hidden flex items-center justify-center">
@@ -24,7 +31,10 @@ export default function Hero() {
         />
       </div>
 
+      {festive && <ChristmasHero />}
+
       <motion.div style={{ y, opacity }} className="relative z-10 text-center px-6">
+        {festive && <ChristmasMobileTree />}
         <motion.p
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
