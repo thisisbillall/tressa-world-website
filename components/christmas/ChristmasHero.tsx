@@ -2,8 +2,7 @@
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Great_Vibes } from 'next/font/google';
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { drawSparkle } from '@/lib/christmas';
+import { useEffect, useId, useState, type CSSProperties } from 'react';
 
 // Script face for the greeting. Lives in this seasonal chunk, so it only loads in December.
 const script = Great_Vibes({ weight: '400', subsets: ['latin'], display: 'swap' });
@@ -14,7 +13,8 @@ const script = Great_Vibes({ weight: '400', subsets: ['latin'], display: 'swap' 
 //   - 2 images: Santa peeking in bottom-left, the Christmas tree (bottom-right
 //     above the chat button on tablet/desktop, above the tagline on phones)
 //   - text: "Merry Christmas / From all of us at Tressa" next to Santa
-//   - lighting: hanging lights in the top corners, warm corner glow, gold snow
+//   - lighting: hanging lights in the top corners, warm corner glow
+// The snow is site-wide now (Snowfall.tsx, mounted from app/page.tsx).
 //
 // It already shows only from 1 Dec to 6 Jan (lib/christmas.ts), so leaving it
 // in is harmless. To REMOVE THE HERO CHRISTMAS THEME for good:
@@ -22,6 +22,8 @@ const script = Great_Vibes({ weight: '400', subsets: ['latin'], display: 'swap' 
 //   2. components/Hero.tsx: delete every line marked "CHRISTMAS THEME".
 //   3. tailwind.config.ts: delete the sway, twinkle and peek keyframes and
 //      animations marked "CHRISTMAS THEME" (nothing else uses them).
+//   4. Snow: delete Snowfall.tsx and SiteSnow.tsx in this folder, and the two
+//      lines marked "CHRISTMAS THEME" in app/page.tsx.
 //   The gold sparkle burst after the loader is NOT part of the hero. It lives
 //   in ChristmasBurst.tsx + Preloader.tsx and needs lib/christmas.ts, so keep
 //   those unless the burst is going too (steps are in ChristmasBurst.tsx).
@@ -96,7 +98,6 @@ export default function ChristmasHero() {
         }}
       />
 
-      {!reduce && <GoldSnow />}
 
       {layout && (
         <div aria-hidden className="absolute inset-x-0 top-0 z-[2] pointer-events-none">
@@ -250,133 +251,6 @@ function Ornament({ kind, u, delay }: { kind: Kind; u: number; delay: number }) 
         />
       </div>
     </div>
-  );
-}
-
-/* ───────────────────────── Gold snow ───────────────────────── */
-
-type Flake = {
-  x: number;
-  y: number;
-  r: number;
-  vy: number;
-  amp: number;
-  phase: number;
-  freq: number;
-  alpha: number;
-  rgb: string;
-  sparkle: boolean;
-};
-
-function GoldSnow() {
-  const ref = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = ref.current;
-    const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) return;
-
-    let w = 0;
-    let h = 0;
-    let raf = 0;
-    let last = 0;
-    let running = false;
-    let flakes: Flake[] = [];
-
-    const spawn = (y?: number): Flake => {
-      const r = 0.8 + Math.random() ** 2 * 2;
-      return {
-        x: Math.random() * w,
-        y: y ?? Math.random() * h,
-        r,
-        vy: 0.12 + r * 0.16 + Math.random() * 0.1,
-        amp: 0.2 + Math.random() * 0.6,
-        phase: Math.random() * Math.PI * 2,
-        freq: 0.0006 + Math.random() * 0.0012,
-        alpha: 0.4 + Math.random() * 0.5,
-        rgb: Math.random() < 0.6 ? '227,171,50' : '252,241,214',
-        sparkle: Math.random() < 0.12
-      };
-    };
-
-    const resize = () => {
-      const nw = canvas.clientWidth;
-      const nh = canvas.clientHeight;
-      if (nw === w && nh === h) return;
-      w = nw;
-      h = nh;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.round(Math.min(70, Math.max(20, (w * h) / 24000)));
-      flakes = Array.from({ length: count }, () => spawn());
-    };
-
-    const frame = (now: number) => {
-      const dt = last ? Math.min(3, (now - last) / 16.67) : 1;
-      last = now;
-      ctx.clearRect(0, 0, w, h);
-      for (const f of flakes) {
-        f.y += f.vy * dt;
-        f.x += Math.sin(now * f.freq + f.phase) * f.amp * 0.35 * dt;
-        if (f.y > h + 8) Object.assign(f, spawn(-8));
-        if (f.x < -8) f.x = w + 8;
-        else if (f.x > w + 8) f.x = -8;
-
-        const a = f.alpha * (0.7 + 0.3 * Math.sin(now * 0.002 + f.phase * 3));
-        ctx.fillStyle = `rgba(${f.rgb},${a})`;
-        if (f.sparkle) {
-          drawSparkle(ctx, f.x, f.y, f.r * 2.6);
-        } else {
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fill();
-          if (f.r > 1.5) {
-            ctx.fillStyle = `rgba(${f.rgb},${a * 0.18})`;
-            ctx.beginPath();
-            ctx.arc(f.x, f.y, f.r * 3, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      }
-      raf = requestAnimationFrame(frame);
-    };
-
-    const start = () => {
-      if (running) return;
-      running = true;
-      last = 0;
-      raf = requestAnimationFrame(frame);
-    };
-    const stop = () => {
-      running = false;
-      cancelAnimationFrame(raf);
-    };
-
-    resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
-    // Only animate while the hero is on screen.
-    const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()));
-    io.observe(canvas);
-
-    return () => {
-      stop();
-      ro.disconnect();
-      io.disconnect();
-    };
-  }, []);
-
-  return (
-    <motion.canvas
-      ref={ref}
-      aria-hidden
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: 2, duration: 2.5 }}
-      className="absolute inset-0 z-[1] w-full h-full pointer-events-none"
-    />
   );
 }
 

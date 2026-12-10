@@ -1,8 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 
-// CHRISTMAS THEME: shared by ChristmasHero.tsx (hero) and ChristmasBurst.tsx
-// (loader). Delete only once both are gone.
+// CHRISTMAS THEME: shared by ChristmasHero.tsx (hero), SiteSnow.tsx and
+// Snowfall.tsx (snow) and ChristmasBurst.tsx (loader). Delete only once all are gone.
 // Festive decorations run from 1 December to 6 January (Epiphany) and switch
 // themselves off afterwards, so nobody has to remember to take them down.
 export function isChristmasSeason(d: Date = new Date()): boolean {
@@ -17,7 +17,7 @@ export function useChristmasSeason(): boolean {
   return on;
 }
 
-// A soft four-point sparkle, shared by the hero snowfall and the loader burst.
+// A soft four-point sparkle, used by the loader burst.
 export function drawSparkle(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, rotation = 0) {
   ctx.save();
   ctx.translate(x, y);
