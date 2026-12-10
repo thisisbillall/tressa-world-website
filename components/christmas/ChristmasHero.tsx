@@ -367,13 +367,20 @@ function GoldSnow() {
 
 /* ───────────────────────── Santa greeting ───────────────────────── */
 
+// The hero is h-screen (100vh), which on phones and tablets is the height with
+// the browser bars hidden. On first load the bars are showing, so the bottom of
+// the hero sits under them and anything pinned there is out of sight until you
+// scroll. Lifting by the difference (100vh - 100svh) keeps it on screen from the
+// start. It is 0 on desktop, and browsers without svh ignore it.
+const ABOVE_BROWSER_BARS: CSSProperties = { marginBottom: 'calc(100vh - 100svh)' };
+
 // A cut-out Santa peeking in from the left edge of the screen. The artwork is
 // cropped along its left side, so it sits flush to the edge (a gap would show
 // the cut). It slides in after the loader, then leans back and forth around
 // its bottom-left corner, never pulling away from the edge.
 function Greeting({ reduce }: { reduce: boolean }) {
   return (
-    <div className="absolute left-0 bottom-2 sm:bottom-4 lg:bottom-6 z-10 pointer-events-none [@media(max-height:540px)]:hidden">
+    <div className="absolute left-0 bottom-2 sm:bottom-4 lg:bottom-6 z-10 pointer-events-none [@media(max-height:540px)]:hidden" style={ABOVE_BROWSER_BARS}>
       <div className="flex items-end gap-2 sm:gap-4 lg:gap-6">
         <motion.div
           initial={reduce ? false : { x: '-100%' }}
@@ -414,32 +421,30 @@ function Greeting({ reduce }: { reduce: boolean }) {
 
 /* ───────────────────────── Christmas tree ───────────────────────── */
 
-// Tablet and up: bottom-right, its right edge lined up with the navbar's BOOK A
-// TABLE button, the base just above the fixed Tria chat button. On phones the
-// tree sits above the tagline instead (MobileTree, rendered by Hero).
+// Tablet and up: sitting right on top of the fixed Tria chat button
+// (bottom-6 right-6, 64px), tucked towards the screen edge so it never runs
+// off it. On phones the tree sits above the tagline instead (MobileTree, rendered by Hero).
 function ChristmasTree({ reduce }: { reduce: boolean }) {
   return (
-    <div className="hidden sm:block absolute inset-x-0 bottom-[108px] z-10 pointer-events-none [@media(max-height:540px)]:hidden">
-      <div className="max-w-[1600px] mx-auto px-5 sm:px-6 md:px-16 flex justify-end">
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 2.5, duration: 1.1, ease: [0.25, 0.46, 0.45, 0.94] }}
-          className="relative w-[113px] h-[150px] lg:w-[165px] lg:h-[220px] 2xl:w-[195px] 2xl:h-[260px]"
-        >
-          <Image
-            src="/images/christmas/tree.webp"
-            alt=""
-            fill
-            sizes="(min-width: 1536px) 195px, (min-width: 1024px) 165px, 113px"
-            className="object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.35)]"
-          />
-          {/* Twinkle on the star at the top, plus a couple on the branches */}
-          <Sparkle className="absolute -top-[3%] left-1/2 -translate-x-1/2 w-5 lg:w-7" delay={-0.3} />
-          <Sparkle className="absolute top-[38%] left-[22%] w-2 lg:w-3" delay={-1.4} />
-          <Sparkle className="absolute top-[58%] right-[16%] w-2.5 lg:w-3.5" delay={-2.2} />
-        </motion.div>
-      </div>
+    <div className="hidden sm:block absolute right-16 bottom-[100px] z-10 pointer-events-none [@media(max-height:540px)]:hidden" style={ABOVE_BROWSER_BARS}>
+      <motion.div
+        initial={reduce ? false : { opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 2.5, duration: 1.1, ease: [0.25, 0.46, 0.45, 0.94] }}
+        className="relative w-[113px] h-[150px] lg:w-[165px] lg:h-[220px] 2xl:w-[195px] 2xl:h-[260px]"
+      >
+        <Image
+          src="/images/christmas/tree.webp"
+          alt=""
+          fill
+          sizes="(min-width: 1536px) 195px, (min-width: 1024px) 165px, 113px"
+          className="object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.35)]"
+        />
+        {/* Twinkle on the star at the top, plus a couple on the branches */}
+        <Sparkle className="absolute -top-[3%] left-1/2 -translate-x-1/2 w-5 lg:w-7" delay={-0.3} />
+        <Sparkle className="absolute top-[38%] left-[22%] w-2 lg:w-3" delay={-1.4} />
+        <Sparkle className="absolute top-[58%] right-[16%] w-2.5 lg:w-3.5" delay={-2.2} />
+      </motion.div>
     </div>
   );
 }

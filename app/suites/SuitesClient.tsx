@@ -228,7 +228,7 @@ export default function SuitesClient({ initialTypes = null }: { initialTypes?: S
               className="font-serif text-5xl md:text-6xl font-light text-cream leading-[1.02]">Aura Suites</motion.h2>
             <motion.p initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.2 }}
               className="mt-4 text-[12.5px] md:text-base text-cream/90 leading-relaxed max-w-xl">
-              Choose your suite, pick how many rooms and your dates,<br className="hidden sm:block" /> and book in one secure payment<br className="sm:hidden" /> <span className="whitespace-nowrap">from <span className="text-gold font-medium">₹4,000</span> / night plus GST.</span>
+              Choose your suite, pick how many rooms and your dates,<br className="hidden sm:block" /> and book in one secure payment.
             </motion.p>
             <div className="mt-7 hidden sm:flex flex-wrap gap-2.5">
               <HeroBadge icon={<ShieldCheck size={14} />} label="Secure payment" />
