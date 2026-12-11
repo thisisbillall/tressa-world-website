@@ -15,6 +15,8 @@ const AUTH_KEY = 'tressa.internal.key';
 type SuiteType = {
   name: string;
   base_price: number;
+  // Each night priced (busy nights can cost more); the stay for one room.
+  stay_base?: number;
   gst_rate: number;
   offer_percent: number;
   offer_label?: string | null;
@@ -186,7 +188,8 @@ function InternalBooking() {
   const estTotal = useMemo(() => {
     if (!selType) return 0;
     const q = parseInt(quantity) || 1;
-    const per = selType.base_price * (1 - (selType.offer_percent || 0) / 100) * (1 + selType.gst_rate / 100) * nights;
+    const stay = selType.stay_base ?? selType.base_price * nights;
+    const per = stay * (1 - (selType.offer_percent || 0) / 100) * (1 + selType.gst_rate / 100);
     return per * q;
   }, [selType, quantity, nights]);
   // Same rounding as the server (whole rupees), so the estimate matches the SMS.

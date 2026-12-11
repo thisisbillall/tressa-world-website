@@ -3,10 +3,11 @@ import { pool } from '@/lib/db';
 import {
   aggregateSuiteTypes,
   cleanupStaleSuiteBookings,
-  computeTypeCharge,
+  computeStayCharge,
   getRoomsWithAvailability,
   nightsBetween,
 } from '@/lib/suiteRooms';
+import { nightlyRates, ratesForBooking, smartPricingInstalled, stayBase } from '@/lib/suiteSmartPricing';
 import { isRazorpayConfigured, rzp, RZP_APP_TAG } from '@/lib/razorpay';
 import { guardDbConfigured, jsonError } from '@/lib/apiError';
 import { generateBookingCode } from '@/lib/bookingCode';
@@ -91,8 +92,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Same nightly pricing as the public checkout (busy nights can cost more).
     const type = aggregateSuiteTypes(typeRooms)[0];
-    const charge = computeTypeCharge(type.base_price, type.gst_rate, type.offer_percent, nights);
+    const rates = await nightlyRates(type.name, type.base_price, body.check_in, body.check_out);
+    const charge = computeStayCharge(stayBase(rates), type.gst_rate, type.offer_percent);
+    const withRates = await smartPricingInstalled();
     if (charge.total <= 0) return NextResponse.json({ success: false, error: 'Could not price this room type' }, { status: 400 });
 
     const assigned = free.slice(0, quantity);
@@ -128,10 +132,14 @@ export async function POST(req: NextRequest) {
              customer_name, customer_phone, customer_email,
              check_in, check_out, nights, guests,
              base_amount, discount_amount, gst_rate, gst_amount, total_amount,
-             payment_status, status, notes, booking_source${advance ? ', advance_amount' : ''}
-           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,'pending','pending',$19,'reception-link'${advance ? ',$20' : ''})
+             payment_status, status, notes, booking_source${advance ? ', advance_amount' : ''}${withRates ? ', nightly_rates' : ''}
+           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,'pending','pending',$19,'reception-link'${advance ? ',$20' : ''}${withRates ? `,$${advance ? 21 : 20}` : ''})
            RETURNING *`,
-          advance ? [...values, advance.perRoom[i]] : values,
+          [
+            ...values,
+            ...(advance ? [advance.perRoom[i]] : []),
+            ...(withRates ? [JSON.stringify(ratesForBooking(rates))] : []),
+          ],
         );
         created.push(rows[0]);
       }

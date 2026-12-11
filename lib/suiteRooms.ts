@@ -4,6 +4,7 @@
 
 import { pool, queryOne } from './db';
 import { noDashes } from './noDashes';
+import { nightlyRates, stayBase } from './suiteSmartPricing';
 
 export type SuiteRoom = {
   id: string;
@@ -137,6 +138,10 @@ export type SuiteType = {
   available_rooms: number;
   // False when the management app has paused sales for this type.
   booking_enabled: boolean;
+  // Set when dates are given: each night's price (smart pricing can raise busy
+  // nights) and the whole stay's room charge for one room, before offer/GST.
+  nightly?: { night: string; rate: number }[];
+  stay_base?: number;
 };
 
 // Group rooms by name into the customer-facing types, preserving the order in
@@ -177,9 +182,28 @@ export function aggregateSuiteTypes(rooms: RoomWithFree[]): SuiteType[] {
   });
 }
 
+// Prices each type for the dates: every night from the type's base price, with
+// smart pricing's raise on busy nights. Types not taking bookings are left
+// unpriced (they show no price anyway).
+export async function priceSuiteTypes(types: SuiteType[], checkIn: string, checkOut: string): Promise<SuiteType[]> {
+  return Promise.all(
+    types.map(async (t) => {
+      if (!t.booking_enabled) return t;
+      const rates = await nightlyRates(t.name, t.base_price, checkIn, checkOut);
+      return { ...t, nightly: rates.map(({ night, rate }) => ({ night, rate })), stay_base: stayBase(rates) };
+    }),
+  );
+}
+
 // Per-room charge for a type booking (base + type offer + GST), for `nights`.
 export function computeTypeCharge(base: number, gstRate: number, offerPercent: number, nights: number) {
-  const baseAmt = round2(base * nights);
+  return computeStayCharge(base * nights, gstRate, offerPercent);
+}
+
+// Per-room charge from the stay's room charge (the nights added up, each at its
+// own price): offer off that, then GST on what's left.
+export function computeStayCharge(stayBaseAmount: number, gstRate: number, offerPercent: number) {
+  const baseAmt = round2(stayBaseAmount);
   const discount = round2(baseAmt * (offerPercent / 100));
   const taxable = round2(baseAmt - discount);
   const gst = round2(taxable * (gstRate / 100));

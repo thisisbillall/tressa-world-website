@@ -26,6 +26,10 @@ type SuiteType = {
   total_rooms: number;
   available_rooms: number;
   booking_enabled: boolean;
+  // Sent once dates are picked: each night's price (busy nights can cost
+  // more) and the stay's room charge for one room, before offer and GST.
+  nightly?: { night: string; rate: number }[];
+  stay_base?: number;
 };
 type ConfirmedRoom = { room_name: string; room_number: string; booking_code: string; total_amount: string | number };
 
@@ -49,18 +53,26 @@ const nightsBetween = (ci: string, co: string) => {
   return ms > 0 ? Math.round(ms / 86_400_000) : 0;
 };
 
-// Display-only preview; server recomputes every price authoritatively.
+// Display-only preview; server recomputes every price authoritatively. Uses
+// the nightly prices the server sent for these dates when it has them.
 function typePreview(t: SuiteType, nights: number, qty: number) {
-  const base1 = round2(t.base_price * nights);
+  const nightly = t.nightly && t.nightly.length === nights && nights > 0 ? t.nightly : null;
+  const base1 = round2(nightly ? (t.stay_base ?? nightly.reduce((s, n) => s + n.rate, 0)) : t.base_price * nights);
   const disc1 = round2(base1 * (t.offer_percent / 100));
   const gst1 = round2((base1 - disc1) * (t.gst_rate / 100));
   const total1 = round2(base1 - disc1 + gst1);
-  const perNightAfter = t.offer_percent ? round2(t.base_price * (1 - t.offer_percent / 100)) : t.base_price;
+  // "From" on the card is the cheapest night of the stay.
+  const perNight = nightly ? Math.min(...nightly.map((n) => n.rate)) : t.base_price;
+  const perNightAfter = t.offer_percent ? round2(perNight * (1 - t.offer_percent / 100)) : perNight;
+  const sameEveryNight = !nightly || nightly.every((n) => n.rate === nightly[0].rate);
   return {
-    perNight: t.base_price, perNightAfter,
+    perNight, perNightAfter, sameEveryNight, nightly,
     base: round2(base1 * qty), discount: round2(disc1 * qty), gst: round2(gst1 * qty), total: round2(total1 * qty),
   };
 }
+
+const nightLabel = (iso: string) =>
+  new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 
 /* -------------------------------------------------------- razorpay loader */
 let rzpScriptPromise: Promise<boolean> | null = null;
@@ -129,6 +141,8 @@ export default function SuitesClient({ initialTypes = null }: { initialTypes?: S
   const [selectedName, setSelectedName] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [showLoader, setShowLoader] = useState(true);
+  // Bumped to reload prices (e.g. checkout said the price just changed).
+  const [reloadKey, setReloadKey] = useState(0);
   // The live availability load for today's dates has finished (the cards from
   // the server sit under the preloader until then).
   const [liveLoaded, setLiveLoaded] = useState(false);
@@ -159,7 +173,7 @@ export default function SuitesClient({ initialTypes = null }: { initialTypes?: S
       .then((j) => { if (alive) { setTypes(j.data || []); setLoadError(null); setLiveLoaded(true); } })
       .catch((e) => { if (alive) setLoadError(e?.message || 'Could not load rooms.'); });
     return () => { alive = false; };
-  }, [checkIn, checkOut, nights]);
+  }, [checkIn, checkOut, nights, reloadKey]);
 
   const selected = useMemo(() => types?.find((t) => t.name === selectedName) ?? null, [types, selectedName]);
   useEffect(() => {
@@ -263,6 +277,7 @@ export default function SuitesClient({ initialTypes = null }: { initialTypes?: S
             type={selected} nights={nights} checkIn={checkIn} checkOut={checkOut} qty={qty}
             setCheckIn={setCheckIn} setCheckOut={setCheckOut} setQty={setQty}
             onClose={() => setSelectedName(null)}
+            onPriceChanged={() => setReloadKey((k) => k + 1)}
           />
         )}
       </AnimatePresence>
@@ -400,9 +415,10 @@ function TypeCard({ type, nights, onBook }: { type: SuiteType; nights: number; o
 }
 
 /* ------------------------------------------------------------ booking modal */
-function BookingModal({ type, nights, checkIn, checkOut, qty, setCheckIn, setCheckOut, setQty, onClose }: {
+function BookingModal({ type, nights, checkIn, checkOut, qty, setCheckIn, setCheckOut, setQty, onClose, onPriceChanged }: {
   type: SuiteType; nights: number; checkIn: string; checkOut: string; qty: number;
   setCheckIn: (v: string) => void; setCheckOut: (v: string) => void; setQty: (v: number) => void; onClose: () => void;
+  onPriceChanged: () => void;
 }) {
   // Use the same local photo set as the card, falling back to the DB images.
   const images = LOCAL_GALLERIES.find((g) => g.test.test(type.name))?.images
@@ -442,6 +458,7 @@ function BookingModal({ type, nights, checkIn, checkOut, qty, setCheckIn, setChe
           type_name: type.name, check_in: checkIn, check_out: checkOut, quantity: q,
           customer_name: name.trim(), customer_phone: phone.trim(),
           customer_email: email.trim() || undefined, notes: notes.trim() || undefined,
+          expected_total: p.total,
         }),
       });
       const rzpCfg = json.razorpay;
@@ -494,7 +511,10 @@ function BookingModal({ type, nights, checkIn, checkOut, qty, setCheckIn, setChe
     } catch (e: any) {
       setSending(false);
       track('suite_booking_error', { ...funnel, stage: 'create', message: e?.message });
-      setErr((e?.code === 'ALREADY_BOOKED' || e?.code === 'NOT_ENOUGH') ? e.message : (e?.message || 'Something went wrong. Please retry.'));
+      // A room sold while they were deciding and the price moved: show the new
+      // total (the page reloads prices) and let them pay again.
+      if (e?.code === 'PRICE_CHANGED') onPriceChanged();
+      setErr((e?.code === 'ALREADY_BOOKED' || e?.code === 'NOT_ENOUGH' || e?.code === 'PRICE_CHANGED') ? e.message : (e?.message || 'Something went wrong. Please retry.'));
     }
   };
 
@@ -581,7 +601,16 @@ function BookingModal({ type, nights, checkIn, checkOut, qty, setCheckIn, setChe
 
                 {/* price breakdown */}
                 <div className="bg-white border border-maroon/10 p-4 space-y-2 text-[13px]">
-                  <Row label={`${inr(type.base_price)} × ${nights} night${nights > 1 ? 's' : ''} × ${q} room${q > 1 ? 's' : ''}`} value={inr(p.base)} />
+                  {p.sameEveryNight ? (
+                    <Row label={`${inr(p.perNight)} × ${nights} night${nights > 1 ? 's' : ''} × ${q} room${q > 1 ? 's' : ''}`} value={inr(p.base)} />
+                  ) : (
+                    <>
+                      <Row label={`${nights} night${nights > 1 ? 's' : ''} × ${q} room${q > 1 ? 's' : ''}`} value={inr(p.base)} />
+                      <p className="text-[11px] text-muted leading-relaxed -mt-1">
+                        {p.nightly!.map((n) => `${nightLabel(n.night)} ${inr(n.rate)}`).join(' · ')}
+                      </p>
+                    </>
+                  )}
                   {p.discount > 0 && <Row label={<span className="text-maroon">{type.offer_label || `Offer (${type.offer_percent}%)`}</span>} value={<span className="text-maroon">− {inr(p.discount)}</span>} />}
                   <Row label={`GST (${type.gst_rate}%)`} value={inr(p.gst)} muted />
                   <div className="pt-2 mt-1 border-t border-maroon/10 flex items-center justify-between">

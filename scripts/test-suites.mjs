@@ -1,4 +1,4 @@
-// Runs the suite pay-link tests with Node's built-in test runner.
+// Runs the suite tests (pay links, smart pricing) with Node's built-in test runner.
 //
 //   npm run test:suites      unit tests — no database, no network
 //   npm run test:suites:db   integration tests against DATABASE_URL. Every test
@@ -6,10 +6,10 @@
 //                            back, so nothing is ever saved, and no realtime
 //                            notification goes out (NOTIFY only fires on commit).
 //
-// lib/suitePayLinks.ts is compiled to .test-build/ first, so the tests exercise
-// exactly the code the API route runs.
+// The libs are compiled to .test-build/ first, so the tests exercise exactly
+// the code the API routes run.
 import { execFileSync } from "node:child_process";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const mode = process.argv[2] === "db" ? "db" : "unit";
@@ -19,6 +19,8 @@ execFileSync(
   resolve(root, "node_modules/.bin/tsc"),
   [
     "lib/suitePayLinks.ts",
+    "lib/suiteSmartPricing.ts",
+    "lib/suiteRooms.ts",
     "--outDir", ".test-build",
     "--module", "commonjs",
     "--target", "es2020",
@@ -39,6 +41,11 @@ if (mode === "db" && !env.DATABASE_URL && existsSync(resolve(root, ".env"))) {
 
 execFileSync(
   process.execPath,
-  ["--test", `tests/suites/paylinks.${mode}.test.mjs`],
+  [
+    "--test",
+    ...readdirSync(resolve(root, "tests/suites"))
+      .filter((f) => f.endsWith(`.${mode}.test.mjs`))
+      .map((f) => `tests/suites/${f}`),
+  ],
   { cwd: root, stdio: "inherit", env },
 );

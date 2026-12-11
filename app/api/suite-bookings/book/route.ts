@@ -3,10 +3,11 @@ import { pool } from '@/lib/db';
 import {
   aggregateSuiteTypes,
   cleanupStaleSuiteBookings,
-  computeTypeCharge,
+  computeStayCharge,
   getRoomsWithAvailability,
   nightsBetween,
 } from '@/lib/suiteRooms';
+import { nightlyRates, ratesForBooking, smartPricingInstalled, stayBase } from '@/lib/suiteSmartPricing';
 import { isRazorpayConfigured, rzp, RZP_KEY_ID, RZP_APP_TAG } from '@/lib/razorpay';
 import { guardDbConfigured, jsonError } from '@/lib/apiError';
 import { generateBookingCode } from '@/lib/bookingCode';
@@ -23,6 +24,9 @@ type BookInput = {
   customer_phone: string;
   customer_email?: string;
   notes?: string;
+  // The total the guest was shown. If a room sold in between and pushed the
+  // price up, the booking stops and the guest is shown the new total.
+  expected_total?: number;
 };
 
 // POST /api/suite-bookings/book
@@ -68,13 +72,33 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Uniform type pricing: base + the type's best offer, applied to every room.
+    // Uniform type pricing: every night priced from the type's base (busy
+    // nights raised by smart pricing), the type's best offer, then GST. Every
+    // room in the booking gets the same price: the one from before it.
     const type = aggregateSuiteTypes(typeRooms)[0];
-    const charge = computeTypeCharge(type.base_price, type.gst_rate, type.offer_percent, nights);
+    const rates = await nightlyRates(type.name, type.base_price, body.check_in, body.check_out);
+    const charge = computeStayCharge(stayBase(rates), type.gst_rate, type.offer_percent);
     if (charge.total <= 0) return NextResponse.json({ success: false, error: 'Could not price this room type' }, { status: 400 });
 
     const assigned = free.slice(0, quantity);
-    const grandTotal = charge.total * quantity;
+    const grandTotal = Math.round(charge.total * quantity * 100) / 100;
+
+    // The price moved since the guest looked (a room sold and the night got
+    // dearer, or a cancellation made it cheaper): don't charge a figure they
+    // never saw. Older pages that don't send a total skip this.
+    const expected = Number(body.expected_total);
+    if (body.expected_total != null && Number.isFinite(expected) && Math.abs(expected - grandTotal) > 1) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'PRICE_CHANGED',
+          total: grandTotal,
+          error: `The price for these dates just changed to ₹${Math.round(grandTotal).toLocaleString('en-IN')}. Please check the new total and tap Pay again.`,
+        },
+        { status: 409 },
+      );
+    }
+    const withRates = await smartPricingInstalled();
 
     // ---- reserve all assigned rooms atomically ----
     const client = await pool.connect();
@@ -93,8 +117,8 @@ export async function POST(req: NextRequest) {
              customer_name, customer_phone, customer_email,
              check_in, check_out, nights, guests,
              base_amount, discount_amount, gst_rate, gst_amount, total_amount,
-             payment_status, status, notes
-           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,'pending','pending',$19)
+             payment_status, status, notes${withRates ? ', nightly_rates' : ''}
+           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,'pending','pending',$19${withRates ? ',$20' : ''})
            RETURNING *`,
           [
             generateBookingCode(), groupId, groupRef,
@@ -102,6 +126,7 @@ export async function POST(req: NextRequest) {
             body.customer_name.trim(), body.customer_phone.trim(), (body.customer_email ?? '').trim() || null,
             body.check_in, body.check_out, nights, room.max_guests,
             charge.base, charge.discount, charge.gstRate, charge.gst, charge.total, body.notes?.trim() || null,
+            ...(withRates ? [JSON.stringify(ratesForBooking(rates))] : []),
           ],
         );
         created.push(rows[0]);
