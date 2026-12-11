@@ -146,8 +146,11 @@ export async function buildSuiteInvoicePdf(b: SuiteInvoiceInput): Promise<Uint8A
 
   // Room table
   y -= 44;
-  const cX = { room: margin, guests: margin + 250, base: margin + 320, disc: margin + 400, total: width - margin };
+  // SAC 996311: GST service code for room or unit accommodation (room tariff).
+  const SAC_ROOM = '996311';
+  const cX = { room: margin, sac: margin + 190, guests: margin + 250, base: margin + 320, disc: margin + 400, total: width - margin };
   page.drawText('ROOM', { x: cX.room, y, size: 7.5, font: sansBold, color: MAROON });
+  page.drawText('SAC', { x: cX.sac, y, size: 7.5, font: sansBold, color: MAROON });
   page.drawText('GUESTS', { x: cX.guests, y, size: 7.5, font: sansBold, color: MAROON });
   page.drawText('TARIFF', { x: cX.base, y, size: 7.5, font: sansBold, color: MAROON });
   page.drawText('OFFER', { x: cX.disc, y, size: 7.5, font: sansBold, color: MAROON });
@@ -160,7 +163,11 @@ export async function buildSuiteInvoicePdf(b: SuiteInvoiceInput): Promise<Uint8A
   let gBase = 0, gDisc = 0, gGst = 0, gTotal = 0;
   for (const it of b.items) {
     gBase += num(it.base_amount); gDisc += num(it.discount_amount); gGst += num(it.gst_amount); gTotal += num(it.total_amount);
-    page.drawText(`${it.room_name} · #${it.room_number}`, { x: cX.room, y, size: 9.5, font: serif, color: INK });
+    // Long room names shrink to stay clear of the SAC column.
+    const roomLabel = `${it.room_name} · #${it.room_number}`;
+    const roomSize = Math.min(9.5, (9.5 * (cX.sac - cX.room - 8)) / Math.max(1, serif.widthOfTextAtSize(roomLabel, 9.5)));
+    page.drawText(roomLabel, { x: cX.room, y, size: roomSize, font: serif, color: INK });
+    page.drawText(SAC_ROOM, { x: cX.sac, y, size: 9.5, font: sans, color: INK });
     page.drawText(String(it.guests), { x: cX.guests + 8, y, size: 9.5, font: sans, color: INK });
     page.drawText(money(it.base_amount), { x: cX.base, y, size: 9.5, font: sans, color: INK });
     page.drawText(num(it.discount_amount) > 0 ? `-${money(it.discount_amount)}` : '-', { x: cX.disc, y, size: 9.5, font: sans, color: num(it.discount_amount) > 0 ? MAROON : MUTED });
