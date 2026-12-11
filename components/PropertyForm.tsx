@@ -267,7 +267,8 @@ export default function PropertyForm({ prefill, apiBase = "" }: { prefill: { nam
           </>
         )}
         <div className={S.images.length ? "pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-6 pb-6 pt-20" : "px-6 pb-8 pt-11"}>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f0c660]">{[S.brandName, S.brandLine].filter(Boolean).join(" · ")}</p>
+          <Monogram />
+          <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f0c660]">{[S.brandName, S.brandLine].filter(Boolean).join(" · ")}</p>
           <h1 className="mt-2 font-serif text-[30px] leading-[1.12] sm:text-[38px]">{S.headline}</h1>
           <p className="mt-3 max-w-[46ch] text-[15px] text-white/90">{S.tagline}</p>
         </div>
@@ -380,6 +381,21 @@ export default function PropertyForm({ prefill, apiBase = "" }: { prefill: { nam
         </div>
       )}
     </Shell>
+  );
+}
+
+// Tressa "T" monogram (512px source in /public, WebP with PNG fallback) inside a
+// thin gold ring, as on the brand's own signage.
+function Monogram() {
+  return (
+    <span className="inline-flex rounded-full border-2 border-[#E3AB32] p-[3px] shadow-[0_6px_24px_rgba(0,0,0,0.25)]">
+      <picture>
+        <source srcSet="/tressa-monogram.webp" type="image/webp" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/tressa-monogram.png" alt="Tressa" width={512} height={512} decoding="async"
+          className="block h-[76px] w-[76px] rounded-full sm:h-[92px] sm:w-[92px]" />
+      </picture>
+    </span>
   );
 }
 
