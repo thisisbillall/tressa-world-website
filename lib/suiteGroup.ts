@@ -26,14 +26,19 @@ const GROUP_COLUMNS = `
 // Resolve every row of the group that a ref OR a single room code belongs to.
 export async function loadGroupRows(pool: PoolLike, refOrCode: string): Promise<any[]> {
   const seed = await pool.query(
-    `SELECT group_id FROM suite_bookings WHERE group_ref = $1 OR booking_code = $1 LIMIT 1`,
+    `SELECT group_id, group_ref FROM suite_bookings WHERE group_ref = $1 OR booking_code = $1 LIMIT 1`,
     [refOrCode],
   );
-  const groupId = seed.rows[0]?.group_id;
-  if (!groupId) return [];
+  if (!seed.rows.length) return [];
+  const { group_id: groupId, group_ref: groupRef } = seed.rows[0];
+  // Bookings keyed in by hand from an OTA carry no group id, only a ref.
+  // Cancelled rooms are not part of what the guest is billed for.
   const { rows } = await pool.query(
-    `SELECT ${GROUP_COLUMNS} FROM suite_bookings WHERE group_id = $1 ORDER BY room_number ASC`,
-    [groupId],
+    `SELECT ${GROUP_COLUMNS} FROM suite_bookings
+      WHERE ${groupId ? 'group_id = $1' : '(group_ref = $1 OR booking_code = $1)'}
+        AND status <> 'cancelled'
+      ORDER BY room_number ASC`,
+    [groupId || groupRef || refOrCode],
   );
   return rows;
 }
@@ -53,6 +58,13 @@ function ymd(v: string | Date): string {
 // Build the invoice input (multi-room) from a group's rows.
 export function buildInvoiceInputFromRows(rows: any[]): SuiteInvoiceInput {
   const head = rows[0];
+  // Rooms on one stay can end on different days (one extended, or a guest who
+  // moved), so the stay runs from the earliest arrival to the latest departure.
+  const ins = rows.map((r) => ymd(r.check_in)).sort();
+  const outs = rows.map((r) => ymd(r.check_out)).sort();
+  const stayIn = ins[0];
+  const stayOut = outs[outs.length - 1];
+  const stayNights = Math.max(1, Math.round((Date.parse(stayOut) - Date.parse(stayIn)) / 86400000));
   const items: SuiteInvoiceLine[] = rows.map((r) => ({
     room_number: r.room_number,
     room_name: r.room_name,
@@ -68,9 +80,9 @@ export function buildInvoiceInputFromRows(rows: any[]): SuiteInvoiceInput {
     customer_name: head.customer_name,
     customer_phone: head.customer_phone,
     customer_email: head.customer_email,
-    check_in: ymd(head.check_in),
-    check_out: ymd(head.check_out),
-    nights: head.nights,
+    check_in: stayIn,
+    check_out: stayOut,
+    nights: stayNights,
     // What has been received so far: the whole stay, or the advance on a
     // reception pay link. The invoice shows the balance against it.
     amount_paid: groupMoney(rows).paid,

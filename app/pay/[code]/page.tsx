@@ -7,7 +7,25 @@ import { useParams } from 'next/navigation';
 // existing /verify — so confirmation rides entirely on the existing, tested
 // flow. Nothing new touches the webhook.
 
+// A pay link for money owed on a stay that already exists (extension/balance).
+type LinkInfo = {
+  kind: 'link';
+  code: string;
+  group_ref: string;
+  purpose: 'extension' | 'balance';
+  state: 'open' | 'paid' | 'expired' | 'replaced';
+  amount: number;
+  expires_at: string;
+  customer_name: string;
+  room_number: string;
+  room_name: string;
+  check_in: string | null;
+  check_out: string | null;
+  razorpay: { order_id: string; amount: number; currency: string; key_id: string } | null;
+};
+
 type PayInfo = {
+  kind?: undefined;
   group_ref: string;
   customer_name: string;
   room_name: string;
@@ -55,6 +73,7 @@ export default function PayPage() {
   const code = decodeURIComponent(String(params?.code || '')).toUpperCase();
 
   const [info, setInfo] = useState<PayInfo | null>(null);
+  const [link, setLink] = useState<LinkInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
@@ -65,7 +84,11 @@ export default function PayPage() {
     try {
       const r = await fetch(`/api/suite-bookings/pay-info?ref=${encodeURIComponent(code)}`, { cache: 'no-store' });
       const j = await r.json();
-      if (j.success) {
+      if (j.success && j.data.kind === 'link') {
+        setLink(j.data);
+        setDone(j.data.state === 'paid');
+        setErr(null);
+      } else if (j.success) {
         setInfo(j.data);
         if (j.data.payment_status === 'paid' || j.data.settled_online) setDone(true);
         setErr(null);
@@ -80,6 +103,53 @@ export default function PayPage() {
   }, [code]);
 
   useEffect(() => { void load(); }, [load]);
+
+  // Pay-link checkout: the same Razorpay + /verify flow, for the link's amount.
+  const payLink = async () => {
+    if (!link?.razorpay?.order_id) return;
+    setPaying(true);
+    setErr(null);
+    try {
+      const loaded = await loadRazorpay();
+      if (!loaded) throw new Error('Could not load the payment gateway. Please retry.');
+      const rz = new (window as any).Razorpay({
+        key: link.razorpay.key_id,
+        amount: link.razorpay.amount,
+        currency: link.razorpay.currency,
+        order_id: link.razorpay.order_id,
+        name: 'TRESSA · Aura Suites',
+        description: link.purpose === 'extension' ? `Stay extension · Room ${link.room_number}` : `Balance · ${link.group_ref}`,
+        prefill: { name: link.customer_name },
+        theme: { color: '#5E141E' },
+        handler: async (resp: any) => {
+          try {
+            const vr = await fetch('/api/suite-bookings/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                razorpay_order_id: resp.razorpay_order_id,
+                razorpay_payment_id: resp.razorpay_payment_id,
+                razorpay_signature: resp.razorpay_signature,
+              }),
+            });
+            const vj = await vr.json();
+            if (vj.success) { setDone(true); void load(); }
+            else setErr(vj.error || 'Payment verification failed. If charged, contact us with your payment ID.');
+          } catch {
+            setErr('Payment verification failed. If charged, contact us with your payment ID.');
+          } finally {
+            setPaying(false);
+          }
+        },
+        modal: { ondismiss: () => { setPaying(false); setErr('Payment cancelled. No amount was charged.'); } },
+      });
+      rz.on('payment.failed', () => { setPaying(false); setErr('Payment failed. Please try again.'); });
+      rz.open();
+    } catch (e: any) {
+      setPaying(false);
+      setErr(e?.message || 'Something went wrong. Please retry.');
+    }
+  };
 
   const pay = async () => {
     if (!info?.razorpay?.order_id) return;
@@ -139,6 +209,8 @@ export default function PayPage() {
 
         {loading ? (
           <p className="text-stone-500 text-sm py-8 text-center">Loading…</p>
+        ) : link ? (
+          <LinkPanel link={link} done={done} err={err} paying={paying} onPay={payLink} />
         ) : err && !info ? (
           <div className="bg-rose-50 border border-rose-200 text-rose-700 rounded-xl px-3 py-3 text-sm">{err}</div>
         ) : done ? (
@@ -208,5 +280,63 @@ function Row({ k, v }: { k: string; v: string }) {
       <span className="text-stone-400">{k}</span>
       <span className="text-right font-medium text-stone-800">{v}</span>
     </div>
+  );
+}
+
+function LinkPanel({
+  link, done, err, paying, onPay,
+}: {
+  link: LinkInfo; done: boolean; err: string | null; paying: boolean; onPay: () => void;
+}) {
+  const what =
+    link.purpose === 'extension'
+      ? `Stay extension · Room ${link.room_number}`
+      : `Balance for your stay · ${link.group_ref}`;
+  if (done || link.state === 'paid') {
+    return (
+      <div className="text-center py-6">
+        <div className="text-4xl mb-3">✅</div>
+        <p className="font-semibold text-lg text-stone-900">Payment received</p>
+        <p className="text-sm text-stone-500 mt-1">{what}</p>
+        <p className="text-sm text-stone-700 mt-3">{money(link.amount)}</p>
+        {link.purpose === 'extension' && link.check_out && (
+          <p className="text-sm text-stone-500 mt-1">Your room is yours till {fmtDate(link.check_out)}.</p>
+        )}
+        <p className="text-sm text-stone-500 mt-3">A receipt with your updated invoice is on its way by SMS.</p>
+      </div>
+    );
+  }
+  if (link.state !== 'open') {
+    return (
+      <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-3 py-3 text-sm">
+        {link.state === 'expired'
+          ? 'This payment link has expired. Please ask reception for a new one.'
+          : 'This payment link was replaced by a newer one. Please use the latest link reception sent you.'}
+      </div>
+    );
+  }
+  return (
+    <>
+      <div className="space-y-2 text-sm text-stone-700 border border-stone-100 rounded-xl p-4 bg-stone-50/50">
+        <Row k="Guest" v={link.customer_name} />
+        <Row k="For" v={what} />
+        {link.purpose === 'extension' && link.check_out && (
+          <Row k="Room booked till" v={fmtDate(link.check_out)} />
+        )}
+        <div className="border-t border-stone-200 pt-2 mt-2 flex items-center justify-between">
+          <span className="font-semibold text-stone-900">Amount (incl. GST)</span>
+          <span className="font-bold text-lg text-[#5E141E]">{money(link.amount)}</span>
+        </div>
+      </div>
+      {err && <p className="mt-3 text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">{err}</p>}
+      <button
+        onClick={onPay}
+        disabled={paying}
+        className="mt-5 w-full rounded-xl bg-[#5E141E] text-white font-semibold py-3.5 hover:bg-[#4a0f18] transition-colors disabled:opacity-60"
+      >
+        {paying ? 'Opening payment…' : `Pay ${money(link.amount)}`}
+      </button>
+      <p className="text-[11px] text-stone-400 text-center mt-3">Secure payment via Razorpay. This link is valid for 1 hour.</p>
+    </>
   );
 }

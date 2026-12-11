@@ -5,6 +5,7 @@ import { verifyWebhookSignature } from '@/lib/razorpay';
 import { isOurSuiteOrder } from '@/lib/refundGuard';
 import { sendSuiteGroupSmsOnce } from '@/lib/suiteGroup';
 import { PAID_ONLINE_SQL, STATUS_ONLINE_SQL } from '@/lib/suiteAdvance';
+import { isPayLinkOrder, settlePayLink } from '@/lib/suitePayLinkNotify';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -44,6 +45,13 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    // Pay links (extension / balance on an existing stay): a capture is added
+    // to the stay; a failed attempt just leaves the link open to try again.
+    if (await isPayLinkOrder(orderId)) {
+      if (type === 'payment.captured') await settlePayLink(orderId, paymentId || null);
+      return NextResponse.json({ success: true, kind: 'link' });
+    }
+
     if (type === 'payment.captured') {
       // Same money rule as /verify, written only on the first confirmation.
       // A retry landing on a stay that is already confirmed must not touch

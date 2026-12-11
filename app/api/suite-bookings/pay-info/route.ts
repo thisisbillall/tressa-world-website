@@ -3,6 +3,7 @@ import { pool } from '@/lib/db';
 import { RZP_KEY_ID } from '@/lib/razorpay';
 import { guardDbConfigured, jsonError } from '@/lib/apiError';
 import { ADVANCE_COLUMN_SQL, groupMoney } from '@/lib/suiteAdvance';
+import { isLinkCode, stayRows } from '@/lib/suitePayLinks';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,6 +20,42 @@ export async function GET(req: NextRequest) {
   if (!ref) return NextResponse.json({ success: false, error: 'ref required' }, { status: 400 });
 
   try {
+    // A pay link (PL-XXXXXX) for money owed on an existing stay.
+    if (isLinkCode(ref)) {
+      const { rows: links } = await pool.query(
+        `SELECT code, group_ref, booking_id, purpose, amount, status, razorpay_order_id,
+                expires_at, (expires_at < NOW()) AS expired
+           FROM suite_payment_links WHERE code = $1`,
+        [ref],
+      );
+      const link = links[0];
+      if (!link) return NextResponse.json({ success: false, error: 'Payment link not found' }, { status: 404 });
+      const rows = await stayRows(pool, link.group_ref);
+      const room = rows.find((r) => r.id === link.booking_id) || rows[0];
+      const state = link.status === 'paid' ? 'paid' : link.status === 'cancelled' ? 'replaced' : link.expired ? 'expired' : 'open';
+      return NextResponse.json({
+        success: true,
+        data: {
+          kind: 'link',
+          code: link.code,
+          group_ref: link.group_ref,
+          purpose: link.purpose,
+          state,
+          amount: Number(link.amount),
+          expires_at: link.expires_at,
+          customer_name: room?.customer_name ?? '',
+          room_number: room?.room_number ?? '',
+          room_name: room?.room_name ?? '',
+          check_in: room?.check_in ?? null,
+          check_out: room?.check_out ?? null,
+          razorpay:
+            state === 'open'
+              ? { order_id: link.razorpay_order_id, amount: Math.round(Number(link.amount) * 100), currency: 'INR', key_id: RZP_KEY_ID }
+              : null,
+        },
+      });
+    }
+
     const { rows } = await pool.query(
       `SELECT b.group_ref, b.group_id, b.room_name, b.room_number, b.customer_name,
               b.customer_phone, b.check_in, b.check_out, b.nights, b.guests,

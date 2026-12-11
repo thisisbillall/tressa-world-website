@@ -5,6 +5,7 @@ import { guardDbConfigured, jsonError } from '@/lib/apiError';
 import { sendSuiteGroupSmsOnce } from '@/lib/suiteGroup';
 import { notifyNewSuiteBooking } from '@/lib/notifyManagement';
 import { PAID_ONLINE_SQL, STATUS_ONLINE_SQL } from '@/lib/suiteAdvance';
+import { isPayLinkOrder, settlePayLink } from '@/lib/suitePayLinkNotify';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,6 +30,13 @@ export async function POST(req: NextRequest) {
     if (!ok) {
       await pool.query(`UPDATE suite_bookings SET payment_status='failed' WHERE razorpay_order_id=$1`, [razorpay_order_id]);
       return NextResponse.json({ success: false, error: 'Signature mismatch' }, { status: 400 });
+    }
+
+    // A pay link (extension / balance on an existing stay) pays towards the
+    // stay; it isn't a booking of its own.
+    if (await isPayLinkOrder(razorpay_order_id)) {
+      const r = await settlePayLink(razorpay_order_id, razorpay_payment_id);
+      return NextResponse.json({ success: true, kind: 'link', applied: r.applied });
     }
     // The payment covers the whole stay, or only the advance on a reception
     // pay link (then the stay is confirmed but still owes the balance, so

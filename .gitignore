@@ -13,3 +13,5 @@ out
 /public/Unwind
 
 certificates
+# compiled lib for tests (scripts/test-suites.mjs)
+.test-build/

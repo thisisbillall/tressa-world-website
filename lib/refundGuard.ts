@@ -28,7 +28,7 @@ function looksDining(order: any): boolean {
 function looksSuite(order: any): boolean {
   if (!order) return false;
   const notes = order.notes || {};
-  if (/^suite(grp)?_/i.test(String(order.receipt || ''))) return true;
+  if (/^suite(grp|link)?_/i.test(String(order.receipt || ''))) return true;
   return (notes.group_id != null && String(notes.group_id).length > 0)
       || (notes.group_ref != null && String(notes.group_ref).length > 0);
 }
@@ -57,6 +57,11 @@ export async function isOurSuiteOrder(orderId?: string | null): Promise<boolean>
   try {
     const r = await pool.query(`SELECT 1 FROM suite_bookings WHERE razorpay_order_id = $1 LIMIT 1`, [orderId]);
     if ((r.rowCount ?? 0) > 0) return true;
+    // Pay links for an existing stay (sql/028). Missing table → just not one.
+    const l = await pool
+      .query(`SELECT 1 FROM suite_payment_links WHERE razorpay_order_id = $1 LIMIT 1`, [orderId])
+      .catch(() => ({ rowCount: 0 }));
+    if ((l.rowCount ?? 0) > 0) return true;
   } catch (e) {
     console.error('[refundGuard] suite DB check failed:', e);
   }

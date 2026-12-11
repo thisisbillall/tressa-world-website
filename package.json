@@ -8,7 +8,9 @@
     "start": "next start -p 3001",
     "lint": "next lint",
     "optimize:images": "node scripts/optimize-brand-images.mjs",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "test:suites": "node scripts/test-suites.mjs unit",
+    "test:suites:db": "node scripts/test-suites.mjs db"
   },
   "dependencies": {
     "@react-three/drei": "^9.109.5",
