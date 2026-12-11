@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Lock, Loader2, BedDouble, Check, Send } from 'lucide-react';
+import { Lock, Loader2, BedDouble, Check, Send, ArrowLeft } from 'lucide-react';
 import { ADVANCE_PERCENT, type PaymentPlan } from '@/lib/suiteAdvance';
 
 // Staff-only "internal booking" page. Reception is redirected here (prefilled)
@@ -36,8 +36,68 @@ const addDaysISO = (iso: string, d: number) => {
   return dt.toISOString().slice(0, 10);
 };
 
+// "Back to dashboard". The staff app opens this page in a new tab, so the
+// normal way back is to close the tab and land on the app again. If the tab
+// can't be closed (opened some other way), go to the app page that opened it
+// — passed as ?return= — but only to an allowed staff-app origin, so a crafted
+// link can't turn this button into a redirect to some other site.
+const STAFF_APP_ORIGINS = [
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  ...(process.env.NEXT_PUBLIC_STAFF_APP_URL || '')
+    .split(',')
+    .map((u) => u.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
+];
+
+function safeReturn(raw: string | null): string | null {
+  if (!raw) return null;
+  try {
+    const u = new URL(raw);
+    if (!STAFF_APP_ORIGINS.includes(u.origin)) return null;
+    if (!u.pathname.startsWith('/dashboard')) return null;
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
+function BackToDashboard({ returnUrl, className = '' }: { returnUrl: string | null; className?: string }) {
+  const [canGo, setCanGo] = useState(false);
+  useEffect(() => {
+    setCanGo(!!window.opener || !!returnUrl || window.history.length > 1);
+  }, [returnUrl]);
+  if (!canGo) return null;
+
+  const fallback = () => {
+    if (returnUrl) window.location.href = returnUrl;
+    else window.history.back();
+  };
+  const goBack = () => {
+    if (window.opener && !window.opener.closed) {
+      try { window.opener.focus(); } catch { /* cross-origin focus can be refused */ }
+      window.close();
+      // Still here? The browser wouldn't close it — fall back.
+      setTimeout(() => { if (!window.closed) fallback(); }, 250);
+      return;
+    }
+    fallback();
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={goBack}
+      className={`inline-flex items-center gap-1.5 text-sm font-medium text-[#5E141E] hover:underline ${className}`}
+    >
+      <ArrowLeft size={15} /> Back to dashboard
+    </button>
+  );
+}
+
 function InternalBooking() {
   const qp = useSearchParams();
+  const returnUrl = safeReturn(qp.get('return'));
 
   const [staffKey, setStaffKey] = useState('');
   const [authed, setAuthed] = useState(false);
@@ -198,6 +258,9 @@ function InternalBooking() {
             className="w-full border border-stone-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[#5E141E]"
           />
           <button className="mt-4 w-full rounded-xl bg-[#5E141E] text-white font-semibold py-3">Enter</button>
+          <div className="mt-4 text-center">
+            <BackToDashboard returnUrl={returnUrl} />
+          </div>
         </form>
       </div>
     );
@@ -255,6 +318,7 @@ function InternalBooking() {
             >
               New booking
             </button>
+            <BackToDashboard returnUrl={returnUrl} className="self-center mt-1" />
           </div>
         </div>
       </div>
@@ -264,6 +328,9 @@ function InternalBooking() {
   // ── Form ──
   return (
     <div className="min-h-screen bg-[#fdf8ea] px-5 py-8">
+      <div className="max-w-lg mx-auto mb-3">
+        <BackToDashboard returnUrl={returnUrl} />
+      </div>
       <div className="max-w-lg mx-auto bg-white border border-[#5E141E]/15 rounded-2xl p-6 shadow-[0_30px_80px_rgba(94,20,30,0.08)]">
         <p className="font-serif text-2xl text-[#5E141E]">Internal Suite Booking</p>
         <p className="text-xs uppercase tracking-[0.2em] text-stone-400 mb-5">Reception · Pay by SMS link</p>
