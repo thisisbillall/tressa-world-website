@@ -14,6 +14,7 @@ interface Question {
   type: "text" | "tel" | "email" | "url" | "number" | "textarea" | "single" | "multi" | "files" | "consent";
   placeholder?: string; help?: string; prefix?: string; suffix?: string;
   kind?: "photo" | "doc"; max?: number; accept?: string; showIf?: { q: string; eq?: string; in?: string[] };
+  other?: boolean; units?: string[];
 }
 interface Step { id: string; title: string; subtitle: string }
 const isShown = (q: Question, a: Answers) =>
@@ -192,6 +193,8 @@ export default function PropertyForm({ prefill, apiBase = "" }: { prefill: { nam
       const v = q.type === "files" ? doneIds(q.id) : answers[q.id];
       const empty = v === undefined || v === "" || v === false || (Array.isArray(v) && !v.length) || (typeof v === "string" && !v.trim());
       let m = "";
+      const pickedOther = q.other && (v === "Other" || (Array.isArray(v) && v.includes("Other")));
+      if (!m && q.required && pickedOther && !String(answers[`${q.id}_other`] ?? "").trim()) m = `Please type your answer for “${q.label}”.`;
       if (q.required && empty) m = q.type === "consent" ? "Please tick the box to continue." : q.type === "files" ? `Please add at least one: ${q.label.toLowerCase()}.` : `Please answer “${q.label}”.`;
       else if (!empty && q.type === "tel" && tenDigits(v).length !== 10) m = "Please enter a 10-digit mobile number.";
       else if (!empty && q.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v).trim())) m = "Please check your email address.";
@@ -216,7 +219,9 @@ export default function PropertyForm({ prefill, apiBase = "" }: { prefill: { nam
       if (q.type === "files") { const ids = doneIds(q.id); if (ids.length) payload[q.id] = ids; continue; }
       const v = answers[q.id];
       if (v === undefined) continue;
-      payload[q.id] = q.type === "tel" ? tenDigits(v) : q.type === "number" ? String(v).replace(/\D/g, "") : v;
+      payload[q.id] = q.type === "tel" ? tenDigits(v) : q.type === "number" ? String(v).replace(q.units ? /[^\d.]/g : /\D/g, "") : v;
+      if (q.other && answers[`${q.id}_other`]) payload[`${q.id}_other`] = answers[`${q.id}_other`];
+      if (q.units) payload[`${q.id}_unit`] = answers[`${q.id}_unit`] || q.units[0];
     }
     try {
       const r = await fetch(`${apiBase}/api/property/submit`, {
@@ -315,6 +320,10 @@ export default function PropertyForm({ prefill, apiBase = "" }: { prefill: { nam
                 <Field
                   q={q}
                   value={answers[q.id]}
+                  extra={answers[`${q.id}_other`] as string | undefined}
+                  unit={(answers[`${q.id}_unit`] as string | undefined) || q.units?.[0]}
+                  onExtra={(v) => set(`${q.id}_other`, v)}
+                  onUnit={(v) => set(`${q.id}_unit`, v)}
                   invalid={invalid.has(q.id)}
                   uploads={uploads[q.id] || []}
                   onChange={(v) => set(q.id, v)}
@@ -394,8 +403,9 @@ function DocCard({ href, title, sub, icon }: { href: string; title: string; sub:
 const inputCls = (bad: boolean) =>
   `w-full rounded-xl border-[1.5px] bg-[#fffdfa] px-3.5 py-3 text-[16px] outline-none transition focus:border-[#5E141E] focus:ring-4 focus:ring-[#5E141E]/10 ${bad ? "border-red-600" : "border-[#e7e1d7]"}`;
 
-function Field({ q, value, invalid, uploads, onChange, onFiles, onRemove }: {
-  q: Question; value: Answers[string] | undefined; invalid: boolean; uploads: Upload[];
+function Field({ q, value, extra, unit, onExtra, onUnit, invalid, uploads, onChange, onFiles, onRemove }: {
+  q: Question; value: Answers[string] | undefined; extra?: string; unit?: string;
+  onExtra: (v: string) => void; onUnit: (v: string) => void; invalid: boolean; uploads: Upload[];
   onChange: (v: Answers[string] | undefined) => void; onFiles: (f: FileList) => void; onRemove: (key: string) => void;
 }) {
   const id = `f_${q.id}`;
@@ -417,9 +427,9 @@ function Field({ q, value, invalid, uploads, onChange, onFiles, onRemove }: {
         autoComplete={({ name: "name", email: "email", phone: "tel-national" } as Record<string, string>)[q.id] || "off"}
         placeholder={q.placeholder}
         maxLength={q.type === "tel" ? 14 : q.type === "url" ? 500 : 200}
-        value={q.type === "number" ? fmtNum(value) : String(value ?? "")}
-        onChange={(e) => onChange(q.type === "number" ? e.target.value.replace(/\D/g, "").slice(0, 11) : e.target.value)}
-        className={`${inputCls(invalid)} ${q.type === "tel" || q.prefix ? "rounded-l-none" : ""} ${q.suffix ? "rounded-r-none" : ""}`}
+        value={q.type === "number" ? (q.units ? String(value ?? "") : fmtNum(value)) : String(value ?? "")}
+        onChange={(e) => onChange(q.type === "number" ? (q.units ? e.target.value.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1").slice(0, 12) : e.target.value.replace(/\D/g, "").slice(0, 11)) : e.target.value)}
+        className={`${inputCls(invalid)} ${q.type === "tel" || q.prefix ? "rounded-l-none" : ""} ${q.suffix || q.units ? "rounded-r-none" : ""}`}
       />
     );
     const affix = (t: string, side: "l" | "r") => (
@@ -429,8 +439,17 @@ function Field({ q, value, invalid, uploads, onChange, onFiles, onRemove }: {
       <>
         <label htmlFor={id} className="mb-2 block text-[15px] font-semibold">{label}</label>
         {help}
-        {q.type === "tel" || q.prefix || q.suffix ? (
-          <div className="flex">{q.type === "tel" ? affix("+91", "l") : q.prefix ? affix(q.prefix, "l") : null}{input}{q.suffix ? affix(q.suffix, "r") : null}</div>
+        {q.type === "tel" || q.prefix || q.suffix || q.units ? (
+          <div className="flex">
+            {q.type === "tel" ? affix("+91", "l") : q.prefix ? affix(q.prefix, "l") : null}
+            {input}
+            {q.units ? (
+              <select aria-label="Unit" value={unit || q.units[0]} onChange={(e) => onUnit(e.target.value)}
+                className="rounded-r-xl border-[1.5px] border-l-0 border-[#e7e1d7] bg-[#efe8dc] px-2 text-[15px] font-semibold text-stone-600 outline-none">
+                {q.units.map((u) => <option key={u} value={u}>{u}</option>)}
+              </select>
+            ) : q.suffix ? affix(q.suffix, "r") : null}
+          </div>
         ) : input}
       </>
     );
@@ -466,6 +485,16 @@ function Field({ q, value, invalid, uploads, onChange, onFiles, onRemove }: {
             );
           })}
         </div>
+        {q.other && (multi ? selected.includes("Other") : value === "Other") && (
+          <input
+            autoFocus
+            value={extra ?? ""}
+            maxLength={120}
+            onChange={(e) => onExtra(e.target.value)}
+            placeholder={multi ? "Type yours — separate with commas" : "Type your answer"}
+            className={`${inputCls(invalid && !(extra || "").trim())} mt-2`}
+          />
+        )}
       </>
     );
   }
