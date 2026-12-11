@@ -5,6 +5,7 @@
 import { sendSms } from './twilio';
 import { uploadSuiteInvoicePdf, type SuiteInvoiceInput, type SuiteInvoiceLine } from './suiteInvoicePdf';
 import { groupMoney } from './suiteAdvance';
+import { SUITE_MENU_URL } from './suiteLinks';
 
 const SITE_ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL || 'https://tressaworld.com').replace(/\/$/, '');
 
@@ -115,6 +116,7 @@ function buildGroupSmsBody(rows: any[], invoiceUrl: string): string {
     lines.push(`Total paid: ${inr(money.total)} (incl. GST)`);
   }
   lines.push(`Invoice: ${invoiceUrl}`);
+  lines.push(`Menu: ${SUITE_MENU_URL}`);
   lines.push('');
   lines.push('Show your ref at reception on arrival. Thank you for choosing TRESSA.');
   return lines.join('\n');

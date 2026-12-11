@@ -2,7 +2,8 @@
 // with pdf-lib. Every booking belongs to a group (a group of one for a single
 // room), so this always renders a room table + grand total.
 
-import { PDFDocument, StandardFonts, rgb, PDFPage } from 'pdf-lib';
+import { PDFDocument, StandardFonts, rgb, PDFPage, PDFName, PDFString } from 'pdf-lib';
+import { SUITE_MENU_URL } from './suiteLinks';
 import { put } from '@vercel/blob';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -216,6 +217,22 @@ export async function buildSuiteInvoicePdf(b: SuiteInvoiceInput): Promise<Uint8A
   page.drawLine({ start: { x: margin, y: 78 }, end: { x: width - margin, y: 78 }, thickness: 0.6, color: RULE });
   page.drawText('Terms & policy: tressaworld.com/terms', { x: margin, y: 58, size: 8, font: sans, color: MUTED });
   page.drawText('Reservations: operationstressa@gmail.com', { x: margin, y: 45, size: 8, font: sans, color: MUTED });
+  // Kitchen menu, tappable in any PDF viewer.
+  const menuLabel = 'Order from our kitchen: ';
+  page.drawText(menuLabel, { x: margin, y: 32, size: 8, font: sans, color: MUTED });
+  const menuX = margin + sans.widthOfTextAtSize(menuLabel, 8);
+  page.drawText(SUITE_MENU_URL, { x: menuX, y: 32, size: 8, font: sansBold, color: MAROON });
+  const menuW = sansBold.widthOfTextAtSize(SUITE_MENU_URL, 8);
+  const menuLink = pdf.context.register(
+    pdf.context.obj({
+      Type: 'Annot',
+      Subtype: 'Link',
+      Rect: [menuX, 29, menuX + menuW, 40],
+      Border: [0, 0, 0],
+      A: { Type: 'Action', S: 'URI', URI: PDFString.of(SUITE_MENU_URL) },
+    }),
+  );
+  page.node.set(PDFName.of('Annots'), pdf.context.obj([menuLink]));
   const thanks = 'Thank you for choosing TRESSA.';
   page.drawText(thanks, { x: width - margin - sansBold.widthOfTextAtSize(thanks, 9), y: 58, size: 9, font: sansBold, color: MAROON });
 
