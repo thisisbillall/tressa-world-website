@@ -14,7 +14,7 @@ import { noDashes } from '@/lib/noDashes';
 
 // Routes where the concierge is hidden — all booking/payment flows (public +
 // internal), so it never overlaps the booking UI.
-const HIDE_CHAT_ON = /^\/(booking|suites|pay|internal|properties)(\/|$)/;
+const HIDE_CHAT_ON = /^\/(booking|suites|pay|internal|properties|p)(\/|$)/;
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import PropertyForm from '@/components/PropertyForm';
+import PropertyPage, { type PropertyParams } from '@/components/PropertyPage';
 
 // People who answered Tressa's Facebook or Instagram property ad get this link by
 // SMS and share full details here. Submissions are saved by the staff app
@@ -11,19 +11,8 @@ export const metadata: Metadata = {
   alternates: { canonical: '/properties' },
 };
 
-const API_BASE = (process.env.NEXT_PUBLIC_PROPERTY_API_URL || 'https://app.tressaworld.com').replace(/\/+$/, '');
-
 // tressaworld.com/properties?name=Sunil&phone=9822011122&src=sms pre-fills step 1.
-export default function PropertiesPage({
-  searchParams,
-}: {
-  searchParams: { name?: string; phone?: string; src?: string };
-}) {
-  const s = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : '');
-  return (
-    <PropertyForm
-      apiBase={API_BASE}
-      prefill={{ name: s(searchParams.name, 120), phone: s(searchParams.phone, 20), src: s(searchParams.src, 40) || 'website' }}
-    />
-  );
+// The SMS uses the shorter tressaworld.com/p?n=Sunil&m=9822011122 (app/p/page.tsx).
+export default function PropertiesPage({ searchParams }: { searchParams: PropertyParams }) {
+  return <PropertyPage searchParams={searchParams} defaultSrc="website" />;
 }
