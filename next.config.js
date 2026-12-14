@@ -37,7 +37,17 @@ const nextConfig = {
   async redirects() {
     return [
       // What Next does by default (/sky/ -> /sky), minus /ingest.
-      { source: '/:path((?!ingest/).+)/', destination: '/:path', permanent: true }
+      { source: '/:path((?!ingest/).+)/', destination: '/:path', permanent: true },
+      // Short booking links for SMS broadcasts. SMS apps send no referrer, so
+      // without tags these visits show up in PostHog as direct traffic.
+      // /s/xmas -> /booking tagged utm_source=sms, utm_campaign=xmas. Shorter
+      // than /booking itself, so it never pushes an SMS into a second credit.
+      {
+        source: '/s/:campaign([A-Za-z0-9_-]{1,30})',
+        destination: '/booking?utm_source=sms&utm_medium=sms&utm_campaign=:campaign',
+        permanent: false
+      },
+      { source: '/s', destination: '/booking?utm_source=sms&utm_medium=sms', permanent: false }
     ];
   },
   async rewrites() {
