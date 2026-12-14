@@ -4,6 +4,7 @@ import BookingClient from './BookingClient';
 import { SITE } from '@/lib/seo';
 import Link from 'next/link';
 import { breadcrumbSchema, faqSchema } from '@/lib/jsonld';
+import SiteSnow from '@/components/christmas/SiteSnow'; // CHRISTMAS THEME
 import { getBookingConfigOrFallback } from '@/lib/bookingConfigDb';
 import {
   bookingTimesText,
@@ -192,6 +193,8 @@ export default async function Page() {
       <Suspense fallback={null}>
         <BookingClient />
       </Suspense>
+      {/* CHRISTMAS THEME: light snowfall over the booking page */}
+      <SiteSnow />
 
       {/* Server-rendered guide below the booking form: crawlable, and the same
           FAQ as the structured data above. */}

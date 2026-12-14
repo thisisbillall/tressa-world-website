@@ -14,7 +14,8 @@ const script = Great_Vibes({ weight: '400', subsets: ['latin'], display: 'swap' 
 //     above the chat button on tablet/desktop, above the tagline on phones)
 //   - text: "Merry Christmas / From all of us at Tressa" next to Santa
 //   - lighting: hanging lights in the top corners, warm corner glow
-// The snow is site-wide now (Snowfall.tsx, mounted from app/page.tsx).
+// The snow is site-wide now (Snowfall.tsx, mounted from app/page.tsx,
+// app/booking/page.tsx and app/suites/page.tsx).
 //
 // It already shows only from 1 Dec to 6 Jan (lib/christmas.ts), so leaving it
 // in is harmless. To REMOVE THE HERO CHRISTMAS THEME for good:
@@ -22,8 +23,9 @@ const script = Great_Vibes({ weight: '400', subsets: ['latin'], display: 'swap' 
 //   2. components/Hero.tsx: delete every line marked "CHRISTMAS THEME".
 //   3. tailwind.config.ts: delete the sway, twinkle and peek keyframes and
 //      animations marked "CHRISTMAS THEME" (nothing else uses them).
-//   4. Snow: delete Snowfall.tsx and SiteSnow.tsx in this folder, and the two
-//      lines marked "CHRISTMAS THEME" in app/page.tsx.
+//   4. Snow: delete Snowfall.tsx and SiteSnow.tsx in this folder, and the
+//      lines marked "CHRISTMAS THEME" in app/page.tsx, app/booking/page.tsx
+//      and app/suites/page.tsx.
 //   The gold sparkle burst after the loader is NOT part of the hero. It lives
 //   in ChristmasBurst.tsx + Preloader.tsx and needs lib/christmas.ts, so keep
 //   those unless the burst is going too (steps are in ChristmasBurst.tsx).

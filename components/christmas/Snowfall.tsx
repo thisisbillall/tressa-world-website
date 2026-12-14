@@ -2,10 +2,11 @@
 import { useEffect, useRef, useState } from 'react';
 
 // ═══════════════════════════ CHRISTMAS THEME ═══════════════════════════
-// Snow falling over the whole homepage, hero to footer. One canvas pinned to
-// the screen (fixed, z-40: under the navbar, chat and loader, never takes
-// clicks). Mounted by SiteSnow.tsx from app/page.tsx. Removal steps are at the
-// top of ChristmasHero.tsx.
+// Snow falling over the whole homepage (hero to footer), the booking page and
+// the suites page. One canvas pinned to the screen (fixed, z-40: under the
+// navbar, chat and loader, never takes clicks). Mounted by SiteSnow.tsx from
+// app/page.tsx, app/booking/page.tsx and app/suites/page.tsx. Removal steps are
+// at the top of ChristmasHero.tsx.
 // ═════════════════════════════════════════════════════════════════════════
 //
 // A few white six-armed snowflakes (three designs, slowly turning) over a

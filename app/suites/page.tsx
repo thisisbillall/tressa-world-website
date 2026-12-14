@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import SuitesClient from './SuitesClient';
 import { SITE } from '@/lib/seo';
 import { breadcrumbSchema } from '@/lib/jsonld';
+import SiteSnow from '@/components/christmas/SiteSnow'; // CHRISTMAS THEME
 import { aggregateSuiteTypes, getRoomsWithAvailability, type SuiteType } from '@/lib/suiteRooms';
 
 // Room types, prices and offers come from the database; refresh every 10 min.
@@ -113,6 +114,8 @@ export default async function Page() {
       <Suspense fallback={null}>
         <SuitesClient initialTypes={types} />
       </Suspense>
+      {/* CHRISTMAS THEME: light snowfall over the suites page */}
+      <SiteSnow />
     </>
   );
 }
