@@ -258,7 +258,7 @@ const TICKET_MASK: CSSProperties = {
 function OfferTicket({ value, label }: { value: string; label: string }) {
   return (
     <div
-      className="relative overflow-hidden rounded-xl bg-gradient-to-br from-white/[0.16] via-white/[0.07] to-white/[0.03] px-4 py-2.5 ring-1 ring-inset ring-white/45 lg:px-5 lg:py-3"
+      className="relative overflow-hidden rounded-xl bg-gradient-to-br from-white/[0.26] via-white/[0.17] to-white/[0.12] backdrop-blur-sm px-4 py-2.5 ring-1 ring-inset ring-white/45 lg:px-5 lg:py-3"
       style={TICKET_MASK}
     >
       <p className="font-serif text-[22px] leading-none text-white drop-shadow-[0_2px_12px_rgba(255,255,255,0.25)] lg:text-[26px]">
