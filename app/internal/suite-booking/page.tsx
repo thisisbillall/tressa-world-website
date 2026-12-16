@@ -1,7 +1,7 @@
 'use client';
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Lock, Loader2, BedDouble, Check, Send, ArrowLeft } from 'lucide-react';
+import { Lock, Loader2, BedDouble, Check, Send, ArrowLeft, Minus, Plus } from 'lucide-react';
 import { ADVANCE_PERCENT, type PaymentPlan } from '@/lib/suiteAdvance';
 
 // Staff-only "internal booking" page. Reception is redirected here (prefilled)
@@ -115,8 +115,9 @@ function InternalBooking() {
   const [guests, setGuests] = useState('2');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [typeName, setTypeName] = useState('');
-  const [quantity, setQuantity] = useState('1');
+  // Rooms picked, by type: { "Aura - Celebration Suite": 1, "Aura - Delight Suite": 2 }.
+  // Several types can go on one booking and one pay link.
+  const [picked, setPicked] = useState<Record<string, number>>({});
   // Full stay now, or a 50% advance with the balance paid at the hotel.
   const [plan, setPlan] = useState<PaymentPlan>('full');
 
@@ -127,8 +128,16 @@ function InternalBooking() {
     setGuests(qp.get('guests') || '2');
     setName(qp.get('name') || '');
     setPhone((qp.get('phone') || '').replace(/\D/g, '').slice(-10));
-    setTypeName(qp.get('type') || '');
-    setQuantity(qp.get('quantity') || '1');
+    // "rooms=Name:1|Name:2" from the staff app; older links send type + quantity.
+    const fromLink: Record<string, number> = {};
+    for (const part of (qp.get('rooms') || '').split('|')) {
+      const i = part.lastIndexOf(':');
+      const n = i > 0 ? part.slice(0, i).trim() : '';
+      const q = i > 0 ? parseInt(part.slice(i + 1)) || 0 : 0;
+      if (n && q > 0) fromLink[n] = (fromLink[n] ?? 0) + q;
+    }
+    if (!Object.keys(fromLink).length && qp.get('type')) fromLink[qp.get('type')!] = parseInt(qp.get('quantity') || '1') || 1;
+    setPicked(fromLink);
     setPlan(qp.get('plan') === 'advance' ? 'advance' : 'full');
   }, [qp]);
 
@@ -175,23 +184,44 @@ function InternalBooking() {
       const j = await r.json();
       if (j.success) {
         setTypes(j.data);
-        if (typeName && !j.data.some((t: SuiteType) => t.name === typeName)) setTypeName('');
+        // Keep only picks that still exist and are bookable, capped at what's free.
+        setPicked((prev) => {
+          const next: Record<string, number> = {};
+          for (const t of j.data as SuiteType[]) {
+            const q = prev[t.name];
+            if (q && t.booking_enabled !== false && t.available_rooms > 0) next[t.name] = Math.min(q, t.available_rooms);
+          }
+          return next;
+        });
       }
     } finally {
       setLoadingTypes(false);
     }
-  }, [checkIn, checkOut, nights, typeName]);
+  }, [checkIn, checkOut, nights]);
 
   useEffect(() => { if (authed) void loadTypes(); }, [authed, loadTypes]);
 
-  const selType = useMemo(() => types.find((t) => t.name === typeName), [types, typeName]);
-  const estTotal = useMemo(() => {
-    if (!selType) return 0;
-    const q = parseInt(quantity) || 1;
-    const stay = selType.stay_base ?? selType.base_price * nights;
-    const per = stay * (1 - (selType.offer_percent || 0) / 100) * (1 + selType.gst_rate / 100);
-    return per * q;
-  }, [selType, quantity, nights]);
+  const pickedList = useMemo(
+    () => types.filter((t) => (picked[t.name] ?? 0) > 0).map((t) => ({ type: t, quantity: picked[t.name] })),
+    [types, picked],
+  );
+  const roomCount = pickedList.reduce((n, p) => n + p.quantity, 0);
+  const estTotal = useMemo(
+    () =>
+      pickedList.reduce((sum, { type: t, quantity: q }) => {
+        const stay = t.stay_base ?? t.base_price * nights;
+        return sum + stay * (1 - (t.offer_percent || 0) / 100) * (1 + t.gst_rate / 100) * q;
+      }, 0),
+    [pickedList, nights],
+  );
+  const setQty = (t: SuiteType, q: number) =>
+    setPicked((prev) => {
+      const next = { ...prev };
+      const capped = Math.max(0, Math.min(q, t.available_rooms));
+      if (capped > 0) next[t.name] = capped;
+      else delete next[t.name];
+      return next;
+    });
   // Same rounding as the server (whole rupees), so the estimate matches the SMS.
   const estAdvance = Math.round((estTotal * ADVANCE_PERCENT) / 100);
 
@@ -199,7 +229,7 @@ function InternalBooking() {
     setErr(null);
     if (!name.trim()) return setErr('Enter guest name');
     if (phone.replace(/\D/g, '').length !== 10) return setErr('Enter a valid 10-digit phone');
-    if (!typeName) return setErr('Pick a room type');
+    if (roomCount < 1) return setErr('Pick at least one room');
     if (nights < 1) return setErr('Check-out must be after check-in');
 
     setBusy(true);
@@ -208,10 +238,9 @@ function InternalBooking() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-internal-secret': staffKey },
         body: JSON.stringify({
-          type_name: typeName,
+          rooms: pickedList.map((p) => ({ type_name: p.type.name, quantity: p.quantity })),
           check_in: checkIn,
           check_out: checkOut,
-          quantity: parseInt(quantity) || 1,
           customer_name: name.trim(),
           customer_phone: phone,
           guests: parseInt(guests) || 1,
@@ -359,20 +388,27 @@ function InternalBooking() {
         ) : (
           <div className="space-y-2">
             {types.map((t) => {
-              const sel = typeName === t.name;
+              const q = picked[t.name] ?? 0;
+              const sel = q > 0;
               const paused = t.booking_enabled === false;
               const out = paused || t.available_rooms < 1;
               return (
-                <button
+                <div
                   key={t.name}
-                  onClick={() => !out && setTypeName(t.name)}
-                  disabled={out}
-                  className={`w-full flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition-all ${
+                  role="button"
+                  tabIndex={out ? -1 : 0}
+                  aria-pressed={sel}
+                  onClick={() => !out && setQty(t, sel ? 0 : 1)}
+                  onKeyDown={(e) => { if (!out && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setQty(t, sel ? 0 : 1); } }}
+                  className={`w-full flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl border px-3 py-2.5 text-left transition-all ${
                     out ? 'border-stone-100 bg-stone-50 opacity-60 cursor-not-allowed'
-                    : sel ? 'border-[#5E141E] bg-[#5E141E]/[0.05]' : 'border-stone-200 hover:border-[#5E141E]/40'
+                    : sel ? 'border-[#5E141E] bg-[#5E141E]/[0.05] cursor-pointer' : 'border-stone-200 hover:border-[#5E141E]/40 cursor-pointer'
                   }`}
                 >
-                  <span className="flex items-center gap-2 min-w-0">
+                  <span className="flex items-center gap-2 min-w-[10rem] flex-1">
+                    <span className={`h-4 w-4 shrink-0 rounded border flex items-center justify-center ${sel ? 'bg-[#5E141E] border-[#5E141E]' : 'border-stone-300'}`}>
+                      {sel && <Check className="h-3 w-3 text-white" />}
+                    </span>
                     <BedDouble className="h-4 w-4 text-[#5E141E] shrink-0" />
                     <span className="min-w-0">
                       <span className="font-medium text-stone-900">{t.name}</span>
@@ -381,32 +417,36 @@ function InternalBooking() {
                       )}
                     </span>
                   </span>
-                  <span className="shrink-0 text-xs text-stone-500">
-                    {paused ? 'Not bookable' : out ? 'Full' : `${t.available_rooms} free`}
-                  </span>
-                </button>
+                  {sel ? (
+                    // How many of this type, without leaving the row.
+                    <span className="shrink-0 ml-auto flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                      <button type="button" aria-label={`One less ${t.name}`} onClick={() => setQty(t, q - 1)}
+                        className="h-7 w-7 rounded-lg border border-stone-300 flex items-center justify-center text-stone-600 hover:border-[#5E141E] hover:text-[#5E141E]">
+                        <Minus className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="w-6 text-center text-sm font-semibold text-stone-900">{q}</span>
+                      <button type="button" aria-label={`One more ${t.name}`} onClick={() => setQty(t, q + 1)} disabled={q >= t.available_rooms}
+                        className="h-7 w-7 rounded-lg border border-stone-300 flex items-center justify-center text-stone-600 hover:border-[#5E141E] hover:text-[#5E141E] disabled:opacity-40">
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
+                      <span className="ml-1 text-[11px] text-stone-400">of {t.available_rooms}</span>
+                    </span>
+                  ) : (
+                    <span className="shrink-0 text-xs text-stone-500">
+                      {paused ? 'Not bookable' : out ? 'Full' : `${t.available_rooms} free`}
+                    </span>
+                  )}
+                </div>
               );
             })}
           </div>
         )}
 
-        {selType && (
-          <div className="mt-3">
-            <Field label="Rooms of this type">
-              <input
-                type="number"
-                min={1}
-                max={selType.available_rooms}
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-                className="inp w-28"
-              />
-            </Field>
-            <p className="text-sm text-stone-600 mt-3">
-              Total: <b className="text-stone-900">{money(estTotal)}</b>{' '}
-              <span className="text-stone-400 text-xs">(incl. GST, est.)</span>
-            </p>
-          </div>
+        {roomCount > 0 && (
+          <p className="text-sm text-stone-600 mt-3">
+            {roomCount} room{roomCount > 1 ? 's' : ''} · Total: <b className="text-stone-900">{money(estTotal)}</b>{' '}
+            <span className="text-stone-400 text-xs">(incl. GST, est.)</span>
+          </p>
         )}
 
         <p className="text-xs font-semibold uppercase tracking-wider text-stone-500 mt-5 mb-2">Guest pays</p>
@@ -429,7 +469,7 @@ function InternalBooking() {
             </button>
           ))}
         </div>
-        {plan === 'advance' && selType && (
+        {plan === 'advance' && roomCount > 0 && (
           <p className="text-sm text-stone-600 mt-2">
             Link collects <b className="text-stone-900">{money(estAdvance)}</b> now ·{' '}
             balance <b className="text-stone-900">{money(estTotal - estAdvance)}</b> at check-in{' '}
@@ -441,7 +481,7 @@ function InternalBooking() {
 
         <button
           onClick={submit}
-          disabled={busy || !typeName}
+          disabled={busy || roomCount < 1}
           className="mt-5 w-full rounded-xl bg-[#5E141E] text-white font-semibold py-3.5 hover:bg-[#4a0f18] transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}

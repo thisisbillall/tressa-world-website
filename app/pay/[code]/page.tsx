@@ -29,6 +29,8 @@ type PayInfo = {
   group_ref: string;
   customer_name: string;
   room_name: string;
+  // "1 × Celebration Suite + 1 × Delight Suite" (newer API; older omits it).
+  rooms_label?: string;
   room_numbers: string[];
   check_in: string;
   check_out: string;
@@ -164,7 +166,7 @@ export default function PayPage() {
         currency: info.razorpay.currency,
         order_id: info.razorpay.order_id,
         name: 'TRESSA · Aura Suites',
-        description: `${info.quantity} × ${info.room_name} · ${info.nights} night${info.nights > 1 ? 's' : ''}`,
+        description: `${info.rooms_label ?? `${info.quantity} × ${info.room_name}`} · ${info.nights} night${info.nights > 1 ? 's' : ''}`,
         prefill: { name: info.customer_name },
         theme: { color: '#5E141E' },
         handler: async (resp: any) => {
@@ -218,7 +220,7 @@ export default function PayPage() {
             <div className="text-4xl mb-3">✅</div>
             <p className="font-semibold text-lg text-stone-900">Booking confirmed!</p>
             <p className="text-sm text-stone-500 mt-1">
-              {info?.group_ref} · {info?.quantity} {info?.room_name}
+              {info?.group_ref} · {info?.rooms_label ?? `${info?.quantity} ${info?.room_name}`}
             </p>
             {info && (info.balance_due ?? 0) > 0 && (
               <div className="mt-4 text-sm text-stone-700 border border-stone-100 rounded-xl p-3 bg-stone-50/50 space-y-1 text-left">
@@ -232,7 +234,7 @@ export default function PayPage() {
           <>
             <div className="space-y-2 text-sm text-stone-700 border border-stone-100 rounded-xl p-4 bg-stone-50/50">
               <Row k="Guest" v={info.customer_name} />
-              <Row k="Rooms" v={`${info.quantity} × ${info.room_name} (${info.room_numbers.join(', ')})`} />
+              <Row k="Rooms" v={`${info.rooms_label ?? `${info.quantity} × ${info.room_name}`} (${info.room_numbers.join(', ')})`} />
               <Row k="Stay" v={`${fmtDate(info.check_in)} → ${fmtDate(info.check_out)} · ${info.nights} night${info.nights > 1 ? 's' : ''}`} />
               {isAdvance ? (
                 <>

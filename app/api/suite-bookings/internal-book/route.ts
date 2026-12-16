@@ -28,10 +28,13 @@ const SITE_ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL || 'https://tressaworld.co
 
 type Input = {
   secret?: string;
-  type_name: string;
+  // Several room types in one booking: [{ type_name, quantity }, …].
+  rooms?: { type_name: string; quantity: number }[];
+  // Older pages send a single type instead.
+  type_name?: string;
+  quantity?: number;
   check_in: string;
   check_out: string;
-  quantity: number;
   customer_name: string;
   customer_phone: string;
   customer_email?: string;
@@ -59,10 +62,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
 
-  const quantity = Math.floor(Number(body.quantity) || 0);
+  // The rooms wanted, one entry per type (a type listed twice is added up).
+  const wanted = new Map<string, number>();
+  const asked = Array.isArray(body.rooms) && body.rooms.length
+    ? body.rooms
+    : [{ type_name: body.type_name ?? '', quantity: Number(body.quantity) || 0 }];
+  for (const r of asked) {
+    const name = String(r?.type_name ?? '').trim();
+    const q = Math.floor(Number(r?.quantity) || 0);
+    if (name && q > 0) wanted.set(name, (wanted.get(name) ?? 0) + q);
+  }
+  const quantity = Array.from(wanted.values()).reduce((a, b) => a + b, 0);
   const plan: PaymentPlan = isPaymentPlan(body.payment_plan) ? body.payment_plan : 'full';
-  if (!body.type_name?.trim()) return NextResponse.json({ success: false, error: 'Room type is required' }, { status: 400 });
-  if (quantity < 1) return NextResponse.json({ success: false, error: 'Pick at least one room' }, { status: 400 });
+  if (wanted.size === 0 || quantity < 1) return NextResponse.json({ success: false, error: 'Pick at least one room' }, { status: 400 });
+  if (quantity > 20) return NextResponse.json({ success: false, error: 'That is more rooms than the hotel has' }, { status: 400 });
   if (!body.customer_name?.trim()) return NextResponse.json({ success: false, error: 'Name is required' }, { status: 400 });
   const phone = (body.customer_phone || '').replace(/\D/g, '');
   if (phone.length !== 10) {
@@ -80,29 +93,34 @@ export async function POST(req: NextRequest) {
 
   try {
     const rooms = await getRoomsWithAvailability(body.check_in, body.check_out);
-    const typeRooms = rooms.filter((r) => r.name === body.type_name);
-    if (!typeRooms.length) return NextResponse.json({ success: false, error: 'Unknown room type' }, { status: 400 });
+    const withRates = await smartPricingInstalled();
 
-    // Paused rooms are not sellable even when their dates are open.
-    const free = typeRooms.filter((r) => r.is_free && r.booking_enabled);
-    if (free.length < quantity) {
-      return NextResponse.json(
-        { success: false, code: 'NOT_ENOUGH', error: `Only ${free.length} ${body.type_name} room(s) available for these dates.` },
-        { status: 409 },
-      );
+    // Each type: enough free rooms, and its price for these nights (same
+    // nightly pricing as the public checkout — busy nights can cost more).
+    type Pick = { room: (typeof rooms)[number]; charge: ReturnType<typeof computeStayCharge>; rates: Awaited<ReturnType<typeof nightlyRates>> };
+    const assigned: Pick[] = [];
+    for (const [typeName, q] of wanted) {
+      const typeRooms = rooms.filter((r) => r.name === typeName);
+      if (!typeRooms.length) return NextResponse.json({ success: false, error: `Unknown room type: ${typeName}` }, { status: 400 });
+      // Paused rooms are not sellable even when their dates are open.
+      const free = typeRooms.filter((r) => r.is_free && r.booking_enabled);
+      if (free.length < q) {
+        return NextResponse.json(
+          { success: false, code: 'NOT_ENOUGH', error: `Only ${free.length} ${typeName} room(s) available for these dates.` },
+          { status: 409 },
+        );
+      }
+      const type = aggregateSuiteTypes(typeRooms)[0];
+      const rates = await nightlyRates(type.name, type.base_price, body.check_in, body.check_out);
+      const charge = computeStayCharge(stayBase(rates), type.gst_rate, type.offer_percent);
+      if (charge.total <= 0) return NextResponse.json({ success: false, error: `Could not price ${typeName}` }, { status: 400 });
+      for (const room of free.slice(0, q)) assigned.push({ room, charge, rates });
     }
 
-    // Same nightly pricing as the public checkout (busy nights can cost more).
-    const type = aggregateSuiteTypes(typeRooms)[0];
-    const rates = await nightlyRates(type.name, type.base_price, body.check_in, body.check_out);
-    const charge = computeStayCharge(stayBase(rates), type.gst_rate, type.offer_percent);
-    const withRates = await smartPricingInstalled();
-    if (charge.total <= 0) return NextResponse.json({ success: false, error: 'Could not price this room type' }, { status: 400 });
-
-    const assigned = free.slice(0, quantity);
-    const grandTotal = charge.total * quantity;
+    const grandTotal = Math.round(assigned.reduce((s, a) => s + a.charge.total, 0) * 100) / 100;
+    const typeSummary = Array.from(wanted, ([typeName, q]) => ({ typeName, quantity: q }));
     // What the guest pays through the link: the whole stay, or the advance.
-    const advance = plan === 'advance' ? splitAdvance(assigned.map(() => charge.total)) : null;
+    const advance = plan === 'advance' ? splitAdvance(assigned.map((a) => a.charge.total)) : null;
     const payNow = advance ? advance.total : grandTotal;
     if (payNow <= 0) return NextResponse.json({ success: false, error: 'Could not price this booking' }, { status: 400 });
 
@@ -115,7 +133,7 @@ export async function POST(req: NextRequest) {
       await client.query('BEGIN');
       groupId = (await client.query('SELECT gen_random_uuid() AS id')).rows[0].id;
       groupRef = generateBookingCode();
-      for (const [i, room] of assigned.entries()) {
+      for (const [i, { room, charge, rates }] of assigned.entries()) {
         const values = [
           generateBookingCode(), groupId, groupRef,
           room.id, room.room_number, room.name,
@@ -173,7 +191,8 @@ export async function POST(req: NextRequest) {
         receipt: `suitegrp_${groupId.slice(0, 12)}`,
         notes: {
           app: RZP_APP_TAG,
-          group_id: groupId, group_ref: groupRef, type: body.type_name,
+          group_id: groupId, group_ref: groupRef,
+          type: typeSummary.map((t) => `${t.quantity}x ${t.typeName}`).join(', ').slice(0, 250),
           rooms: created.map((b) => b.room_number).join(','), nights: String(nights),
           customer_name: body.customer_name, customer_phone: phone,
           source: 'reception-link',
@@ -196,8 +215,7 @@ export async function POST(req: NextRequest) {
     if (isTwilioConfigured()) {
       const msg = payLinkSms({
         name: body.customer_name,
-        quantity,
-        typeName: body.type_name,
+        rooms: typeSummary,
         nights,
         total: grandTotal,
         payNow,
@@ -211,7 +229,11 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      group: { group_id: groupId, group_ref: groupRef, nights, quantity, type_name: body.type_name },
+      group: {
+        group_id: groupId, group_ref: groupRef, nights, quantity,
+        type_name: typeSummary.map((t) => t.typeName).join(', '),
+        rooms: typeSummary,
+      },
       total_amount: grandTotal,
       payment_plan: plan,
       pay_now: payNow,

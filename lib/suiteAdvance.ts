@@ -72,10 +72,13 @@ export const rs = (n: number) => `Rs ${Math.round(Number(n) || 0).toLocaleString
  * The SMS that sends the guest their pay link (reception "Pay with SMS").
  * GSM-7 only: amounts as "Rs", no ₹ or dashes, so it stays cheap to send.
  */
+/** "Aura - Celebration Suite" → "Celebration", for a short multi-type line. */
+const shortType = (t: string) => t.replace(/^\s*Aura\s*-\s*/i, '').replace(/\s+Suite\s*$/i, '').trim() || t;
+
 export function payLinkSms(p: {
   name: string;
-  quantity: number;
-  typeName: string;
+  /** Every room type on the booking with how many of it. */
+  rooms: { typeName: string; quantity: number }[];
   nights: number;
   total: number;
   payNow: number;
@@ -83,7 +86,14 @@ export function payLinkSms(p: {
   url: string;
 }): string {
   const first = p.name.trim().split(/\s+/)[0];
-  const stay = `${p.quantity} ${p.typeName} (${p.nights} night${p.nights > 1 ? 's' : ''})`;
+  const nightsText = `${p.nights} night${p.nights > 1 ? 's' : ''}`;
+  const count = p.rooms.reduce((n, r) => n + r.quantity, 0);
+  // One type reads as before ("1 Aura - Celebration Suite (1 night)"); a mix
+  // lists each briefly ("2 rooms - 1 Celebration + 1 Delight (1 night)").
+  const stay =
+    p.rooms.length === 1
+      ? `${p.rooms[0].quantity} ${p.rooms[0].typeName} (${nightsText})`
+      : `${count} rooms - ${p.rooms.map((r) => `${r.quantity} ${shortType(r.typeName)}`).join(' + ')} (${nightsText})`;
   return p.advance
     ? `TRESSA: Hi ${first}, ${stay} is held.\n` +
         `Pay ${ADVANCE_PERCENT}% advance ${rs(p.payNow)} to confirm: ${p.url}\n` +

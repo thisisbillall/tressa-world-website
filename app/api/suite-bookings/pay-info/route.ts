@@ -81,12 +81,19 @@ export async function GET(req: NextRequest) {
     // collected at the hotel, not through this link.
     const settledOnline = paid || rows.some((r) => !!r.razorpay_payment_id && r.status === 'confirmed');
 
+    // A booking can mix room types (reception pay links): "1 × Celebration
+    // Suite + 1 × Delight Suite". One type reads as before: "2 × Delight Suite".
+    const byType = new Map<string, number>();
+    for (const r of rows) byType.set(r.room_name, (byType.get(r.room_name) ?? 0) + 1);
+    const roomsLabel = Array.from(byType, ([n, q]) => `${q} × ${n}`).join(' + ');
+
     return NextResponse.json({
       success: true,
       data: {
         group_ref: first.group_ref,
         customer_name: first.customer_name,
         room_name: first.room_name,
+        rooms_label: roomsLabel,
         room_numbers: rows.map((r) => r.room_number),
         check_in: first.check_in,
         check_out: first.check_out,
