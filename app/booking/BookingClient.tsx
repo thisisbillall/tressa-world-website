@@ -24,6 +24,7 @@ import { sky, soul, unwind } from '@/lib/brandImages';
 import { apiFetch } from '@/lib/apiClient';
 import { track } from '@/lib/analytics';
 import { broadcastTables } from '@/utils/broadcast';
+import { useChristmasSeason } from '@/lib/christmas'; // CHRISTMAS THEME
 
 type ApiVenue = 'restaurant' | 'rooftop' | 'bar' | 'suite';
 
@@ -73,6 +74,17 @@ const VENUES_META: {
       fallbackDisabledReason: 'Aura suite booking opens soon. Stay tuned.',
     },
   ];
+
+// CHRISTMAS THEME: TRESSA's Christmas photos, shown after each venue's own
+// photo in the top photo's slideshow, on phones only (1 Dec to 6 Jan). Desktop
+// keeps just the venue photo. To remove: delete this list, the
+// useChristmasSeason import and the `festive` / `phone` lines, the two
+// booking-*.webp files in public/images/christmas/, and pass just [venue.hero]
+// to VenueSlides.
+const CHRISTMAS_SLIDES: { src: string; alt: string }[] = [
+  { src: '/images/christmas/booking-booth.webp', alt: 'TRESSA decorated for Christmas' },
+  { src: '/images/christmas/booking-facade.webp', alt: 'The TRESSA building lit up for Christmas' },
+];
 
 declare global {
   interface Window {
@@ -144,6 +156,8 @@ export default function BookingClient() {
   })();
 
   const [venueId, setVenueId] = useState<VenueId>(initialId);
+  const festive = useChristmasSeason(); // CHRISTMAS THEME
+  const phone = usePhoneLayout(); // CHRISTMAS THEME
   const venue = useMemo(
     () => venues.find((v) => v.id === venueId) ?? venues[0],
     [venues, venueId],
@@ -418,15 +432,7 @@ export default function BookingClient() {
           transition={{ duration: 0.5 }}
           className="relative h-[55vh] md:h-full w-full overflow-hidden bg-black"
         >
-          <Image
-            src={venue.hero.src}
-            alt={venue.hero.alt}
-            fill
-            priority
-            quality={92}
-            sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover"
-          />
+          <VenueSlides slides={festive && phone ? [venue.hero, ...CHRISTMAS_SLIDES] : [venue.hero]} />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/40" />
 
           <Link
@@ -750,6 +756,50 @@ export default function BookingClient() {
         </section>
       </div>
     </main>
+  );
+}
+
+// True below the md breakpoint, where the photo sits on top of the form
+// instead of filling the left half. False until mounted (server render).
+function usePhoneLayout() {
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const update = () => setPhone(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+  return phone;
+}
+
+// The left panel's photo. With more than one slide it crossfades to the next
+// every few seconds, looping. Remounts per venue (the aside is keyed by venue),
+// so it always starts on the venue's own photo.
+function VenueSlides({ slides }: { slides: { src: string; alt: string }[] }) {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    if (slides.length < 2) return;
+    const t = setInterval(() => setActive((i) => (i + 1) % slides.length), 5000);
+    return () => clearInterval(t);
+  }, [slides.length]);
+
+  return (
+    <>
+      {slides.map((s, i) => (
+        <Image
+          key={s.src}
+          src={s.src}
+          alt={i === active ? s.alt : ''}
+          aria-hidden={i !== active}
+          fill
+          priority={i === 0}
+          quality={92}
+          sizes="(max-width: 768px) 100vw, 50vw"
+          className={`object-cover transition-opacity duration-[1200ms] ease-in-out ${i === active ? 'opacity-100' : 'opacity-0'}`}
+        />
+      ))}
+    </>
   );
 }
 
