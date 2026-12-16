@@ -28,6 +28,8 @@ const script = Great_Vibes({ weight: '400', subsets: ['latin'], display: 'swap' 
 //      and app/suites/page.tsx.
 //   5. Booking page photos: the two Christmas photos that rotate in the left
 //      panel. Steps are above CHRISTMAS_SLIDES in app/booking/BookingClient.tsx.
+//   6. The /offer Christmas page is separate (ask before removing it). Steps
+//      are at the top of app/offer/page.tsx.
 //   The gold sparkle burst after the loader is NOT part of the hero. It lives
 //   in ChristmasBurst.tsx + Preloader.tsx and needs lib/christmas.ts, so keep
 //   those unless the burst is going too (steps are in ChristmasBurst.tsx).
