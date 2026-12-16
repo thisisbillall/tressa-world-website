@@ -84,7 +84,10 @@ export function payLinkSms(p: {
   payNow: number;
   advance: boolean;
   url: string;
+  /** Convenience fee charged on top of payNow (0 or absent = none). */
+  fee?: number;
 }): string {
+  const fee = Number(p.fee) > 0 ? ` + ${rs(Number(p.fee))} conv. fee` : '';
   const first = p.name.trim().split(/\s+/)[0];
   const nightsText = `${p.nights} night${p.nights > 1 ? 's' : ''}`;
   const count = p.rooms.reduce((n, r) => n + r.quantity, 0);
@@ -96,9 +99,9 @@ export function payLinkSms(p: {
       : `${count} rooms - ${p.rooms.map((r) => `${r.quantity} ${shortType(r.typeName)}`).join(' + ')} (${nightsText})`;
   return p.advance
     ? `TRESSA: Hi ${first}, ${stay} is held.\n` +
-        `Pay ${ADVANCE_PERCENT}% advance ${rs(p.payNow)} to confirm: ${p.url}\n` +
+        `Pay ${ADVANCE_PERCENT}% advance ${rs(p.payNow)}${fee} to confirm: ${p.url}\n` +
         `Balance ${rs(p.total - p.payNow)} at check-in. Hold ends in 20 min.`
     : `TRESSA: Hi ${first}, ${stay} is held.\n` +
-        `Pay ${rs(p.total)} to confirm: ${p.url}\n` +
+        `Pay ${rs(p.total)}${fee} to confirm: ${p.url}\n` +
         `Hold ends in 20 min.`;
 }

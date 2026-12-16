@@ -41,7 +41,8 @@ export async function settlePayLink(orderId: string, paymentId: string | null) {
   const claim = await pool.query(
     `UPDATE suite_payment_links SET receipt_sms_at = NOW()
       WHERE razorpay_order_id = $1 AND status = 'paid' AND receipt_sms_at IS NULL
-      RETURNING code, group_ref, booking_id, purpose, amount`,
+      RETURNING code, group_ref, booking_id, purpose, amount,
+                COALESCE((to_jsonb(suite_payment_links) ->> 'convenience_fee')::numeric, 0)::float AS convenience_fee`,
     [orderId],
   );
   const link = claim.rows[0];
@@ -57,7 +58,8 @@ export async function settlePayLink(orderId: string, paymentId: string | null) {
             purpose: link.purpose,
             room: room.room_number,
             checkOut: room.check_out,
-            amount: Number(link.amount),
+            // What the guest actually paid: the amount plus any convenience fee.
+            amount: Number(link.amount) + (Number(link.convenience_fee) || 0),
             invoiceUrl: `${SITE_ORIGIN}/api/suite-bookings/invoice/${encodeURIComponent(link.group_ref)}`,
           }),
         );

@@ -3,6 +3,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Lock, Loader2, BedDouble, Check, Send, ArrowLeft, Minus, Plus } from 'lucide-react';
 import { ADVANCE_PERCENT, type PaymentPlan } from '@/lib/suiteAdvance';
+import { convenienceFee } from '@/lib/convenienceFee';
 
 // Staff-only "internal booking" page. Reception is redirected here (prefilled)
 // from the POS webapp's "Pay with SMS" flow. It creates the booking and SMSes
@@ -120,6 +121,9 @@ function InternalBooking() {
   const [picked, setPicked] = useState<Record<string, number>>({});
   // Full stay now, or a 50% advance with the balance paid at the hotel.
   const [plan, setPlan] = useState<PaymentPlan>('full');
+  // Convenience fee on top of what the link collects: on unless waived.
+  const [feePercent, setFeePercent] = useState(0);
+  const [addFee, setAddFee] = useState(true);
 
   useEffect(() => {
     const ci = qp.get('check_in') || todayISO();
@@ -146,7 +150,7 @@ function InternalBooking() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{
     ref: string; total: number; sms: boolean; url: string;
-    plan: PaymentPlan; payNow: number; balance: number;
+    plan: PaymentPlan; payNow: number; balance: number; fee: number;
   } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
@@ -224,6 +228,17 @@ function InternalBooking() {
     });
   // Same rounding as the server (whole rupees), so the estimate matches the SMS.
   const estAdvance = Math.round((estTotal * ADVANCE_PERCENT) / 100);
+  const estPayNow = plan === 'advance' ? estAdvance : estTotal;
+  const estFee = addFee ? convenienceFee(estPayNow, feePercent) : 0;
+
+  // The fee percentage, from settings (0 = off).
+  useEffect(() => {
+    if (!authed || !staffKey) return;
+    fetch('/api/suite-bookings/internal-book', { headers: { 'x-internal-secret': staffKey }, cache: 'no-store' })
+      .then((r) => r.json())
+      .then((j) => { if (j?.success) setFeePercent(Number(j.data?.convenience_fee_percent) || 0); })
+      .catch(() => {});
+  }, [authed, staffKey]);
 
   const submit = async () => {
     setErr(null);
@@ -245,6 +260,7 @@ function InternalBooking() {
           customer_phone: phone,
           guests: parseInt(guests) || 1,
           payment_plan: plan,
+          convenience_fee: feePercent > 0 && addFee,
         }),
       });
       const j = await r.json();
@@ -255,6 +271,7 @@ function InternalBooking() {
           plan: j.payment_plan === 'advance' ? 'advance' : 'full',
           payNow: j.pay_now ?? j.total_amount,
           balance: j.balance ?? 0,
+          fee: j.convenience_fee ?? 0,
         });
       } else {
         setErr(j.error || 'Could not create booking');
@@ -313,11 +330,15 @@ function InternalBooking() {
           {result.plan === 'advance' ? (
             <div className="text-sm text-stone-600 mt-3 space-y-0.5">
               <p>Advance via link: <b>{money(result.payNow)}</b></p>
+              {result.fee > 0 && <p>Convenience fee: <b>{money(result.fee)}</b> · guest pays <b>{money(result.payNow + result.fee)}</b></p>}
               <p>Balance at check-in: <b>{money(result.balance)}</b></p>
               <p className="text-xs text-stone-400">Stay total {money(result.total)}</p>
             </div>
           ) : (
-            <p className="text-sm text-stone-600 mt-3">Amount: <b>{money(result.total)}</b></p>
+            <div className="text-sm text-stone-600 mt-3 space-y-0.5">
+              <p>Amount: <b>{money(result.total)}</b></p>
+              {result.fee > 0 && <p>Convenience fee: <b>{money(result.fee)}</b> · guest pays <b>{money(result.total + result.fee)}</b></p>}
+            </div>
           )}
           <a href={result.url} target="_blank" rel="noreferrer" className="text-xs text-[#5E141E] underline break-all mt-2 block">
             {result.url}
@@ -475,6 +496,27 @@ function InternalBooking() {
             balance <b className="text-stone-900">{money(estTotal - estAdvance)}</b> at check-in{' '}
             <span className="text-stone-400 text-xs">(est.)</span>
           </p>
+        )}
+
+        {feePercent > 0 && (
+          <label className="mt-4 flex items-start gap-2.5 rounded-xl border border-stone-200 px-3 py-2.5 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={addFee}
+              onChange={(e) => setAddFee(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-[#5E141E]"
+            />
+            <span className="text-sm text-stone-700">
+              Add convenience fee ({feePercent}%)
+              <span className="block text-xs text-stone-500">
+                {!addFee
+                  ? 'Waived for this guest.'
+                  : roomCount > 0
+                    ? <>+ {money(estFee)} · guest pays <b className="text-stone-800">{money(estPayNow + estFee)}</b> now (est.)</>
+                    : 'Charged on top of what the link collects.'}
+              </span>
+            </span>
+          </label>
         )}
 
         {err && <p className="mt-3 text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">{err}</p>}

@@ -38,11 +38,14 @@ export const roomDue = (r: { total_amount: any; amount_paid?: any; payment_statu
 
 export function payLinkRequestSms(p: {
   name: string; purpose: PayLinkPurpose; room: string; checkOut: string; amount: number; url: string;
+  /** Convenience fee charged on top (0 or absent = none). */
+  fee?: number;
 }): string {
+  const fee = Number(p.fee) > 0 ? ` + ${rs(Number(p.fee))} conv. fee` : '';
   return p.purpose === 'extension'
     ? `TRESSA: Hi ${firstName(p.name)}, Room ${p.room} is extended till ${day(p.checkOut)}.\n` +
-        `Pay ${rs(p.amount)}: ${p.url}\nLink valid 1 hour.`
-    : `TRESSA: Hi ${firstName(p.name)}, balance for your stay is ${rs(p.amount)}.\n` +
+        `Pay ${rs(p.amount)}${fee}: ${p.url}\nLink valid 1 hour.`
+    : `TRESSA: Hi ${firstName(p.name)}, balance for your stay is ${rs(p.amount)}${fee}.\n` +
         `Pay: ${p.url}\nLink valid 1 hour.`;
 }
 

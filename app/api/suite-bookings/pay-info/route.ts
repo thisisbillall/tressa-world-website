@@ -23,9 +23,10 @@ export async function GET(req: NextRequest) {
     // A pay link (PL-XXXXXX) for money owed on an existing stay.
     if (isLinkCode(ref)) {
       const { rows: links } = await pool.query(
-        `SELECT code, group_ref, booking_id, purpose, amount, status, razorpay_order_id,
-                expires_at, (expires_at < NOW()) AS expired
-           FROM suite_payment_links WHERE code = $1`,
+        `SELECT l.code, l.group_ref, l.booking_id, l.purpose, l.amount, l.status, l.razorpay_order_id,
+                l.expires_at, (l.expires_at < NOW()) AS expired,
+                COALESCE((to_jsonb(l) ->> 'convenience_fee')::numeric, 0)::float AS convenience_fee
+           FROM suite_payment_links l WHERE l.code = $1`,
         [ref],
       );
       const link = links[0];
@@ -33,6 +34,9 @@ export async function GET(req: NextRequest) {
       const rows = await stayRows(pool, link.group_ref);
       const room = rows.find((r) => r.id === link.booking_id) || rows[0];
       const state = link.status === 'paid' ? 'paid' : link.status === 'cancelled' ? 'replaced' : link.expired ? 'expired' : 'open';
+      // What goes against the stay, the fee on top, and what the guest pays.
+      const linkFee = Number(link.convenience_fee) || 0;
+      const linkCharge = Math.round((Number(link.amount) + linkFee) * 100) / 100;
       return NextResponse.json({
         success: true,
         data: {
@@ -42,6 +46,8 @@ export async function GET(req: NextRequest) {
           purpose: link.purpose,
           state,
           amount: Number(link.amount),
+          convenience_fee: linkFee,
+          charge: linkCharge,
           expires_at: link.expires_at,
           customer_name: room?.customer_name ?? '',
           room_number: room?.room_number ?? '',
@@ -50,7 +56,7 @@ export async function GET(req: NextRequest) {
           check_out: room?.check_out ?? null,
           razorpay:
             state === 'open'
-              ? { order_id: link.razorpay_order_id, amount: Math.round(Number(link.amount) * 100), currency: 'INR', key_id: RZP_KEY_ID }
+              ? { order_id: link.razorpay_order_id, amount: Math.round(linkCharge * 100), currency: 'INR', key_id: RZP_KEY_ID }
               : null,
         },
       });
@@ -60,7 +66,8 @@ export async function GET(req: NextRequest) {
       `SELECT b.group_ref, b.group_id, b.room_name, b.room_number, b.customer_name,
               b.customer_phone, b.check_in, b.check_out, b.nights, b.guests,
               b.total_amount, b.amount_paid, b.payment_status, b.status,
-              b.razorpay_order_id, b.razorpay_payment_id, ${ADVANCE_COLUMN_SQL}
+              b.razorpay_order_id, b.razorpay_payment_id, ${ADVANCE_COLUMN_SQL},
+              (to_jsonb(b) ->> 'convenience_fee')::numeric AS convenience_fee
          FROM suite_bookings b
         WHERE b.group_ref = $1
         ORDER BY b.room_number ASC`,
@@ -75,6 +82,8 @@ export async function GET(req: NextRequest) {
     const advanceTotal = isAdvance
       ? Math.round(rows.reduce((s, r) => s + (Number(r.advance_amount ?? r.total_amount) || 0), 0) * 100) / 100
       : total;
+    // Convenience fee charged on top of the link's payment (sql/030).
+    const fee = Math.round(rows.reduce((s, r) => s + (Number(r.convenience_fee) || 0), 0) * 100) / 100;
     const paid = rows.every((r) => r.payment_status === 'paid');
     // The link's job is done once its Razorpay order has been paid: in full,
     // or the advance (the order itself can't be paid twice). Any balance is
@@ -103,6 +112,8 @@ export async function GET(req: NextRequest) {
         payment_plan: isAdvance ? 'advance' : 'full',
         // What the guest pays through this link, and what is left after it.
         pay_now: advanceTotal,
+        convenience_fee: fee,
+        charge_now: Math.round((advanceTotal + fee) * 100) / 100,
         balance_after: Math.max(0, Math.round((total - advanceTotal) * 100) / 100),
         // What has actually been received so far, and what is still owed.
         amount_paid: money.paid,
@@ -114,7 +125,7 @@ export async function GET(req: NextRequest) {
           ? null
           : {
               order_id: first.razorpay_order_id,
-              amount: Math.round(advanceTotal * 100),
+              amount: Math.round((advanceTotal + fee) * 100),
               currency: 'INR',
               key_id: RZP_KEY_ID,
             },

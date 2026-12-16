@@ -21,6 +21,8 @@ execFileSync(
     "lib/suitePayLinks.ts",
     "lib/suiteSmartPricing.ts",
     "lib/suiteRooms.ts",
+    "lib/convenienceFee.ts",
+    "lib/suiteAdvance.ts",
     "--outDir", ".test-build",
     "--module", "commonjs",
     "--target", "es2020",

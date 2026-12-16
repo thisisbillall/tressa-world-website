@@ -11,6 +11,7 @@ import {
   roomDue,
   stayRows,
 } from '@/lib/suitePayLinks';
+import { convenienceFee, convenienceFeePercent } from '@/lib/convenienceFee';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,7 +20,10 @@ export const dynamic = 'force-dynamic';
 // staff key). Creates a one-hour pay link for money owed on an existing stay —
 // nights added at the desk, or any balance — and texts it to the guest.
 //
-// POST { group_ref, booking_id?, amount, purpose: 'extension' | 'balance', created_by? }
+// POST { group_ref, booking_id?, amount, purpose: 'extension' | 'balance', created_by?,
+//        convenience_fee?: boolean }
+// With convenience_fee the guest pays the fee (sql/030) on top of `amount`;
+// only `amount` goes against the stay.
 const INTERNAL_SECRET = process.env.INTERNAL_BOOKING_SECRET || '';
 const SITE_ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL || 'https://tressaworld.com').replace(/\/$/, '');
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -76,9 +80,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const fee = body?.convenience_fee === true ? convenienceFee(amount, await convenienceFeePercent(pool)) : 0;
+
     const code = makeLinkCode();
     const order = await rzp().orders.create({
-      amount: Math.round(amount * 100),
+      amount: Math.round((amount + fee) * 100),
       currency: 'INR',
       receipt: `suitelink_${code}`,
       notes: {
@@ -87,6 +93,7 @@ export async function POST(req: NextRequest) {
         group_ref: groupRef,
         purpose,
         room: target.room_number,
+        convenience_fee: String(fee),
       },
     });
 
@@ -97,11 +104,17 @@ export async function POST(req: NextRequest) {
       `UPDATE suite_payment_links SET status = 'cancelled' WHERE group_ref = $1 AND status = 'pending'`,
       [groupRef],
     );
+    // convenience_fee is only named when there is one, so a link without a
+    // fee keeps working on a database that hasn't had sql/030 yet.
     const { rows: linkRows } = await pool.query(
-      `INSERT INTO suite_payment_links (code, group_ref, booking_id, purpose, amount, razorpay_order_id, expires_at, created_by)
-       VALUES ($1, $2, $3, $4, $5, $6, NOW() + ($7 || ' minutes')::interval, $8)
+      `INSERT INTO suite_payment_links (code, group_ref, booking_id, purpose, amount, razorpay_order_id, expires_at, created_by${fee > 0 ? ', convenience_fee' : ''})
+       VALUES ($1, $2, $3, $4, $5, $6, NOW() + ($7 || ' minutes')::interval, $8${fee > 0 ? ', $9' : ''})
        RETURNING code, expires_at`,
-      [code, groupRef, target.id, purpose, amount, order.id, String(PAY_LINK_TTL_MINUTES), body?.created_by ? String(body.created_by) : null],
+      [
+        code, groupRef, target.id, purpose, amount, order.id, String(PAY_LINK_TTL_MINUTES),
+        body?.created_by ? String(body.created_by) : null,
+        ...(fee > 0 ? [fee] : []),
+      ],
     );
 
     const url = `${SITE_ORIGIN}/pay/${code}`;
@@ -111,7 +124,7 @@ export async function POST(req: NextRequest) {
         target.customer_phone,
         payLinkRequestSms({
           name: target.customer_name, purpose, room: target.room_number,
-          checkOut: target.check_out, amount, url,
+          checkOut: target.check_out, amount, url, fee,
         }),
       );
       smsSent = res.success;
@@ -121,7 +134,10 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      data: { code, url, amount, expires_at: linkRows[0].expires_at, sms_sent: smsSent, phone: target.customer_phone },
+      data: {
+        code, url, amount, convenience_fee: fee, charge: r2(amount + fee),
+        expires_at: linkRows[0].expires_at, sms_sent: smsSent, phone: target.customer_phone,
+      },
     });
   } catch (e) {
     return jsonError(e);

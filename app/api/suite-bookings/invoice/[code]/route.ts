@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
 import { guardDbConfigured, jsonError } from '@/lib/apiError';
 import { buildSuiteInvoicePdf } from '@/lib/suiteInvoicePdf';
-import { loadGroupRows, buildInvoiceInputFromRows } from '@/lib/suiteGroup';
+import { loadGroupRows, buildInvoiceInputFromRows, stayConvenienceFees } from '@/lib/suiteGroup';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -18,7 +18,7 @@ export async function GET(_req: NextRequest, { params }: { params: { code: strin
     const rows = await loadGroupRows(pool, params.code);
     if (!rows.length) return NextResponse.json({ success: false, error: 'Booking not found' }, { status: 404 });
 
-    const bytes = await buildSuiteInvoicePdf(buildInvoiceInputFromRows(rows));
+    const bytes = await buildSuiteInvoicePdf(buildInvoiceInputFromRows(rows, await stayConvenienceFees(pool, rows)));
     const ref = rows[0].group_ref || rows[0].booking_code;
     return new NextResponse(Buffer.from(bytes), {
       status: 200,

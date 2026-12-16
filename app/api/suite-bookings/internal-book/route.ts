@@ -13,6 +13,7 @@ import { guardDbConfigured, jsonError } from '@/lib/apiError';
 import { generateBookingCode } from '@/lib/bookingCode';
 import { sendSms, isTwilioConfigured } from '@/lib/twilio';
 import { isPaymentPlan, payLinkSms, splitAdvance, type PaymentPlan } from '@/lib/suiteAdvance';
+import { convenienceFee, convenienceFeePercent, splitByWeight } from '@/lib/convenienceFee';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -42,7 +43,21 @@ type Input = {
   // 'advance' = the guest pays ADVANCE_PERCENT online now, the rest at the
   // hotel. Anything else (or absent, from an older page) = pay in full.
   payment_plan?: PaymentPlan;
+  // Add the convenience fee on top of what the link collects. The staff page
+  // sends it (ticked by default); an older page that doesn't means no fee.
+  convenience_fee?: boolean;
 };
+
+// GET: what the staff page needs to show before booking — the convenience fee
+// percentage (0 = off, or sql/030 not applied yet).
+export async function GET(req: NextRequest) {
+  const dbGuard = guardDbConfigured();
+  if (dbGuard) return dbGuard;
+  if (!INTERNAL_SECRET || req.headers.get('x-internal-secret') !== INTERNAL_SECRET) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  }
+  return NextResponse.json({ success: true, data: { convenience_fee_percent: await convenienceFeePercent(pool) } });
+}
 
 export async function POST(req: NextRequest) {
   const dbGuard = guardDbConfigured();
@@ -123,6 +138,12 @@ export async function POST(req: NextRequest) {
     const advance = plan === 'advance' ? splitAdvance(assigned.map((a) => a.charge.total)) : null;
     const payNow = advance ? advance.total : grandTotal;
     if (payNow <= 0) return NextResponse.json({ success: false, error: 'Could not price this booking' }, { status: 400 });
+    // Convenience fee on top of what the link collects, shared over the rooms
+    // like the payment itself. It never counts towards the stay.
+    const fee = body.convenience_fee === true ? convenienceFee(payNow, await convenienceFeePercent(pool)) : 0;
+    const feePerRoom = fee > 0
+      ? splitByWeight(fee, advance ? advance.perRoom : assigned.map((a) => a.charge.total))
+      : null;
 
     // reserve atomically (booking_source='reception-link')
     const client = await pool.connect();
@@ -141,8 +162,13 @@ export async function POST(req: NextRequest) {
           body.check_in, body.check_out, nights, room.max_guests,
           charge.base, charge.discount, charge.gstRate, charge.gst, charge.total, body.notes?.trim() || null,
         ];
-        // advance_amount is only named for an advance booking, so a full-pay
-        // link keeps working on a database that hasn't had sql/027 yet.
+        // Optional columns are only named when used, so a booking without
+        // them keeps working on a database that hasn't had that migration
+        // (advance: sql/027, nightly rates: sql/029, convenience fee: sql/030).
+        const extra: [string, unknown][] = [];
+        if (advance) extra.push(['advance_amount', advance.perRoom[i]]);
+        if (withRates) extra.push(['nightly_rates', JSON.stringify(ratesForBooking(rates))]);
+        if (feePerRoom) extra.push(['convenience_fee', feePerRoom[i]]);
         const { rows } = await client.query(
           `INSERT INTO suite_bookings (
              booking_code, group_id, group_ref,
@@ -150,14 +176,10 @@ export async function POST(req: NextRequest) {
              customer_name, customer_phone, customer_email,
              check_in, check_out, nights, guests,
              base_amount, discount_amount, gst_rate, gst_amount, total_amount,
-             payment_status, status, notes, booking_source${advance ? ', advance_amount' : ''}${withRates ? ', nightly_rates' : ''}
-           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,'pending','pending',$19,'reception-link'${advance ? ',$20' : ''}${withRates ? `,$${advance ? 21 : 20}` : ''})
+             payment_status, status, notes, booking_source${extra.map(([c]) => `, ${c}`).join('')}
+           ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,'pending','pending',$19,'reception-link'${extra.map((_, k) => `,$${20 + k}`).join('')})
            RETURNING *`,
-          [
-            ...values,
-            ...(advance ? [advance.perRoom[i]] : []),
-            ...(withRates ? [JSON.stringify(ratesForBooking(rates))] : []),
-          ],
+          [...values, ...extra.map(([, v]) => v)],
         );
         created.push(rows[0]);
       }
@@ -177,6 +199,12 @@ export async function POST(req: NextRequest) {
           { status: 500 },
         );
       }
+      if (e?.code === '42703' && feePerRoom) {
+        return NextResponse.json(
+          { success: false, error: 'The convenience fee needs a database update first (sql/030_convenience_fee.sql). Untick it for now.' },
+          { status: 500 },
+        );
+      }
       throw e;
     }
     client.release();
@@ -186,7 +214,7 @@ export async function POST(req: NextRequest) {
     let order;
     try {
       order = await rzp().orders.create({
-        amount: Math.round(payNow * 100),
+        amount: Math.round((payNow + fee) * 100),
         currency: 'INR',
         receipt: `suitegrp_${groupId.slice(0, 12)}`,
         notes: {
@@ -198,6 +226,7 @@ export async function POST(req: NextRequest) {
           source: 'reception-link',
           plan,
           stay_total: String(grandTotal),
+          convenience_fee: String(fee),
         },
       });
     } catch (rzpErr: any) {
@@ -221,6 +250,7 @@ export async function POST(req: NextRequest) {
         payNow,
         advance: !!advance,
         url: payUrl,
+        fee,
       });
       const res = await sendSms(phone, msg);
       smsSent = res.success;
@@ -237,6 +267,8 @@ export async function POST(req: NextRequest) {
       total_amount: grandTotal,
       payment_plan: plan,
       pay_now: payNow,
+      convenience_fee: fee,
+      charge_now: Math.round((payNow + fee) * 100) / 100,
       balance: Math.round((grandTotal - payNow) * 100) / 100,
       pay_url: payUrl,
       sms_sent: smsSent,

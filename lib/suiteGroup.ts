@@ -6,6 +6,7 @@ import { sendSms } from './twilio';
 import { uploadSuiteInvoicePdf, type SuiteInvoiceInput, type SuiteInvoiceLine } from './suiteInvoicePdf';
 import { groupMoney } from './suiteAdvance';
 import { SUITE_MENU_URL } from './suiteLinks';
+import { collectedConvenienceFees } from './convenienceFee';
 
 const SITE_ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL || 'https://tressaworld.com').replace(/\/$/, '');
 
@@ -22,7 +23,8 @@ const GROUP_COLUMNS = `
   customer_name, customer_phone, customer_email,
   check_in, check_out, nights, guests,
   base_amount, discount_amount, gst_rate, gst_amount, total_amount, amount_paid,
-  payment_status, razorpay_order_id, razorpay_payment_id, created_at, invoice_url`;
+  payment_status, razorpay_order_id, razorpay_payment_id, created_at, invoice_url,
+  (to_jsonb(suite_bookings) ->> 'convenience_fee')::numeric AS convenience_fee`;
 
 // Resolve every row of the group that a ref OR a single room code belongs to.
 export async function loadGroupRows(pool: PoolLike, refOrCode: string): Promise<any[]> {
@@ -56,8 +58,15 @@ function ymd(v: string | Date): string {
   return String(v).slice(0, 10);
 }
 
-// Build the invoice input (multi-room) from a group's rows.
-export function buildInvoiceInputFromRows(rows: any[]): SuiteInvoiceInput {
+/** Convenience fees the guest has paid on this stay (sql/030), for the invoice. */
+export function stayConvenienceFees(pool: PoolLike, rows: any[]): Promise<number> {
+  const head = rows[0] || {};
+  return collectedConvenienceFees(pool, [head.group_ref, head.booking_code], rows);
+}
+
+// Build the invoice input (multi-room) from a group's rows. `convenienceFee`
+// is what stayConvenienceFees() found (GST-inclusive); 0 shows no fee line.
+export function buildInvoiceInputFromRows(rows: any[], convenienceFee = 0): SuiteInvoiceInput {
   const head = rows[0];
   // Rooms on one stay can end on different days (one extended, or a guest who
   // moved), so the stay runs from the earliest arrival to the latest departure.
@@ -91,11 +100,12 @@ export function buildInvoiceInputFromRows(rows: any[]): SuiteInvoiceInput {
     razorpay_order_id: head.razorpay_order_id,
     razorpay_payment_id: head.razorpay_payment_id,
     created_at: head.created_at,
+    convenience_fee: convenienceFee,
     items,
   };
 }
 
-function buildGroupSmsBody(rows: any[], invoiceUrl: string): string {
+function buildGroupSmsBody(rows: any[], invoiceUrl: string, fee = 0): string {
   const head = rows[0];
   const name = (head.customer_name || '').split(' ')[0] || 'there';
   const money = groupMoney(rows);
@@ -115,6 +125,7 @@ function buildGroupSmsBody(rows: any[], invoiceUrl: string): string {
   } else {
     lines.push(`Total paid: ${inr(money.total)} (incl. GST)`);
   }
+  if (fee > 0) lines.push(`Convenience fee paid: ${inr(fee)}`);
   lines.push(`Invoice: ${invoiceUrl}`);
   lines.push(`Menu: ${SUITE_MENU_URL}`);
   lines.push('');
@@ -143,12 +154,13 @@ export async function sendSuiteGroupSmsOnce(
   );
   if (!rows.length) return { claimed: false };
   const head = rows[0];
+  const fee = await stayConvenienceFees(pool, rows);
 
   // Persist an invoice PDF to Blob (best effort) → fall back to the live route.
   let invoiceUrl: string | null = head.invoice_url || null;
   if (!invoiceUrl) {
     try {
-      invoiceUrl = await uploadSuiteInvoicePdf(buildInvoiceInputFromRows(rows));
+      invoiceUrl = await uploadSuiteInvoicePdf(buildInvoiceInputFromRows(rows, fee));
       await pool.query(`UPDATE suite_bookings SET invoice_url = $1 WHERE group_id = $2`, [invoiceUrl, groupId]).catch(() => {});
     } catch (e: any) {
       console.warn('[suiteGroup] invoice upload skipped:', e?.message || e);
@@ -157,7 +169,7 @@ export async function sendSuiteGroupSmsOnce(
   }
   const link = invoiceUrl || `${SITE_ORIGIN}/api/suite-bookings/invoice/${encodeURIComponent(head.group_ref)}`;
 
-  const res = await sendSms(head.customer_phone, buildGroupSmsBody(rows, link));
+  const res = await sendSms(head.customer_phone, buildGroupSmsBody(rows, link, fee));
   if (!res.success) {
     await pool.query(`UPDATE suite_bookings SET sms_sent_at = NULL WHERE group_id = $1`, [groupId]).catch(() => {});
     return { claimed: true, sent: false, error: res.error };

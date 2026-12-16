@@ -6,6 +6,7 @@ import { PDFDocument, StandardFonts, rgb, PDFPage, PDFName, PDFString } from 'pd
 import { SUITE_MENU_URL } from './suiteLinks';
 import { put } from '@vercel/blob';
 import { readFile } from 'node:fs/promises';
+import { CONVENIENCE_FEE_GST_RATE, feeTax } from './convenienceFee';
 import { join } from 'node:path';
 
 // QR PNG for the booking reference — scannable by the check-in app.
@@ -44,6 +45,9 @@ export type SuiteInvoiceInput = {
   razorpay_order_id: string | null;
   razorpay_payment_id: string | null;
   created_at: string | Date;
+  // Convenience fee the guest paid on top of the stay (online pay links),
+  // GST-inclusive. Shown as its own line; absent or 0 = none.
+  convenience_fee?: number;
   items: SuiteInvoiceLine[];
 };
 
@@ -176,6 +180,19 @@ export async function buildSuiteInvoicePdf(b: SuiteInvoiceInput): Promise<Uint8A
     y -= 20;
   }
 
+  // Convenience fee: its own line, the fee before GST under TARIFF.
+  const fee = feeTax(b.convenience_fee ?? 0);
+  if (fee.fee > 0) {
+    page.drawText('Convenience fee (online payment)', { x: cX.room, y, size: 9.5, font: serif, color: INK });
+    page.drawText('-', { x: cX.sac, y, size: 9.5, font: sans, color: MUTED });
+    page.drawText('-', { x: cX.guests + 8, y, size: 9.5, font: sans, color: MUTED });
+    page.drawText(money(fee.taxable), { x: cX.base, y, size: 9.5, font: sans, color: INK });
+    page.drawText('-', { x: cX.disc, y, size: 9.5, font: sans, color: MUTED });
+    const ft = money(fee.fee);
+    page.drawText(ft, { x: cX.total - sans.widthOfTextAtSize(ft, 9.5), y, size: 9.5, font: sans, color: INK });
+    y -= 20;
+  }
+
   y -= 2;
   page.drawLine({ start: { x: margin, y: y + 8 }, end: { x: width - margin, y: y + 8 }, thickness: 0.8, color: RULE });
   y -= 6;
@@ -186,23 +203,27 @@ export async function buildSuiteInvoicePdf(b: SuiteInvoiceInput): Promise<Uint8A
     page.drawText(value, { x: cX.total - f.widthOfTextAtSize(value, 10), y, size: 10, font: f, color: opts?.color ?? INK });
     y -= 18;
   };
-  totalRow('Subtotal', `INR ${money(gBase)}`);
+  totalRow('Subtotal', `INR ${money(gBase + fee.taxable)}`);
   if (gDisc > 0) totalRow('Offer discount', `- INR ${money(gDisc)}`, { color: MAROON });
   totalRow('GST', `INR ${money(gGst)}`);
+  if (fee.fee > 0) totalRow(`GST on fee (${CONVENIENCE_FEE_GST_RATE}%)`, `INR ${money(fee.gst)}`);
   y -= 2;
   // An advance booking shows what was taken and what is left to pay at the
-  // hotel; a booking paid in full reads exactly as before.
+  // hotel; a booking paid in full reads exactly as before. The convenience fee
+  // is always paid (it is charged with the online payment) and never touches
+  // the balance, which is room money only.
   const received = b.amount_paid == null ? gTotal : Math.min(num(b.amount_paid), gTotal);
   const balance = Math.round((gTotal - received) * 100) / 100;
   const partPaid = received > 0.005 && balance > 0.005;
+  const grand = gTotal + fee.fee;
   if (partPaid) {
-    totalRow('TOTAL', `INR ${money(gTotal)}`, { bold: true, color: MAROON });
-    totalRow('Advance paid', `INR ${money(received)}`);
+    totalRow('TOTAL', `INR ${money(grand)}`, { bold: true, color: MAROON });
+    totalRow(fee.fee > 0 ? 'Paid (advance + fee)' : 'Advance paid', `INR ${money(received + fee.fee)}`);
     totalRow('BALANCE DUE', `INR ${money(balance)}`, { bold: true, color: MAROON });
     page.drawText('Balance payable at the hotel.', { x: cX.base, y: y + 4, size: 8, font: sans, color: MUTED });
     y -= 10;
   } else {
-    totalRow('TOTAL PAID', `INR ${money(gTotal)}`, { bold: true, color: MAROON });
+    totalRow('TOTAL PAID', `INR ${money(grand)}`, { bold: true, color: MAROON });
   }
 
   // Payment refs

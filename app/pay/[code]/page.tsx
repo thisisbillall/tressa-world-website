@@ -15,6 +15,10 @@ type LinkInfo = {
   purpose: 'extension' | 'balance';
   state: 'open' | 'paid' | 'expired' | 'replaced';
   amount: number;
+  // Convenience fee on top of `amount`, and what the guest pays in all
+  // (newer API; older omits them = no fee).
+  convenience_fee?: number;
+  charge?: number;
   expires_at: string;
   customer_name: string;
   room_number: string;
@@ -41,6 +45,9 @@ type PayInfo = {
   // hotel. Older API responses omit these, which reads as a full payment.
   payment_plan?: 'full' | 'advance';
   pay_now?: number;
+  // Convenience fee on top of pay_now, and what the guest pays now in all.
+  convenience_fee?: number;
+  charge_now?: number;
   balance_after?: number;
   amount_paid?: number;
   balance_due?: number;
@@ -202,6 +209,9 @@ export default function PayPage() {
 
   const isAdvance = info?.payment_plan === 'advance';
   const payNow = info?.pay_now ?? info?.total_amount ?? 0;
+  const fee = info?.convenience_fee ?? 0;
+  // What the guest is charged now: the advance or the whole stay, plus the fee.
+  const chargeNow = info?.charge_now ?? (isAdvance ? payNow : info?.total_amount ?? 0) + fee;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#fdf8ea] px-5 py-10">
@@ -241,11 +251,28 @@ export default function PayPage() {
                   <div className="border-t border-stone-200 pt-2 mt-2">
                     <Row k="Total (incl. GST)" v={money(info.total_amount)} />
                   </div>
+                  {fee > 0 && (
+                    <>
+                      <Row k="Advance (50%)" v={money(payNow)} />
+                      <Row k="Convenience fee" v={money(fee)} />
+                    </>
+                  )}
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-stone-900">Pay now (advance)</span>
-                    <span className="font-bold text-lg text-[#5E141E]">{money(payNow)}</span>
+                    <span className="font-semibold text-stone-900">{fee > 0 ? 'Pay now' : 'Pay now (advance)'}</span>
+                    <span className="font-bold text-lg text-[#5E141E]">{money(chargeNow)}</span>
                   </div>
                   <Row k="Balance at the hotel" v={money(info.balance_after ?? 0)} />
+                </>
+              ) : fee > 0 ? (
+                <>
+                  <div className="border-t border-stone-200 pt-2 mt-2">
+                    <Row k="Total (incl. GST)" v={money(info.total_amount)} />
+                  </div>
+                  <Row k="Convenience fee" v={money(fee)} />
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-stone-900">Pay now</span>
+                    <span className="font-bold text-lg text-[#5E141E]">{money(chargeNow)}</span>
+                  </div>
                 </>
               ) : (
                 <div className="border-t border-stone-200 pt-2 mt-2 flex items-center justify-between">
@@ -264,7 +291,7 @@ export default function PayPage() {
               disabled={paying}
               className="mt-5 w-full rounded-xl bg-[#5E141E] text-white font-semibold py-3.5 hover:bg-[#4a0f18] transition-colors disabled:opacity-60"
             >
-              {paying ? 'Opening payment…' : isAdvance ? `Pay advance ${money(payNow)}` : `Pay ${money(info.total_amount)}`}
+              {paying ? 'Opening payment…' : isAdvance ? `Pay advance ${money(chargeNow)}` : `Pay ${money(chargeNow)}`}
             </button>
             <p className="text-[11px] text-stone-400 text-center mt-3">
               Secure payment via Razorpay. Your room is held for 20 minutes.
@@ -290,6 +317,8 @@ function LinkPanel({
 }: {
   link: LinkInfo; done: boolean; err: string | null; paying: boolean; onPay: () => void;
 }) {
+  const linkFee = link.convenience_fee ?? 0;
+  const charge = link.charge ?? link.amount + linkFee;
   const what =
     link.purpose === 'extension'
       ? `Stay extension · Room ${link.room_number}`
@@ -300,7 +329,7 @@ function LinkPanel({
         <div className="text-4xl mb-3">✅</div>
         <p className="font-semibold text-lg text-stone-900">Payment received</p>
         <p className="text-sm text-stone-500 mt-1">{what}</p>
-        <p className="text-sm text-stone-700 mt-3">{money(link.amount)}</p>
+        <p className="text-sm text-stone-700 mt-3">{money(charge)}</p>
         {link.purpose === 'extension' && link.check_out && (
           <p className="text-sm text-stone-500 mt-1">Your room is yours till {fmtDate(link.check_out)}.</p>
         )}
@@ -325,10 +354,23 @@ function LinkPanel({
         {link.purpose === 'extension' && link.check_out && (
           <Row k="Room booked till" v={fmtDate(link.check_out)} />
         )}
-        <div className="border-t border-stone-200 pt-2 mt-2 flex items-center justify-between">
-          <span className="font-semibold text-stone-900">Amount (incl. GST)</span>
-          <span className="font-bold text-lg text-[#5E141E]">{money(link.amount)}</span>
-        </div>
+        {linkFee > 0 ? (
+          <>
+            <div className="border-t border-stone-200 pt-2 mt-2">
+              <Row k="Amount (incl. GST)" v={money(link.amount)} />
+            </div>
+            <Row k="Convenience fee" v={money(linkFee)} />
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-stone-900">Pay now</span>
+              <span className="font-bold text-lg text-[#5E141E]">{money(charge)}</span>
+            </div>
+          </>
+        ) : (
+          <div className="border-t border-stone-200 pt-2 mt-2 flex items-center justify-between">
+            <span className="font-semibold text-stone-900">Amount (incl. GST)</span>
+            <span className="font-bold text-lg text-[#5E141E]">{money(link.amount)}</span>
+          </div>
+        )}
       </div>
       {err && <p className="mt-3 text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">{err}</p>}
       <button
@@ -336,7 +378,7 @@ function LinkPanel({
         disabled={paying}
         className="mt-5 w-full rounded-xl bg-[#5E141E] text-white font-semibold py-3.5 hover:bg-[#4a0f18] transition-colors disabled:opacity-60"
       >
-        {paying ? 'Opening payment…' : `Pay ${money(link.amount)}`}
+        {paying ? 'Opening payment…' : `Pay ${money(charge)}`}
       </button>
       <p className="text-[11px] text-stone-400 text-center mt-3">Secure payment via Razorpay. This link is valid for 1 hour.</p>
     </>
