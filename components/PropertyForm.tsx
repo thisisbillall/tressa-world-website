@@ -355,13 +355,7 @@ export default function PropertyForm({ prefill, apiBase = "" }: { prefill: { nam
   const toCard = () => setTimeout(() => { const c = cardRef.current; if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({ behavior: "smooth" }); }, 0);
   const goTo = (i: number) => { setStepIdx(i); setMaxStep((m) => Math.max(m, i)); setError(""); toCard(); };
 
-  async function next(e: React.FormEvent) {
-    e.preventDefault();
-    if (submitting) return;
-    if (isLast && pending) { setError("Please wait a moment, your files are still uploading."); return; }
-    if (!validate()) return;
-    if (!isLast) { goTo(stepIdx + 1); return; }
-    setSubmitting(true);
+  function buildPayload(): Record<string, unknown> {
     const payload: Record<string, unknown> = {};
     for (const q of cfg!.questions) {
       if (!visible(q)) continue;
@@ -374,6 +368,49 @@ export default function PropertyForm({ prefill, apiBase = "" }: { prefill: { nam
       if (q.units) payload[`${q.id}_unit`] = answers[`${q.id}_unit`] || q.units[0];
       if (q.rateUnits) payload[`${q.id}_unit`] = answers[`${q.id}_unit`] || q.rateUnits[0];
     }
+    return payload;
+  }
+
+  // Show a "doesn't fit" message on the right question and step.
+  function showMiss(field: string, message: string) {
+    const at = steps.findIndex((st) => cfg!.questions.some((q) => q.id === field && q.step === st.id));
+    if (at >= 0 && at !== stepIdx) setStepIdx(at);
+    setInvalid(new Set([field]));
+    setError(message);
+    setTimeout(() => document.querySelector(`[data-q="${field}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+  }
+
+  // Size and rent are checked by the server as soon as those steps are done, so
+  // an owner doesn't upload photos for a property that can't be accepted.
+  async function filterMiss(): Promise<{ field: string; message: string } | null> {
+    try {
+      const r = await fetch(`${apiBase}/api/property/check`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: buildPayload() }),
+      });
+      const j = await r.json();
+      return j?.data && j.data.ok === false ? { field: j.data.field, message: j.data.message } : null;
+    } catch {
+      return null; // offline or blocked: the submit check still applies
+    }
+  }
+
+  async function next(e: React.FormEvent) {
+    e.preventDefault();
+    if (submitting) return;
+    if (isLast && pending) { setError("Please wait a moment, your files are still uploading."); return; }
+    if (!validate()) return;
+    if (!isLast) {
+      if (step.id === "size" || step.id === "terms") {
+        setSubmitting(true);
+        const miss = await filterMiss();
+        setSubmitting(false);
+        if (miss) { showMiss(miss.field, miss.message); return; }
+      }
+      goTo(stepIdx + 1);
+      return;
+    }
+    setSubmitting(true);
+    const payload = buildPayload();
     try {
       let r: Response | null = null;
       for (let attempt = 0; attempt < 2 && !r; attempt++) {
@@ -385,7 +422,10 @@ export default function PropertyForm({ prefill, apiBase = "" }: { prefill: { nam
         } catch { if (attempt) throw new Error("Could not reach us. Please check your connection and tap Submit again."); await sleep(2000); }
       }
       const j = await r!.json().catch(() => ({}));
-      if (!r!.ok || !j.success) throw new Error(j.message || "Something went wrong. Please try again.");
+      if (!r!.ok || !j.success) {
+        if (j.field && j.message) { showMiss(j.field, j.message); return; }
+        throw new Error(j.message || "Something went wrong. Please try again.");
+      }
       try { localStorage.removeItem(DRAFT_KEY); } catch { /* */ }
       setDone({ photos: doneIds("photos").length, videos: doneIds("videos").length });
       setTimeout(() => document.getElementById("done")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
@@ -546,7 +586,7 @@ export default function PropertyForm({ prefill, apiBase = "" }: { prefill: { nam
               )}
               <button type="submit" form="tpf" disabled={submitting}
                 className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#5E141E] px-5 py-3.5 font-semibold text-white shadow-[0_6px_16px_rgba(94,20,30,0.25)] transition hover:bg-[#6d1824] active:scale-[.98] disabled:opacity-60">
-                {submitting ? <><Loader2 className="h-4 w-4 animate-spin" />Sending</> : isLast ? <><Check className="h-4 w-4" strokeWidth={2.8} />Submit property</> : <>Continue<ArrowRight className="h-4 w-4" /></>}
+                {submitting ? <><Loader2 className="h-4 w-4 animate-spin" />{isLast ? "Sending" : "Checking"}</> : isLast ? <><Check className="h-4 w-4" strokeWidth={2.8} />Submit property</> : <>Continue<ArrowRight className="h-4 w-4" /></>}
               </button>
             </div>
           </div>
