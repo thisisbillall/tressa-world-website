@@ -82,15 +82,26 @@ export default function OfferClient() {
 
             <motion.p
               variants={item}
-              className="mt-3 max-w-md text-[13.5px] leading-relaxed text-cream/70 sm:text-[15px] lg:mt-5 lg:text-[clamp(0.9rem,1.9vh,1.05rem)] [@media(max-height:720px)_and_(max-width:1023px)]:hidden"
+              className="mt-3 max-w-md text-[13.5px] leading-relaxed text-cream/70 sm:text-[15px] lg:mt-5 lg:text-[clamp(0.9rem,1.9vh,1.05rem)] [@media(max-height:720px)_and_(max-width:1023px)]:hidden [@media(min-width:1024px)_and_(max-height:780px)]:hidden"
             >
               Gather for a festive dinner with the people you love, or stay the night in our Aura Suites.
               Book this season and unlock our best festive offers.
             </motion.p>
 
+            {/* The two festive offers, cut like tickets */}
+            <motion.div variants={item} className="mt-4 lg:mt-6 lg:max-w-md">
+              <div className="grid grid-cols-2 gap-3">
+                <OfferTicket value="10% OFF" label="Your entire bill when you book a table" />
+                <OfferTicket value="1 + 1" label="Buy one, get one on selected whisky" />
+              </div>
+              <p className="mt-2 text-[10px] tracking-[0.08em] text-cream/45">
+                Table offer on Exclusive booking slots. T&amp;C apply.
+              </p>
+            </motion.div>
+
             <motion.div
               variants={item}
-              className="mt-5 grid gap-3 sm:grid-cols-2 lg:mt-8 lg:max-w-md lg:grid-cols-1 lg:gap-3.5"
+              className="mt-4 grid gap-3 sm:grid-cols-2 lg:mt-5 lg:max-w-md lg:grid-cols-1 lg:gap-3.5"
             >
               <BookingCard
                 href="/booking"
@@ -229,14 +240,33 @@ function TopBar() {
         <span className="font-serif text-base tracking-[0.28em] text-cream lg:text-lg">TRESSA</span>
       </Link>
 
-      <span className="flex items-center gap-2 rounded-full bg-white/[0.06] px-3.5 py-1.5 text-[10px] uppercase tracking-[0.22em] text-cream/85 ring-1 ring-cream/15 backdrop-blur-md sm:text-[11px]">
-        <span className="relative flex h-1.5 w-1.5">
-          <span className="absolute inline-flex h-full w-full rounded-full bg-gold opacity-75 motion-safe:animate-ping" />
-          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-gold" />
-        </span>
-        Christmas at TRESSA
-      </span>
     </header>
+  );
+}
+
+/* ───────────────────────── Offer tickets ───────────────────────── */
+
+// A small coupon: notches cut into both sides (a mask, so they show the real
+// background whatever is behind), a dashed tear line, the offer in gold.
+const TICKET_MASK: CSSProperties = {
+  WebkitMask:
+    'radial-gradient(circle at 0 50%, transparent 7px, #000 7.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 7px, #000 7.5px) right / 51% 100% no-repeat',
+  mask:
+    'radial-gradient(circle at 0 50%, transparent 7px, #000 7.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 7px, #000 7.5px) right / 51% 100% no-repeat'
+};
+
+function OfferTicket({ value, label }: { value: string; label: string }) {
+  return (
+    <div
+      className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gold/[0.2] via-gold/[0.08] to-white/[0.03] px-4 py-2.5 ring-1 ring-inset ring-gold/45 lg:px-5 lg:py-3"
+      style={TICKET_MASK}
+    >
+      <p className="font-serif text-[22px] leading-none text-gold-light drop-shadow-[0_2px_12px_rgba(227,171,50,0.35)] lg:text-[26px]">
+        {value}
+      </p>
+      <span aria-hidden className="my-2 block border-t border-dashed border-gold/35" />
+      <p className="text-[11px] leading-snug text-cream/80 lg:text-[12px]">{label}</p>
+    </div>
   );
 }
 
