@@ -98,7 +98,8 @@ export function localBusinessSchema() {
     geo,
     hasMap: SITE.business.mapUrl,
     openingHoursSpecification: hoursSpec,
-    sameAs: SITE.business.social,
+    // The Google Business Profile is this same place.
+    sameAs: [...SITE.business.social, SITE.business.mapUrl],
     areaServed: [
       { '@type': 'City', name: SITE.business.city },
       { '@type': 'AdministrativeArea', name: SITE.business.regionName }
@@ -127,7 +128,7 @@ export function restaurantSchema() {
     geo,
     hasMap: SITE.business.mapUrl,
     openingHoursSpecification: hoursSpec,
-    sameAs: SITE.business.social,
+    sameAs: [...SITE.business.social, SITE.business.mapUrl],
     publicAccess: true,
     // Only features the site itself states. Add parking, accessibility and
     // the like once they are confirmed: AI answers repeat these to guests.

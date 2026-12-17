@@ -22,7 +22,9 @@ export const SITE = {
   defaultLocale: 'en_IN',
   alternateLocales: ['en_US', 'en_GB'],
   themeColor: '#5E141E',
-  twitter: '@tressaworld',
+  // X (Twitter) handle for link cards. None confirmed yet; add it here once
+  // there is a real account.
+  twitter: undefined as string | undefined,
   // Rendered by app/opengraph-image.tsx (there is no static /og.jpg).
   ogImage: '/opengraph-image',
 
@@ -50,13 +52,14 @@ export const SITE = {
     postal: '411027',
     country: 'IN',
     countryName: 'India',
-    // Map pin. Fill in from the Google Maps listing (right-click the pin →
-    // copy the coordinates). While null, no coordinates are published, so a
-    // wrong pin can't send guests to the wrong place.
-    latitude: null as number | null,
-    longitude: null as number | null,
-    mapUrl:
-      'https://www.google.com/maps/search/?api=1&query=Tressa+Restaurant+and+Suites%2C+Jarvari+Rd%2C+Pimple+Saudagar%2C+Pimpri-Chinchwad%2C+Maharashtra+411027',
+    // Map pin of the Google Business Profile listing "Tressa Restaurant and
+    // Suites" (the place's own coordinates, not where the map was centred).
+    // Set to null to stop publishing coordinates.
+    latitude: 18.5975019 as number | null,
+    longitude: 73.7978544 as number | null,
+    // That listing on Google Maps: reviews, photos and a Directions button.
+    // Built from the place's CID (0x377712b7e9c140d8), which never changes.
+    mapUrl: 'https://www.google.com/maps?cid=3996683775424676056',
     servesCuisine: ['Indian', 'North Indian', 'Continental', 'Pan-Asian', 'Mediterranean', 'Fusion'],
     services: [
       'Rooftop Lounge Reservations',
@@ -73,11 +76,11 @@ export const SITE = {
       { days: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], opens: '11:00', closes: '00:00', name: 'Rooftop' },
       { days: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], opens: '11:00', closes: '00:00', name: 'Bar' }
     ],
+    // Profiles that are ours, sent to Google and AI tools as "same business".
+    // Only add a page here once it's confirmed to be ours: a wrong one ties
+    // TRESSA to someone else's account.
     social: [
-      'https://www.instagram.com/tressa.experience',
-      'https://www.facebook.com/tressaworld',
-      'https://twitter.com/tressaworld',
-      'https://www.linkedin.com/company/tressaworld'
+      'https://www.instagram.com/tressa.experience'
     ]
   }
 };
