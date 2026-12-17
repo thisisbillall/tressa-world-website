@@ -242,6 +242,7 @@ export default function TermsPage() {
               items={[
                 'Your phone number is used to send the booking code, QR-page link, and PDF-slip link via SMS through Twilio, and to contact you about that specific booking if needed.',
                 'Payment data is processed by <strong>Razorpay</strong>; SMS delivery by <strong>Twilio</strong>; PDF slips are stored on <strong>Vercel Blob</strong>. These processors handle your data only to provide their respective service.',
+                'We measure how visitors use this website with <strong>PostHog</strong> (pages visited, clicks, and screen recordings in which everything typed into forms is hidden; pay-link and booking-QR pages are never recorded), and measure our Facebook and Instagram ads with the <strong>Meta Pixel</strong>. We do not send your name, phone number or email to PostHog.',
                 'We do <strong>not</strong> sell your personal data, and we do not share your contact details with third parties for marketing without your explicit consent.',
                 'Booking records, including the Razorpay <code>order_id</code> and <code>payment_id</code>, are retained for reconciliation, refund handling, tax, and legal compliance, and may be kept after the QR expires.',
                 'The PDF slip is hosted on a CDN and may remain accessible at its URL after expiry so you can retrieve your records; treat that link as private and do not share it publicly.',

@@ -18,6 +18,9 @@ const LIVE_HOSTNAME = 'www.tressaworld.com';
 
 // Staff screens stay out of visitor numbers and recordings.
 const STAFF_PATH = /^\/(admin|internal)(\/|$)/;
+// Pay-link and booking QR pages show the guest's name and booking: count the
+// visit, but never record the screen.
+const GUEST_PAGE = /^\/(pay|booking\/qr)\//;
 
 type Props = Record<string, string | number | boolean | null | undefined>;
 
@@ -50,7 +53,12 @@ export function initAnalytics() {
       person_profiles: 'identified_only',
       // Recordings hide everything typed into forms (names, phones, emails).
       session_recording: { maskAllInputs: true },
-      before_send: (e) => (STAFF_PATH.test(window.location.pathname) ? null : e),
+      before_send: (e) => {
+        const path = window.location.pathname;
+        if (STAFF_PATH.test(path)) return null;
+        if (e && e.event === '$snapshot' && GUEST_PAGE.test(path)) return null;
+        return e;
+      },
     });
     ph = posthog;
     for (const [event, props] of queue.splice(0)) posthog.capture(event, props);
