@@ -1,13 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { pool, queryOne } from '@/lib/db';
 import { guardDbConfigured, jsonError } from '@/lib/apiError';
+import { adminOnly } from '@/lib/adminAuth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const ALLOWED_STATUS = ['pending', 'confirmed', 'cancelled', 'completed'] as const;
 
-export async function GET(_: NextRequest, { params }: { params: { id: string } }) {
+// GET and PATCH are staff only (the /admin/bookings page).
+export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+  const denied = adminOnly(req);
+  if (denied) return denied;
   const dbGuard = guardDbConfigured();
   if (dbGuard) return dbGuard;
   try {
@@ -21,6 +25,8 @@ export async function GET(_: NextRequest, { params }: { params: { id: string } }
 
 // PATCH /api/bookings/[id]  { status?: 'confirmed'|'cancelled'|'completed' }
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+  const denied = adminOnly(req);
+  if (denied) return denied;
   const dbGuard = guardDbConfigured();
   if (dbGuard) return dbGuard;
 

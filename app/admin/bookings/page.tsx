@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRealtime } from '@/hooks/useRealtime';
 import { broadcastTables } from '@/utils/broadcast';
 import { apiFetch } from '@/lib/apiClient';
+import AdminGate, { adminHeaders } from '@/components/AdminGate';
 
 type Booking = {
   id: string;
@@ -42,6 +43,10 @@ const PAY_COLORS: Record<string, string> = {
 };
 
 export default function AdminBookingsPage() {
+  return <AdminGate>{() => <Bookings />}</AdminGate>;
+}
+
+function Bookings() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -51,7 +56,7 @@ export default function AdminBookingsPage() {
 
   const load = useCallback(async () => {
     try {
-      const json = await apiFetch<Booking[]>('/api/bookings?limit=200', { cache: 'no-store' });
+      const json = await apiFetch<Booking[]>('/api/bookings?limit=200', { cache: 'no-store', headers: adminHeaders() });
       setBookings(json.data);
       setLoadError(null);
     } catch (e: any) {
@@ -83,7 +88,7 @@ export default function AdminBookingsPage() {
     try {
       await apiFetch(`/api/bookings/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: adminHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ status }),
       });
       broadcastTables(['bookings']);
@@ -107,7 +112,7 @@ export default function AdminBookingsPage() {
     try {
       const json = await apiFetch<any>('/api/admin/test-sms', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: adminHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ sample: smsSample, send, phone: smsPhone }),
       });
       setSmsPreview(json.preview || '');

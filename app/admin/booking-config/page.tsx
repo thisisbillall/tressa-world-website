@@ -1,11 +1,9 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Lock, LogOut, Loader2, Plus, Save, Trash2, RotateCcw } from 'lucide-react';
+import { LogOut, Loader2, Plus, Save, Trash2, RotateCcw } from 'lucide-react';
 import { apiFetch } from '@/lib/apiClient';
+import AdminGate, { adminHeaders } from '@/components/AdminGate';
 import type { BookingConfig, PriorityWindow } from '@/lib/bookingConfig';
-
-const ADMIN_PASS = 'Rajat@1400'; // matches /admin/editor
-const AUTH_KEY = 'tressa.admin.v1';
 
 const VENUE_LABELS: Record<string, string> = {
   restaurant: 'Soul · Family Restaurant',
@@ -17,43 +15,7 @@ const VENUE_LABELS: Record<string, string> = {
 const STEP_OPTIONS = [5, 10, 15, 20, 30, 60];
 
 export default function Page() {
-  const [authed, setAuthed] = useState(false);
-  useEffect(() => { setAuthed(sessionStorage.getItem(AUTH_KEY) === '1'); }, []);
-  if (!authed) return <Gate onPass={() => setAuthed(true)} />;
-  return <Editor onLogout={() => { sessionStorage.removeItem(AUTH_KEY); setAuthed(false); }} />;
-}
-
-function Gate({ onPass }: { onPass: () => void }) {
-  const [pw, setPw] = useState('');
-  const [err, setErr] = useState(false);
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pw === ADMIN_PASS) {
-      sessionStorage.setItem(AUTH_KEY, '1');
-      onPass();
-    } else setErr(true);
-  };
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-[#fdf8ea] px-6">
-      <form onSubmit={submit} className="bg-white border border-maroon/15 p-8 w-full max-w-sm shadow-[0_30px_80px_rgba(94,20,30,0.1)]">
-        <div className="flex items-center gap-3 text-maroon mb-6">
-          <Lock size={18} />
-          <p className="font-serif text-xl tracking-wider">Admin Access</p>
-        </div>
-        <input
-          type="password"
-          autoFocus
-          placeholder="Password"
-          value={pw}
-          onChange={(e) => { setPw(e.target.value); setErr(false); }}
-          className={`w-full bg-transparent border-b py-2 text-sm focus:outline-none transition-colors ${err ? 'border-red-500' : 'border-maroon/30 focus:border-gold'}`}
-        />
-        {err && <p className="text-xs text-red-600 mt-2">Incorrect password.</p>}
-        <button type="submit" className="btn-primary w-full mt-6 inline-block text-center"><span>Enter</span></button>
-        <p className="text-[10px] tracking-[0.3em] uppercase text-muted mt-5 text-center">Authorised access only</p>
-      </form>
-    </div>
-  );
+  return <AdminGate>{(logout) => <Editor onLogout={logout} />}</AdminGate>;
 }
 
 function Editor({ onLogout }: { onLogout: () => void }) {
@@ -64,7 +26,7 @@ function Editor({ onLogout }: { onLogout: () => void }) {
   const load = useCallback(async () => {
     try {
       setLoading(true);
-      const j = await apiFetch<BookingConfig[]>('/api/admin/booking-config', { cache: 'no-store' });
+      const j = await apiFetch<BookingConfig[]>('/api/admin/booking-config', { cache: 'no-store', headers: adminHeaders() });
       setRows(j.data);
       setError(null);
     } catch (e: any) {
@@ -142,7 +104,7 @@ function VenueCard({ initial, onSaved }: { initial: BookingConfig; onSaved: (cfg
       };
       const j = await apiFetch<BookingConfig>(`/api/admin/booking-config/${encodeURIComponent(draft.venue)}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: adminHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(body),
       });
       setPristine(j.data);

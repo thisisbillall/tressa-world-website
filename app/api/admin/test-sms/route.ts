@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { jsonError } from '@/lib/apiError';
+import { adminOnly } from '@/lib/adminAuth';
 import {
   buildBookingSmsBody,
   isTwilioConfigured,
@@ -16,6 +17,8 @@ export const dynamic = 'force-dynamic';
 // without burning a Twilio message. Pass send:true (and a phone) to actually
 // dispatch via Twilio.
 export async function POST(req: NextRequest) {
+  const denied = adminOnly(req);
+  if (denied) return denied;
   try {
     const body = await req.json().catch(() => ({}));
     const sample: 'table' | 'suite' = body.sample === 'suite' ? 'suite' : 'table';

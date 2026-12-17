@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { pool } from '@/lib/db';
 import { getBookingConfig } from '@/lib/bookingConfigDb';
 import { guardDbConfigured, jsonError } from '@/lib/apiError';
+import { adminOnly } from '@/lib/adminAuth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -41,6 +42,8 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: { venue: string } },
 ) {
+  const denied = adminOnly(req);
+  if (denied) return denied;
   const dbGuard = guardDbConfigured();
   if (dbGuard) return dbGuard;
 

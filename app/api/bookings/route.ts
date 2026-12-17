@@ -10,6 +10,7 @@ import {
 } from '@/lib/bookings';
 import { isRazorpayConfigured, rzp, RZP_KEY_ID, RZP_APP_TAG } from '@/lib/razorpay';
 import { guardDbConfigured, jsonError } from '@/lib/apiError';
+import { adminOnly } from '@/lib/adminAuth';
 import { generateBookingCode } from '@/lib/bookingCode';
 import { sendBookingConfirmationSmsOnce } from '@/lib/twilio';
 import { BOOKING_FEE_INR } from '@/lib/venueConfig';
@@ -18,8 +19,10 @@ import { getBookingConfig } from '@/lib/bookingConfigDb';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-// GET /api/bookings?limit=100&status=pending
+// GET /api/bookings?limit=100&status=pending  (staff only: guest details)
 export async function GET(req: NextRequest) {
+  const denied = adminOnly(req);
+  if (denied) return denied;
   const dbGuard = guardDbConfigured();
   if (dbGuard) return dbGuard;
 
