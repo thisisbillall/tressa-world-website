@@ -2,6 +2,8 @@
 // deps). The slip carries venue + slot + guest + payment details, the
 // embedded QR, and the discount note for the priority window.
 
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { PDFDocument, StandardFonts, rgb, PDFFont, PDFPage } from 'pdf-lib';
 import { put } from '@vercel/blob';
 import {
@@ -114,6 +116,19 @@ function drawWrapped(
   return cy;
 }
 
+// pdf-lib has no letter-spacing option, so spaced text goes down one letter at a time.
+function drawSpaced(
+  page: PDFPage,
+  text: string,
+  opts: { x: number; y: number; size: number; spacing: number; font: PDFFont; color: ReturnType<typeof rgb> },
+) {
+  let x = opts.x;
+  for (const ch of text) {
+    page.drawText(ch, { x, y: opts.y, size: opts.size, font: opts.font, color: opts.color });
+    x += opts.font.widthOfTextAtSize(ch, opts.size) + opts.spacing;
+  }
+}
+
 export async function buildBookingPdf(b: BookingPdfInput): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(`TRESSA Booking ${b.booking_code}`);
@@ -134,11 +149,24 @@ export async function buildBookingPdf(b: BookingPdfInput): Promise<Uint8Array> {
 
   // --- Header band --------------------------------------------------------
   page.drawRectangle({ x: 0, y: height - 90, width, height: 90, color: MAROON });
-  page.drawText('TRESSA PAY', {
-    x: margin, y: height - 45, size: 22, font: serifBold, color: CREAM,
+  // Gold round logo, then the name with what TRESSA is underneath (same words as
+  // the homepage). If the logo can't be read the text just starts at the margin.
+  let brandX = margin;
+  try {
+    const logo = await pdf.embedPng(
+      await readFile(join(process.cwd(), 'public', 'brand', 'tressa-logo-mark.png')),
+    );
+    const lh = 70;
+    const lw = lh * (logo.width / logo.height);
+    // The file has clear space around the circle (about 14% left, 13% right).
+    page.drawImage(logo, { x: margin - lw * 0.14, y: height - 45 - lh / 2, width: lw, height: lh });
+    brandX = margin + lw * 0.73 + 14;
+  } catch { /* text-only header */ }
+  drawSpaced(page, 'TRESSA', {
+    x: brandX, y: height - 46, size: 25, spacing: 5, font: serif, color: CREAM,
   });
-  page.drawText('PRIORITY BOOKING SLIP', {
-    x: margin, y: height - 68, size: 9, font: sansBold, color: GOLD,
+  drawSpaced(page, 'THE SKY · BAR · RESTAURANT · SUITES', {
+    x: brandX + 1, y: height - 62, size: 7, spacing: 1.3, font: sansBold, color: GOLD,
   });
   const refText = `BKG-${b.id.slice(0, 8).toUpperCase()}`;
   const refW = sansBold.widthOfTextAtSize(refText, 9);
@@ -263,7 +291,7 @@ export async function buildBookingPdf(b: BookingPdfInput): Promise<Uint8Array> {
   const amount = Number(b.amount) || 0;
   const payRows: { label: string; value: string }[] = [
     { label: 'Amount Paid', value: `INR ${amount.toLocaleString('en-IN')}.00` },
-    { label: 'Status', value: (b.payment_status || '').toUpperCase() || '-' },
+    { label: 'Status', value: b.payment_status === 'not_required' ? 'FREE BOOKING' : (b.payment_status || '').toUpperCase() || '-' },
     { label: 'Razorpay Payment ID', value: b.razorpay_payment_id || '-' },
     { label: 'Razorpay Order ID', value: b.razorpay_order_id || '-' },
     {
@@ -309,9 +337,10 @@ export async function buildBookingPdf(b: BookingPdfInput): Promise<Uint8Array> {
   page.drawText(priority ? 'TRESSA PRIORITY BENEFIT' : 'STANDARD BOOKING', {
     x: margin + 14, y: py - 22, size: 9, font: sansBold, color: MAROON,
   });
+  const feeNote = amount > 0 ? ` Reservation fee of INR ${amount.toLocaleString('en-IN')} is non-refundable.` : '';
   const benefit = priority
-    ? `Show this slip / QR / code at the venue billing to get ${BOOKING_DISCOUNT_PERCENT}% OFF on your total bill via Tressa Pay, better than Zomato or Swiggy. Reservation fee of INR ${amount.toLocaleString('en-IN')} is non-refundable.`
-    : `Your slot is reserved. The ${BOOKING_DISCOUNT_PERCENT}% Tressa Pay discount applies only for bookings in ${PRIORITY_WINDOWS.map((w) => w.label).join(' or ')}. Reservation fee of INR ${amount.toLocaleString('en-IN')} is non-refundable.`;
+    ? `Show this slip / QR / code at the venue billing to get ${BOOKING_DISCOUNT_PERCENT}% OFF on your total bill via Tressa Pay, better than Zomato or Swiggy.${feeNote}`
+    : `Your slot is reserved. The ${BOOKING_DISCOUNT_PERCENT}% Tressa Pay discount applies only for bookings in ${PRIORITY_WINDOWS.map((w) => w.label).join(' or ')}.${feeNote}`;
   drawWrapped(page, benefit, margin + 14, py - 40, {
     font: sans, size: 9.5, maxWidth: contentW - 28, lineHeight: 13, color: INK,
   });

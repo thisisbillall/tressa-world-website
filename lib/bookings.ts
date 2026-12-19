@@ -11,6 +11,7 @@ import {
   isValidBookingTime,
 } from './venueConfig';
 import { isValidBookingTimeFor, type BookingConfig } from './bookingConfig';
+import { closedDateMessage } from './closedDates';
 
 // Re-export for callers that still pull these from lib/bookings.
 export const computeReservationStart = _computeReservationStart;
@@ -155,6 +156,8 @@ export function validateBooking(
     if (nightsBetween(input.check_in, input.check_out) < 1) return 'Check-out must be after check-in';
   } else {
     if (!input.reservation_date) return 'Date is required';
+    const closed = closedDateMessage(input.venue, input.reservation_date);
+    if (closed) return closed;
     if (!input.reservation_time) return 'Time is required';
     const t = input.reservation_time.slice(0, 5);
     if (cfg) {

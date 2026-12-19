@@ -4,6 +4,8 @@ import BookingClient from './BookingClient';
 import { SITE } from '@/lib/seo';
 import Link from 'next/link';
 import { breadcrumbSchema, faqSchema } from '@/lib/jsonld';
+import { NEW_YEAR_OFFER, newYearOfferOn } from '@/lib/newYearOffer';
+import { closedDaysText } from '@/lib/closedDates';
 import SiteSnow from '@/components/christmas/SiteSnow'; // CHRISTMAS THEME
 import { getBookingConfigOrFallback } from '@/lib/bookingConfigDb';
 import {
@@ -88,6 +90,7 @@ function shared(configs: BookingConfig[]) {
 
 function buildFaqs(configs: BookingConfig[]) {
   const c = shared(configs);
+  const free = newYearOfferOn();
   const seeTable = 'It varies by space; see the table above.';
   const faqs: { q: string; a: string }[] = [
     {
@@ -106,7 +109,9 @@ function buildFaqs(configs: BookingConfig[]) {
   faqs.push(
     {
       q: 'How much is the booking charge?',
-      a: c
+      a: free
+        ? `Nothing right now. With the ${NEW_YEAR_OFFER.name}, table bookings made till ${NEW_YEAR_OFFER.lastDay} are ₹0. We only need your full name and phone number.`
+        : c
         ? `₹${c.booking_fee_inr} per reservation, and it's the only thing you pay online to book. The full ₹${c.booking_fee_inr} is redeemed against your total bill at the venue, so you pay nothing extra to reserve.`
         : `A small booking charge per reservation, redeemed against your total bill at the venue. ${seeTable}`,
     },
@@ -117,8 +122,10 @@ function buildFaqs(configs: BookingConfig[]) {
     {
       q: 'What do I get when I book?',
       a: c && hasPriorityDiscount(c)
-        ? `A unique QR and booking code by SMS. Show it at billing: for a booking in an Exclusive window you get ${c.discount_percent}% off the total bill via Tressa Pay, better than Zomato or Swiggy. Your booking charge is also redeemed against your total bill.`
-        : 'A unique QR and booking code by SMS. Show it at billing at the venue, where your booking charge is redeemed against your total bill.',
+        ? `A unique QR and booking code by SMS. Show it at billing: for a booking in an Exclusive window you get ${c.discount_percent}% off the total bill via Tressa Pay, better than Zomato or Swiggy.${free ? '' : ' Your booking charge is also redeemed against your total bill.'}`
+        : free
+          ? 'A unique QR and booking code by SMS. Show it at billing at the venue.'
+          : 'A unique QR and booking code by SMS. Show it at billing at the venue, where your booking charge is redeemed against your total bill.',
     },
     { q: 'When does my QR expire?', a: qrExpiryAnswer(configs) },
   );
@@ -140,6 +147,7 @@ export default async function Page() {
   const configs = await Promise.all(SPACES.map((sp) => getBookingConfigOrFallback(sp.venue)));
   const bookingFaqs = buildFaqs(configs);
   const common = shared(configs);
+  const free = newYearOfferOn();
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -188,7 +196,9 @@ export default async function Page() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <h1 className="sr-only">
-        TRESSA Priority Booking Pune: <span className="font-bold">₹99</span> reservation (redeemed on total booking) for 10% OFF total bill at Soul, Sky and Unwind
+        {free
+          ? <>TRESSA Priority Booking Pune: book a table for ₹0 with the {NEW_YEAR_OFFER.name}, 10% OFF total bill at Soul, Sky and Unwind</>
+          : <>TRESSA Priority Booking Pune: <span className="font-bold">₹99</span> reservation (redeemed on total booking) for 10% OFF total bill at Soul, Sky and Unwind</>}
       </h1>
       <Suspense fallback={null}>
         <BookingClient />
@@ -205,7 +215,7 @@ export default async function Page() {
           <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 text-sm text-ink/75">
             <li><span className="block font-serif text-2xl text-gold">01</span>Choose a space: Soul (restaurant), The Sky (rooftop) or Unwind (bar).</li>
             <li><span className="block font-serif text-2xl text-gold">02</span>{common ? `Pick a date and ${bookingTimesText(common)}.` : 'Pick a date and a time from that space\'s booking window.'}</li>
-            <li><span className="block font-serif text-2xl text-gold">03</span>{common ? `Pay the ₹${common.booking_fee_inr} booking charge online; it is redeemed against your bill.` : 'Pay the booking charge online; it is redeemed against your bill.'}</li>
+            <li><span className="block font-serif text-2xl text-gold">03</span>{free ? `Enter your full name and phone number. Booking is free with the ${NEW_YEAR_OFFER.name}.` : common ? `Pay the ₹${common.booking_fee_inr} booking charge online; it is redeemed against your bill.` : 'Pay the booking charge online; it is redeemed against your bill.'}</li>
             <li><span className="block font-serif text-2xl text-gold">04</span>Get a QR and booking code by SMS and show it at billing.</li>
           </ol>
 
@@ -224,6 +234,7 @@ export default async function Page() {
               <tbody>
                 {SPACES.map((sp, i) => {
                   const c = configs[i];
+                  const closedDays = closedDaysText(sp.venue);
                   return (
                     <tr key={sp.venue} className="border-b border-maroon/10 align-top">
                       <th scope="row" className="py-4 pr-4 font-normal">
@@ -232,8 +243,8 @@ export default async function Page() {
                       </th>
                       {c.enabled ? (
                         <>
-                          <td className="py-4 pr-4 text-ink/75">{bookingTimesText(c).replace(/^any/, 'Any')}</td>
-                          <td className="py-4 pr-4 text-ink/75">₹{c.booking_fee_inr}, redeemed on your bill</td>
+                          <td className="py-4 pr-4 text-ink/75">{bookingTimesText(c).replace(/^any/, 'Any')}{closedDays && <span className="block text-xs text-maroon">Fully booked on {closedDays}</span>}</td>
+                          <td className="py-4 pr-4 text-ink/75">{free ? <><s className="opacity-60">₹{NEW_YEAR_OFFER.crossedOutPrice}</s> ₹0 till {NEW_YEAR_OFFER.lastDay}</> : <>₹{c.booking_fee_inr}, redeemed on your bill</>}</td>
                           <td className="py-4 pr-4 text-ink/75">{hasPriorityDiscount(c) ? `${priorityWindowsText(c)}: ${c.discount_percent}% off the total bill` : 'None'}</td>
                         </>
                       ) : (

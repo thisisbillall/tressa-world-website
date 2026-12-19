@@ -162,7 +162,7 @@ export default async function BookingQrPage({ params }: { params: { code: string
                 <Cell label="Date" value={fmtDate(booking.reservation_date)} />
                 <Cell label="Time" value={timeLabel || booking.reservation_time || ''} />
                 <Cell label="Guests" value={String(booking.guests ?? '')} />
-                <Cell label="Reservation" value={amount ? `₹${amount.toLocaleString('en-IN')}` : '-'} />
+                <Cell label="Reservation" value={amount ? `₹${amount.toLocaleString('en-IN')}` : 'Free'} />
               </>
             )}
           </dl>
@@ -175,8 +175,8 @@ export default async function BookingQrPage({ params }: { params: { code: string
               <p className="mt-1.5 text-[12px] text-ink leading-relaxed">
                 Show this QR / code at the venue and get{' '}
                 <strong>{BOOKING_DISCOUNT_PERCENT}% OFF</strong> on the total bill via
-                Tressa Pay, better than Zomato or Swiggy. Your ₹{amount.toLocaleString('en-IN')} booking
-                amount is redeemed against your total billing at the venue.
+                Tressa Pay, better than Zomato or Swiggy.
+                {amount > 0 && ` Your ₹${amount.toLocaleString('en-IN')} booking amount is redeemed against your total billing at the venue.`}
               </p>
             </div>
           )}
@@ -188,8 +188,8 @@ export default async function BookingQrPage({ params }: { params: { code: string
               </p>
               <p className="mt-1.5 text-[12px] text-ink leading-relaxed">
                 Your slot is held at the venue. The {BOOKING_DISCOUNT_PERCENT}% bill discount applies only for
-                Exclusive slots in {PRIORITY_WINDOWS.map((w) => w.label).join(' or ')}. Your
-                ₹{amount.toLocaleString('en-IN')} booking amount is redeemed against your total billing at the venue.
+                Exclusive slots in {PRIORITY_WINDOWS.map((w) => w.label).join(' or ')}.
+                {amount > 0 && ` Your ₹${amount.toLocaleString('en-IN')} booking amount is redeemed against your total billing at the venue.`}
               </p>
             </div>
           )}

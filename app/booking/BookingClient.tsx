@@ -22,6 +22,8 @@ import {
 import type { VenueId } from '@/lib/venueTypes';
 import { sky, soul, unwind } from '@/lib/brandImages';
 import { apiFetch } from '@/lib/apiClient';
+import { NEW_YEAR_OFFER, indianMobile, newYearOfferOn } from '@/lib/newYearOffer';
+import { closedDateMessage } from '@/lib/closedDates';
 import { track } from '@/lib/analytics';
 import { broadcastTables } from '@/utils/broadcast';
 import { useChristmasSeason } from '@/lib/christmas'; // CHRISTMAS THEME
@@ -161,6 +163,9 @@ export default function BookingClient() {
   );
 
   const fee = cfg?.booking_fee_inr ?? BOOKING_FEE_INR;
+  // NEW YEAR OFFER: the guest pays ₹0, shown next to a crossed-out price.
+  const free = fee > 0 && newYearOfferOn();
+  const payable = free ? 0 : fee;
   const discount = cfg?.discount_percent ?? BOOKING_DISCOUNT_PERCENT;
   const priorityWindows = cfg?.priority_windows ?? PRIORITY_WINDOWS;
 
@@ -173,6 +178,8 @@ export default function BookingClient() {
   const defaultTime = exclusiveTimes[0]?.value ?? times[0]?.value ?? '15:00';
 
   const [date, setDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  // This space is closed on the picked date (a party, an event).
+  const dateClosed = closedDateMessage(venue.apiVenue, date);
   const [slotType, setSlotType] = useState<'exclusive' | 'premium'>('exclusive');
   const [time, setTime] = useState<string>(defaultTime);
   const [guests, setGuests] = useState<number>(2);
@@ -233,8 +240,12 @@ export default function BookingClient() {
       setErrorMsg(venue.disabledReason || 'Bookings not open for this venue yet.');
       return;
     }
+    if (dateClosed) {
+      setErrorMsg(dateClosed);
+      return;
+    }
     if (!agreed) {
-      setErrorMsg('Please accept the Terms & non-refundable reservation policy to continue.');
+      setErrorMsg(free ? 'Please accept the Terms to continue.' : 'Please accept the Terms & non-refundable reservation policy to continue.');
       return;
     }
     if (guests < 1 || guests > 20) {
@@ -248,6 +259,18 @@ export default function BookingClient() {
     const email = String(fd.get('email') || '').trim();
     const notes = String(fd.get('notes') || '').trim() || undefined;
 
+    if (name.length < 2) {
+      setErrorMsg('Please enter your full name.');
+      (e.currentTarget.elements.namedItem('name') as HTMLInputElement | null)?.focus();
+      return;
+    }
+    // Free bookings have no payment step, so the number has to be a real one.
+    if (free ? !indianMobile(phone) : !phone) {
+      setErrorMsg('Please enter a valid 10-digit mobile number. Your booking QR is sent there.');
+      (e.currentTarget.elements.namedItem('phone') as HTMLInputElement | null)?.focus();
+      return;
+    }
+
     const payload = {
       venue: venue.apiVenue,
       customer_name: name,
@@ -259,7 +282,7 @@ export default function BookingClient() {
       notes,
     };
     // Funnel properties only: never the guest's name, phone or email.
-    const funnel = { space: venue.label, guests, fee, exclusive_time: priority };
+    const funnel = { space: venue.label, guests, fee: payable, exclusive_time: priority, ...(free && { offer: 'new-year' }) };
     track('booking_submitted', funnel);
 
     try {
@@ -277,7 +300,7 @@ export default function BookingClient() {
       if (!rzpCfg?.order_id) {
         // Free-booking path (no Razorpay): treat confirmation as the purchase.
         trackPixel('Purchase', {
-          value: fee,
+          value: 0,
           currency: 'INR',
           content_name: venue.label,
           content_category: venue.apiVenue,
@@ -447,7 +470,11 @@ export default function BookingClient() {
 
             <div className="mt-5 flex flex-wrap gap-2 md:gap-3 max-w-md">
               <Badge dark icon={<BadgePercent size={14} />} title={`${discount}% OFF total bill`} />
-              <Badge dark icon={<ShieldCheck size={14} />} title={`₹${fee} booking charge only`} />
+              <Badge
+                dark
+                icon={<ShieldCheck size={14} />}
+                title={free ? <><Price was={NEW_YEAR_OFFER.crossedOutPrice} now={payable} /> booking charge</> : `₹${fee} booking charge only`}
+              />
             </div>
           </div>
         </motion.aside>
@@ -455,9 +482,20 @@ export default function BookingClient() {
         {/* RIGHT — form column */}
         <section className="md:h-full md:overflow-y-auto px-5 md:px-12 py-8 md:py-12">
           <div className="max-w-3xl mx-auto">
-            <p className="text-[10px] tracking-[0.5em] uppercase text-maroon mb-2">Reserve your time</p>
+            {free ? (
+              <p className="mb-3 inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 bg-gold px-3 py-1.5 text-[10px] md:text-[11px] font-semibold tracking-[0.2em] uppercase text-maroon">
+                {NEW_YEAR_OFFER.name}
+                <span className="font-normal tracking-[0.12em]">till {NEW_YEAR_OFFER.lastDay}</span>
+              </p>
+            ) : (
+              <p className="text-[10px] tracking-[0.5em] uppercase text-maroon mb-2">Reserve your time</p>
+            )}
             <h2 className=" text-xl md:text-3xl font-light text-ink">
-              One step.  <span className="font-extrabold">₹{fee}</span> booking charge, <span className="font-extrabold">{discount}% </span> OFF total bill.
+              {free ? (
+                <>Book your table for <Price was={NEW_YEAR_OFFER.crossedOutPrice} now={payable} />, <span className="font-extrabold">{discount}% </span> OFF total bill.</>
+              ) : (
+                <>One step.  <span className="font-extrabold">₹{fee}</span> booking charge, <span className="font-extrabold">{discount}% </span> OFF total bill.</>
+              )}
             </h2>
             <p className="mt-2 text-sm text-muted">
               A Tressa-exclusive discount benefit beyond Zomato &amp; Swiggy.
@@ -467,7 +505,11 @@ export default function BookingClient() {
                 </span>
               )}
               <span className="block mt-1 text-[11px] text-maroon">
-                <span className="font-extrabold">₹{fee}</span> is the booking charge only. It is redeemed against your total billing at the venue.
+                {free ? (
+                  <>No payment needed. Just your name and phone number to book.</>
+                ) : (
+                  <><span className="font-extrabold">₹{fee}</span> is the booking charge only. It is redeemed against your total billing at the venue.</>
+                )}
               </span>
             </p>
 
@@ -650,6 +692,12 @@ export default function BookingClient() {
                     </Field>
                   </div>
 
+                  {dateClosed && (
+                    <p role="alert" className="text-[12px] leading-relaxed text-red-700 bg-red-50 border border-red-200 px-3 py-2">
+                      {dateClosed}
+                    </p>
+                  )}
+
                   <div>
                     <label className="text-[9px] tracking-[0.3em] uppercase text-maroon mb-2 flex items-center gap-1.5">
                       <Clock size={13} /> Slot type
@@ -709,11 +757,28 @@ export default function BookingClient() {
                     )}
                   </div>
 
-                  <TextInput label="Full Name" name="name" required autoComplete="name" />
+                  <TextInput label="Full Name" name="name" required autoComplete="name" minLength={2} />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <TextInput label="Phone" name="phone" type="tel" required autoComplete="tel" />
+                    <TextInput label="Phone" name="phone" type="tel" inputMode="tel" required autoComplete="tel" placeholder={free ? '10-digit mobile number' : undefined} />
                     <TextInput label="Email (optional)" name="email" type="email" autoComplete="email" />
                   </div>
+
+                  {free && (
+                    <dl className="border border-gold/50 bg-gold/5 px-4 py-3 text-[12px] text-ink">
+                      <div className="flex justify-between py-1">
+                        <dt>Booking charge</dt>
+                        <dd className="text-muted line-through">₹{NEW_YEAR_OFFER.crossedOutPrice}</dd>
+                      </div>
+                      <div className="flex justify-between py-1 text-green-700">
+                        <dt>{NEW_YEAR_OFFER.name}</dt>
+                        <dd>-₹{NEW_YEAR_OFFER.crossedOutPrice}</dd>
+                      </div>
+                      <div className="mt-1 flex items-baseline justify-between border-t border-dashed border-maroon/20 pt-2.5 text-maroon">
+                        <dt className="font-medium">You pay now</dt>
+                        <dd className="text-xl font-bold">₹{payable}</dd>
+                      </div>
+                    </dl>
+                  )}
 
                   <label className="flex items-start gap-3 cursor-pointer select-none">
                     <input
@@ -727,7 +792,10 @@ export default function BookingClient() {
                       <a href="/terms" target="_blank" rel="noopener" className="text-maroon underline hover:text-gold">
                         Terms &amp; Refund Policy
                       </a>{' '}
-                      and acknowledge the ₹{fee} booking charge is redeemed on the total billing at the venue, and is non-refundable if the slot is not used. Sky bookings additionally have a cover charge that is billed with your menu at the venue.
+                      {free
+                        ? <>and understand the booking charge is waived under the {NEW_YEAR_OFFER.name}, so there is no booking amount to redeem on the bill.</>
+                        : <>and acknowledge the ₹{fee} booking charge is redeemed on the total billing at the venue, and is non-refundable if the slot is not used.</>}{' '}
+                      Sky bookings additionally have a cover charge that is billed with your menu at the venue.
                     </span>
                   </label>
 
@@ -739,13 +807,17 @@ export default function BookingClient() {
 
                   <button
                     type="submit"
-                    disabled={sending || !agreed || venue.disabled}
+                    disabled={sending || !agreed || venue.disabled || !!dateClosed}
                     className="w-full relative overflow-hidden py-4 text-[11px] tracking-[0.3em] uppercase bg-maroon text-cream font-medium group disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     <span className="absolute inset-0 bg-gold translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
                     <span className="relative group-hover:text-maroon transition-colors flex items-center justify-center gap-2">
                       {sending && <Loader2 className="animate-spin" size={14} />}
-                      {sending ? 'Processing…' : `Pay ₹${fee} Booking Charge & Confirm`}
+                      {sending
+                        ? 'Processing…'
+                        : free
+                          ? <>Confirm booking for <Price was={NEW_YEAR_OFFER.crossedOutPrice} now={payable} /></>
+                          : `Pay ₹${fee} Booking Charge & Confirm`}
                     </span>
                   </button>
                 </motion.form>
@@ -816,8 +888,12 @@ function Field({ label, icon, children }: { label: string; icon?: React.ReactNod
 function TextInput({ label, ...rest }: React.InputHTMLAttributes<HTMLInputElement> & { label: string }) {
   return (
     <div>
-      <label className="block text-[9px] tracking-[0.3em] uppercase text-maroon mb-2">{label}</label>
+      <label htmlFor={rest.name} className="block text-[9px] tracking-[0.3em] uppercase text-maroon mb-2">
+        {label}
+        {rest.required && <span aria-hidden className="text-red-600"> *</span>}
+      </label>
       <input
+        id={rest.name}
         {...rest}
         className="w-full bg-transparent border-b border-maroon/20 text-ink text-sm py-2 focus:outline-none focus:border-gold transition-colors"
       />
@@ -893,7 +969,18 @@ function TimeDropdown({
   );
 }
 
-function Badge({ icon, title, dark }: { icon: React.ReactNode; title: string; dark?: boolean }) {
+// The old price crossed out next to the new one. Screen readers get it in words.
+function Price({ was, now }: { was: number; now: number }) {
+  return (
+    <span className="whitespace-nowrap">
+      <span className="sr-only">₹{now}, crossed-out price ₹{was}</span>
+      <s aria-hidden className="font-normal opacity-60">₹{was}</s>{' '}
+      <span aria-hidden className="font-extrabold">₹{now}</span>
+    </span>
+  );
+}
+
+function Badge({ icon, title, dark }: { icon: React.ReactNode; title: React.ReactNode; dark?: boolean }) {
   return (
     <div
       className={`flex items-center gap-2 px-3 py-2 border text-[10px] tracking-[0.15em] uppercase ${dark

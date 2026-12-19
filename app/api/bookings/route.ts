@@ -15,6 +15,7 @@ import { generateBookingCode } from '@/lib/bookingCode';
 import { sendBookingConfirmationSmsOnce } from '@/lib/twilio';
 import { BOOKING_FEE_INR } from '@/lib/venueConfig';
 import { getBookingConfig } from '@/lib/bookingConfigDb';
+import { indianMobile, tableBookingCharge } from '@/lib/newYearOffer';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -52,7 +53,8 @@ export async function GET(req: NextRequest) {
 }
 
 // POST /api/bookings
-// - bar/restaurant/rooftop: insert with payment_status='not_required', status='pending'
+// - bar/restaurant/rooftop: flat booking charge via Razorpay. When it is ₹0 (New Year
+//   Offer) there is nothing to pay: saved as status='confirmed', payment_status='not_required'.
 // - suite: create Razorpay order + insert with payment_status='pending'; frontend opens checkout.
 export async function POST(req: NextRequest) {
   const t0 = Date.now();
@@ -129,8 +131,20 @@ export async function POST(req: NextRequest) {
       // Flat reservation fee, redeemable against the venue bill at billing —
       // no table selection, no per-head math. The discount benefit stacks on
       // top when the slot is Exclusive. Fee is per-venue (booking_config).
-      amount = cfg?.booking_fee_inr ?? BOOKING_FEE_INR;
+      amount = tableBookingCharge(cfg?.booking_fee_inr ?? BOOKING_FEE_INR);
       mark(`table path flat fee=${amount}`);
+
+      if (amount === 0) {
+        const mobile = indianMobile(body.customer_phone);
+        if (!mobile) {
+          mark('free booking without a usable mobile number');
+          return NextResponse.json(
+            { success: false, error: 'Please enter a valid 10-digit mobile number. Your booking QR is sent there.' },
+            { status: 400 },
+          );
+        }
+        body.customer_phone = mobile;
+      }
     }
 
     // Special-booking flag is no longer driven by table seat counts — leave
@@ -156,6 +170,9 @@ export async function POST(req: NextRequest) {
     }
 
     const paymentStatus = amount > 0 ? 'pending' : 'not_required';
+    // Nothing to pay means nothing left to confirm. It must not sit as 'pending':
+    // cleanupStaleBookings() deletes unpaid pending rows after 5 minutes.
+    const bookingStatus = amount > 0 ? 'pending' : 'confirmed';
 
     // ---- STEP 1: reserve the slot in the DB BEFORE calling Razorpay. ----
     // Partial unique index (sql/005) makes concurrent double-bookings impossible:
@@ -185,7 +202,7 @@ export async function POST(req: NextRequest) {
         $15, $16, NULL,
         $17,
         $18, $19,
-        'pending'
+        $20
       ) RETURNING *`;
 
     const bookingCode = generateBookingCode();
@@ -209,6 +226,7 @@ export async function POST(req: NextRequest) {
       isSpecial,
       bookingCode,
       codeExpiresAt,
+      bookingStatus,
     ];
 
     mark('db insert (reserve slot) starting');
