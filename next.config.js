@@ -36,6 +36,13 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Suites left the table booking page; old ?venue=suites links go to theirs.
+      {
+        source: '/booking',
+        has: [{ type: 'query', key: 'venue', value: 'suites' }],
+        destination: '/suites',
+        permanent: false
+      },
       // What Next does by default (/sky/ -> /sky), minus /ingest.
       { source: '/:path((?!ingest/).+)/', destination: '/:path', permanent: true },
       // Short booking links for SMS broadcasts. SMS apps send no referrer, so

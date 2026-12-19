@@ -32,6 +32,7 @@ type ApiVenue = 'restaurant' | 'rooftop' | 'bar' | 'suite';
 // numeric setting (fee / discount / window / step / priority windows) lives
 // in the booking_config table and is fetched at mount time. The fallback*
 // fields are only used until /api/booking-config responds.
+// Table spaces only: Aura suites are booked on their own page, /suites.
 const VENUES_META: {
   id: VenueId;
   apiVenue: ApiVenue;
@@ -63,15 +64,6 @@ const VENUES_META: {
       fallbackDisabled: true,
       fallbackDisabledReason: 'Sky is temporarily closed. Please check back soon.',
       hero: { src: sky[0]?.src ?? '', alt: sky[0]?.alt ?? 'TRESSA Sky' },
-    },
-    {
-      id: 'suites',
-      apiVenue: 'suite',
-      label: 'Aura',
-      tag: 'Luxury Suites',
-      hero: { src: sky[3]?.src ?? sky[0]?.src ?? '', alt: 'TRESSA Aura, Luxury Suites' },
-      fallbackDisabled: true,
-      fallbackDisabledReason: 'Aura suite booking opens soon. Stay tuned.',
     },
   ];
 
@@ -497,6 +489,13 @@ export default function BookingClient() {
                   {v.disabled && <span className="ml-2 text-[8px] opacity-70">closed</span>}
                 </button>
               ))}
+              {/* Not a table space: goes to the suites page */}
+              <Link
+                href="/suites"
+                className="px-3 py-2 text-[10px] md:text-[11px] tracking-[0.25em] uppercase border transition-all bg-white border-maroon/20 text-maroon hover:border-gold hover:text-gold"
+              >
+                Suites
+              </Link>
             </div>
 
             <AnimatePresence mode="wait">
