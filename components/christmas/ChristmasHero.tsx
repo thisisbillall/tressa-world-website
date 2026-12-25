@@ -14,12 +14,13 @@ const script = Great_Vibes({ weight: '400', subsets: ['latin'], display: 'swap' 
 //     above the chat button on tablet/desktop, above the tagline on phones)
 //   - text: "Merry Christmas / From all of us at Tressa" next to Santa
 //   - lighting: hanging lights in the top corners, warm corner glow
+//   - New Year countdown under the subtitle (NewYearCountdown.tsx, in Hero.tsx)
 // The snow is site-wide now (Snowfall.tsx, mounted from app/page.tsx,
 // app/booking/page.tsx and app/suites/page.tsx).
 //
 // It already shows only from 1 Dec to 6 Jan (lib/christmas.ts), so leaving it
 // in is harmless. To REMOVE THE HERO CHRISTMAS THEME for good:
-//   1. Delete this file and the folder public/images/christmas/.
+//   1. Delete this file, NewYearCountdown.tsx and the folder public/images/christmas/.
 //   2. components/Hero.tsx: delete every line marked "CHRISTMAS THEME".
 //   3. tailwind.config.ts: delete the sway, twinkle and peek keyframes and
 //      animations marked "CHRISTMAS THEME" (nothing else uses them).

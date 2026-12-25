@@ -11,6 +11,8 @@ import { useChristmasSeason } from '@/lib/christmas'; // CHRISTMAS THEME
 // the top of components/christmas/ChristmasHero.tsx.
 const ChristmasHero = dynamic(() => import('./christmas/ChristmasHero'), { ssr: false });
 const ChristmasMobileTree = dynamic(() => import('./christmas/ChristmasHero').then((m) => m.MobileTree), { ssr: false });
+// Countdown to 1 Jan, in place of the gold line under the subtitle.
+const NewYearCountdown = dynamic(() => import('./christmas/NewYearCountdown'), { ssr: false });
 // END CHRISTMAS THEME
 
 export default function Hero() {
@@ -69,12 +71,17 @@ export default function Hero() {
           {hero.subtitle}
         </motion.p>
 
-        <motion.div
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 1.1, delay: 1.8 }}
-          className="w-16 h-px bg-gold mx-auto my-8 origin-center"
-        />
+        {/* CHRISTMAS THEME: New Year countdown in place of the gold line */}
+        {festive ? (
+          <NewYearCountdown />
+        ) : (
+          <motion.div
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 1.1, delay: 1.8 }}
+            className="w-16 h-px bg-gold mx-auto my-8 origin-center"
+          />
+        )}
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
