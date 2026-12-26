@@ -4,14 +4,10 @@
 
 import type { BookingVenue } from './bookingConfig';
 
-const CLOSED_DATES: { venue: BookingVenue; date: string; day: string; message: string }[] = [
-  {
-    venue: 'rooftop',
-    date: '2026-12-31',
-    day: '31 December',
-    message: 'The Sky is fully booked on 31 December. You can book a table at Soul or Unwind.',
-  },
-];
+// Empty: nothing closed right now. To close a date, add an entry like:
+//   { venue: 'rooftop', date: '2026-12-31', day: '31 December',
+//     message: 'The Sky is fully booked on 31 December. You can book a table at Soul or Unwind.' },
+const CLOSED_DATES: { venue: BookingVenue; date: string; day: string; message: string }[] = [];
 
 /** Why this space can't be booked on this date (YYYY-MM-DD), or null if it can. */
 export function closedDateMessage(venue: string, date: string | null | undefined): string | null {
