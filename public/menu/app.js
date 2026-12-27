@@ -400,16 +400,17 @@ function sectionHTML(tab, sec) {
     <header class="sec-head"><p class="eyebrow">${esc(sec.eyebrow)}</p><div class="sec-titlerow"><h2 id="${id}-h">${esc(sec.title)}</h2><span class="cnt">${countLabel(n, tab)}</span></div>${sec.sub ? `<p class="sec-sub">${esc(sec.sub)}</p>` : ""}</header>${body}</section>`;
 }
 const STAR = '<svg class="ostar" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
-function quickHTML(tab) {
+function quickTiles(tab) {
   const live = OFFERS.filter(offerLive).length;
   const offer = OFFERS.length ? `<button class="qt hl" type="button" data-act="offers"><span class="qt-l">${STAR}Offers</span><span class="qt-s">${live ? `${live} on now` : `${OFFERS.length} offers`}</span></button>` : "";
   const planT = `<button class="qt pl" type="button" data-act="plan"><span class="qt-l">Order for me</span><span class="qt-s">5 quick taps</span></button>`;
-  return `<section class="quick" aria-label="Quick picks"><div class="qrow" data-lenis-prevent>${offer}${planT}${COLLECTIONS[tab].map(c => {
+  return offer + planT + COLLECTIONS[tab].map(c => {
     const n = colItems(tab, c).length;
     if (!n) return "";
     return `<button class="qt" type="button" data-col="${c.id}"><span class="qt-l">${esc(c.label)}</span><span class="qt-s">${countLabel(n, tab)}</span></button>`;
-  }).join("")}</div></section>`;
+  }).join("");
 }
+const quickHTML = tab => `<section class="quick" aria-label="Quick picks"><div class="qrow" data-lenis-prevent>${quickTiles(tab)}</div></section>`;
 function railHTML(tab, kind) {
   const sp = kind === "today";
   const items = sp ? LIVE.specials[tab].map(x => [INDEX[x.id], x.note]) : LIVE.exclusive[tab].map(id => [INDEX[id], ""]);
@@ -454,7 +455,29 @@ const sheet = $("#sheet"), sheetBody = $("#sheetBody"), scrim = $("#scrim");
 const search = $("#search"), qInput = $("#q"), results = $("#results");
 const panels = { kitchen: $("#panel-kitchen"), bar: $("#panel-bar") };
 const quickWrap = $("#quickWrap"), bannerWrap = $("#bannerWrap"), adminEl = $("#admin");
-const renderQuick = () => { if (state.tab) quickWrap.innerHTML = quickHTML(state.tab); };
+const renderQuick = () => { if (state.tab) quickWrap.innerHTML = quickHTML(state.tab); updateFab(); };
+
+/* ---------------- floating Menu button ----------------
+   Guests found the two sideways rows at the top (quick picks, and the sticky
+   section chips) hard to scroll past on a phone. With this on, both rows are
+   hidden and everything in them lives in one sheet behind a button at the
+   bottom right: quick picks, Veg only, list/grid, and every section to jump to.
+   The old rows are still built; add ?nav=classic to the address to see them. */
+const FABNAV = !/[?&]nav=classic\b/.test(location.search);
+let fab = null, fabY = 0;
+if (FABNAV) {
+  document.body.classList.add("fabnav");
+  fab = document.createElement("button");
+  fab.type = "button"; fab.className = "fab"; fab.dataset.act = "menu";
+  fab.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="fab-l">Menu</span><i class="fab-dot" hidden></i>';
+  document.body.appendChild(fab);
+}
+function updateFab() {
+  if (!fab) return;
+  const live = OFFERS.filter(offerLive).length;
+  $(".fab-dot", fab).hidden = !live;
+  fab.setAttribute("aria-label", live ? `Menu: quick picks, sections, ${live} offer${live > 1 ? "s" : ""} on now` : "Menu: quick picks and sections");
+}
 panels.kitchen.innerHTML = panelHTML("kitchen");
 panels.bar.innerHTML = panelHTML("bar");
 
@@ -483,6 +506,7 @@ function measureHero() {
 }
 function onScroll() {
   const s = window.scrollY;
+  if (fab && Math.abs(s - fabY) > 6) { fab.classList.toggle("mini", s > fabY && s > 160); fabY = s; }
   root.style.setProperty("--nbp", smooth(0, 24, s).toFixed(3));
   root.style.setProperty("--cbp", smooth(chipStick - 36, chipStick, s).toFixed(3));
 }
@@ -685,6 +709,7 @@ function viewTitle(v) {
   if (v.v === "offers") return "Offers";
   if (v.v === "offer") return OFFERS.find(o => o.id === v.id).title;
   if (v.v === "plan") return "Order for me";
+  if (v.v === "menu") return "Menu";
   return INDEX[v.id] ? INDEX[v.id].item.n : "Menu";
 }
 const backHTML = () => stack.length > 1 ? `<button class="back" type="button" data-act="back">${CHEV}${esc(viewTitle(stack[stack.length - 2]))}</button>` : "";
@@ -770,6 +795,17 @@ function infoView() {
       <p>Spirits are served to guests aged 25 and above, beer and wine to guests aged 21 and above, as per Maharashtra excise rules. Please drink responsibly and never drink and drive.</p>
       <p>FSSAI Lic. No. 115XXXXXXXXXXX · Menu effective November 2026</p>
     </div>` };
+}
+const VTOG = '<div class="vtog" role="group" aria-label="Layout"><button type="button" data-act="view" data-v="list" aria-pressed="LIST" aria-label="List view"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3.2"/></svg></button><button type="button" data-act="view" data-v="grid" aria-pressed="GRID" aria-label="Card view"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button></div>';
+function menuView() {
+  const tab = state.tab;
+  const secs = visibleSecs().map(s => {
+    const h = $("h2", s), c = $(".cnt", s), on = s.id === activeSec;
+    return `<li><button class="mq-sec${on ? " on" : ""}" type="button" data-jump="${s.id}"${on ? ' aria-current="true"' : ""}><span class="mq-t">${esc(h ? h.textContent : s.dataset.short)}</span><span class="mq-n">${on ? "You're here · " : ""}${esc(c ? c.textContent : "")}</span></button></li>`;
+  }).join("");
+  const veg = tab === "kitchen" ? `<button class="vegbtn" type="button" data-act="veg" data-key="veg" aria-pressed="${state.veg}"><span class="mark v" aria-hidden="true"></span>Veg only</button>` : "<span></span>";
+  const vt = VTOG.replace("LIST", String(state.view !== "grid")).replace("GRID", String(state.view === "grid"));
+  return { dark: false, html: `<p class="sh-eyebrow">${TABS[tab]} · Decide quickly</p><h3 class="sh-name" id="sh-title"><span>Menu</span></h3><div class="mq-grid">${quickTiles(tab)}</div><div class="mq-tools">${veg}${vt}</div><p class="mq-h">Jump to</p><ul class="mq-secs">${secs}</ul>` };
 }
 function offersView() {
   const cards = OFFERS.map(o => {
@@ -903,7 +939,7 @@ function renderSheet(reset) {
   const v = stack[stack.length - 1]; if (!v) return;
   const st = sheet.scrollTop, ae = document.activeElement;
   const prev = ae && sheet.contains(ae) && ae.dataset && ae.dataset.key ? { act: ae.dataset.act, key: ae.dataset.key } : null;
-  const out = v.v === "item" ? itemView(v.id) : v.v === "col" ? colView(v.tab, v.id) : v.v === "tray" ? trayView() : v.v === "offers" ? offersView() : v.v === "offer" ? offerView(v.id) : v.v === "plan" ? planView() : infoView();
+  const out = v.v === "item" ? itemView(v.id) : v.v === "col" ? colView(v.tab, v.id) : v.v === "tray" ? trayView() : v.v === "offers" ? offersView() : v.v === "offer" ? offerView(v.id) : v.v === "plan" ? planView() : v.v === "menu" ? menuView() : infoView();
   sheet.classList.toggle("dark", out.dark);
   sheetBody.innerHTML = out.html;
   sheet.scrollTop = reset ? 0 : st;
@@ -929,6 +965,7 @@ function openView(view, push) {
   if (hasGsap) gsap.from(sheetBody.children, { opacity: 0, y: 10, duration: .42, stagger: .03, delay: wasOpen ? 0 : .1, ease: "power3.out", clearProps: "opacity,transform" });
   setTimeout(() => { const f = $(".sheet-x", sheet); if (f && stack.length) f.focus({ preventScroll: true }); }, wasOpen ? 0 : 80);
 }
+const fromMenu = () => stack.length > 0 && stack[stack.length - 1].v === "menu";
 function backView() { if (stack.length > 1) { stack.pop(); renderSheet(true); } }
 function closeSheet() {
   if (!stack.length) return;
@@ -1763,7 +1800,9 @@ document.addEventListener("click", ev => {
     else if (act === "sv-close") closeServer();
     else if (act === "tray") openView({ v: "tray" }, stack.length > 0 && stack[stack.length - 1].v !== "tray");
     else if (act === "info") openView({ v: "info" }, false);
-    else if (act === "offers") openView({ v: "offers" }, false);
+    else if (act === "offers") openView({ v: "offers" }, fromMenu());
+    else if (act === "menu") openView({ v: "menu" }, false);
+    else if (act === "veg") { state.veg = !state.veg; save(); applyVeg(); buzz(); renderSheet(false); }
     else if (act === "search") openSearch();
     else if (act === "view") setView(a.dataset.v, true);
     else if (act === "admin") openAdmin();
@@ -1781,6 +1820,8 @@ document.addEventListener("click", ev => {
     return;
   }
   if (ev.target.closest("#nbTitle")) { scrollToY(0); return; }
+  const jump = ev.target.closest("[data-jump]");
+  if (jump) { const s = document.getElementById(jump.dataset.jump); closeSheet(); if (s) setTimeout(() => goTo(s), reduce ? 0 : 470); return; }
   const chip = ev.target.closest(".chip");
   if (chip) { const s = document.getElementById(chip.dataset.target); if (s) goTo(s); return; }
   const bh = ev.target.closest("[data-bn]");
@@ -1788,7 +1829,7 @@ document.addEventListener("click", ev => {
   const off = ev.target.closest("[data-offer]");
   if (off) { openView({ v: "offer", id: off.dataset.offer }, true); return; }
   const col = ev.target.closest("[data-col]");
-  if (col) { openView({ v: "col", tab: state.tab, id: col.dataset.col }, false); return; }
+  if (col) { openView({ v: "col", tab: state.tab, id: col.dataset.col }, fromMenu()); return; }
   const sug = ev.target.closest("[data-q]");
   if (sug) { qInput.value = sug.dataset.q; renderResults(); return; }
   const it = ev.target.closest("[data-id]");
