@@ -77,10 +77,11 @@ declare global {
 
 // Thin wrapper so a missing/blocked pixel (ad-blockers, etc.) never breaks the
 // booking flow. Logged so we can spot misconfiguration in dev.
+// trackSingle: only the site-wide pixel, not the suites one (lib/suitesPixel.ts).
 function trackPixel(event: string, params?: Record<string, unknown>) {
   try {
     if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
-      window.fbq('track', event, params);
+      window.fbq('trackSingle', '1942228859741625', event, params);
     }
   } catch (e) {
     // eslint-disable-next-line no-console

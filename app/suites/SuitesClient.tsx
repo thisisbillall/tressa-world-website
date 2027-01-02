@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { apiFetch } from '@/lib/apiClient';
 import { track } from '@/lib/analytics';
+import { suitesEvent, suitesPageView } from '@/lib/suitesPixel';
 import { SITE } from '@/lib/seo';
 
 /* ------------------------------------------------------------------ types */
@@ -164,6 +165,7 @@ export default function SuitesClient({ initialTypes = null }: { initialTypes?: S
   }, []);
 
   useEffect(() => { void loadRazorpay(); }, []);
+  useEffect(() => { suitesPageView(); }, []);
   useEffect(() => { if (nightsBetween(checkIn, checkOut) < 1) setCheckOut(addDaysISO(checkIn, 1)); }, [checkIn]); // eslint-disable-line
 
   // (Re)load availability whenever the dates change.
@@ -189,6 +191,7 @@ export default function SuitesClient({ initialTypes = null }: { initialTypes?: S
     if (!t.booking_enabled) return;
     setSelectedName(t.name); setQty(1);
     track('suite_opened', { suite: t.name, nights });
+    suitesEvent('AddToCart', { suite: t.name, rooms: 1, value: typePreview(t, Math.max(nights, 1), 1).total });
   };
 
   return (
@@ -539,6 +542,7 @@ function BookingModal({ type, nights, checkIn, checkOut, qty, setCheckIn, setChe
       if (!loaded) throw new Error('Could not load the payment gateway. Please retry.');
 
       track('suite_checkout_opened', funnel);
+      suitesEvent('InitiateCheckout', { suite: type.name, rooms: q, value: p.total });
       let paid = false;
       const release = (reason: 'cancelled' | 'failed') => {
         if (paid) return;
@@ -569,6 +573,7 @@ function BookingModal({ type, nights, checkIn, checkOut, qty, setCheckIn, setChe
             const rooms: ConfirmedRoom[] = vj.bookings || [];
             const total = rooms.reduce((s, r) => s + (Number(r.total_amount) || 0), 0);
             track('suite_booked', { ...funnel, total });
+            suitesEvent('Purchase', { suite: type.name, rooms: q, value: total, eventID: vj.group_ref });
             setConfirmed({ ref: vj.group_ref, rooms, total });
             autoDownloadInvoice(vj.group_ref);
           } catch (verErr: any) {
