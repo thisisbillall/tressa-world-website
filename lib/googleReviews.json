@@ -1,0 +1,187 @@
+{
+  "fetchedAt": "2027-01-02T10:36:02.555Z",
+  "rating": 4.6,
+  "total": 1973,
+  "reviews": [
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT2sxWExWRmtXSEpYUWs1RGNsSlBURlpTWDFsMk1sRRAB",
+      "name": "Deepak Kulkarni",
+      "role": "Google review, January 2027",
+      "rating": 4,
+      "quote": "Taste was good but very much overpriced. Not happy with the food quantity as well. Just suggestion to the hotel management to consider...",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2sxWExWRmtXSEpYUWs1RGNsSlBURlpTWDFsMk1sRRAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOk1XLVFkWHJXQk5DclJPTFZSX1l2MlE%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a-/ALV-UjVasEu4FmSt9ocH68gtlY68VTvHQcpAgrNyp4neiBDUWDSkiU_Jyg=s64-c-rp-mo-ba12-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT25ONk5FSXlha05pUVRsbVVuaG9SWEp0YWxkemJIYxAB",
+      "name": "Saniya suryavanshi",
+      "role": "Google review, January 2027",
+      "rating": 5,
+      "quote": "It was a great experience",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25ONk5FSXlha05pUVRsbVVuaG9SWEp0YWxkemJIYxAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOnN6NEIyakNiQTlmUnhoRXJtaldzbHc%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a/ACg8ocJm4ed92yrh-uiAGaITKAfgwZ2wCQL0k0_C44H4eWYac1KJAg=s64-c-rp-mo-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT2xoNFpISmhjbGRuYTBaSmRtdENRekJDZUZreFRIYxAB",
+      "name": "charushi mishra",
+      "role": "Google review, January 2027",
+      "rating": 5,
+      "quote": "The food and vibe was very good. Loved it",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2xoNFpISmhjbGRuYTBaSmRtdENRekJDZUZreFRIYxAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOlh4ZHJhcldna0ZJdmtCQzBCeFkxTHc%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a/ACg8ocLXg-sy5nplIi6qKHC5S7bW44HJgFQJsVUSJ88MHb-1exmlxA=s64-c-rp-mo-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT210NE1HZHlMV2RtUm13eWVrdDZXRGM1VTJvNVMxRRAB",
+      "name": "vitthal kasbe",
+      "role": "Google review, January 2027",
+      "rating": 5,
+      "quote": "Excellent ambience and food quality",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT210NE1HZHlMV2RtUm13eWVrdDZXRGM1VTJvNVMxRRAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOmt4MGdyLWdmRmwyekt6WDc5U2o5S1E%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a/ACg8ocI-0BlGwcd1Vz5Ke6_jO0o11rLY-UwrBd1JoSNWYwqCaklSjs0Y=s64-c-rp-mo-ba12-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT2trNWFrSldTMjFMYUVsblZreEVXRzFNTWxJeVZFRRAB",
+      "name": "Rucha Desai",
+      "role": "Google review, December 2026",
+      "rating": 5,
+      "quote": "Great experience! Loved it!!",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2trNWFrSldTMjFMYUVsblZreEVXRzFNTWxJeVZFRRAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOkk5akJWS21LaElnVkxEWG1MMlIyVEE%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a/ACg8ocJr93OzPl1ElG_1YvgftiGNWaZlNhv2A7pT-C3qoMiQJjUdTLk=s64-c-rp-mo-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT2xOUVgwaHlXWE5rVUZWeU9FVkRRMlZMYW5kMFZVRRAB",
+      "name": "Abhir Agarwal",
+      "role": "Google review, December 2026",
+      "rating": 5,
+      "quote": "The staff here is exceptional. From the managers to the servers to the housekeeping boys everyone are very humble and polite. The food...",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2xOUVgwaHlXWE5rVUZWeU9FVkRRMlZMYW5kMFZVRRAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOlNQX0hyWXNkUFVyOEVDQ2VLand0VUE%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a-/ALV-UjWT1ng3c5GWWN6-SllLngey1eHe2cM7rduhu-bwTpB4wdum2RH8=s64-c-rp-mo-ba12-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT2kxUFdGaHdSWEJJVFZWalFrWmFTVzFHUWpSS2IyYxAB",
+      "name": "Amit hule",
+      "role": "Google review, December 2026",
+      "rating": 5,
+      "quote": "We had a fantastic birthday party at Tressa; the ambiance, food, and service were all excellent. It is truly a gem of a place in the...",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2kxUFdGaHdSWEJJVFZWalFrWmFTVzFHUWpSS2IyYxAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOi1PWFhwRXBITVVjQkZaSW1GQjRKb2c%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a-/ALV-UjUEi5MQ6he55A5AquQWZ7OpqJcYNWvifmLqR3yppyS_AKEIRUKGuw=s64-c-rp-mo-ba12-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT25OblVYVjZhRVIxU21Ka2VrdFlSekpDVWsxa1MyYxAB",
+      "name": "Orange Stories",
+      "role": "Google review, December 2026",
+      "rating": 5,
+      "quote": "Tressa is a lovely place to enjoy good food and a beautiful ambience! Loved the overall vibe, thoughtful interiors and the warm...",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25OblVYVjZhRVIxU21Ka2VrdFlSekpDVWsxa1MyYxAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOnNnUXV6aER1SmJkektYRzJCUk1kS2c%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a-/ALV-UjWFcT0h9w60VpEAEVTmEBLhfRh2SdBVLQz4cAff8vKUT65A7l0=s64-c-rp-mo-ba12-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT201NFEzRkNaWFZvTXpONGRHdHVTMnB3T1hoNmFHYxAB",
+      "name": "Anshika Jagtap",
+      "role": "Google review, December 2026",
+      "rating": 5,
+      "quote": "Had such a lovely experience at Tressa! ✨ The cave-themed ambience is absolutely stunning, with beautiful interiors and a gorgeous...",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT201NFEzRkNaWFZvTXpONGRHdHVTMnB3T1hoNmFHYxAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOm54Q3FCZXVoMzN4dGtuS2pwOXh6aGc%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a/ACg8ocKgu5scu0dU3F6guzLbmPL8BIroo4rBTWC6HJtOdaAyk7-PvQ=s64-c-rp-mo-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT2sxaWVVNWxMVFJUVWpNNWF5MHdNbUpCV0dWTmMxRRAB",
+      "name": "Resma Acharya",
+      "role": "Google review, December 2026",
+      "rating": 5,
+      "quote": "Had a lovely experience at Tressa – A Rooftop Restro Bar! ✨ The ambience is beautiful and aesthetic, with great rooftop vibes, making...",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2sxaWVVNWxMVFJUVWpNNWF5MHdNbUpCV0dWTmMxRRAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOk1ieU5lLTRTUjM5ay0wMmJBWGVNc1E%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a-/ALV-UjXRcjRDSyh-lTeko9SroZJ8XcEENjc6PbGREIQJawbKIoFB3nA=s64-c-rp-mo-ba12-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT2t4Nk5URkdXVVZuWmkxNFpEWjNORkI2VkcxMlpsRRAB",
+      "name": "Pranjali Chaudhari",
+      "role": "Google review, December 2026",
+      "rating": 5,
+      "quote": "Good food and lovely ambience",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2t4Nk5URkdXVVZuWmkxNFpEWjNORkI2VkcxMlpsRRAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOkx6NTFGWUVnZi14ZDZ3NFB6VG12ZlE%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a/ACg8ocKOIC06Q8YGbz4sIHx6wNKAGqHN9wvsB8zpsqSMEeM1y2HVGQ=s64-c-rp-mo-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT2xoNlNXOU5UbVZHZW1VMVRsZERVRU5QVkMxNFRWRRAB",
+      "name": "sachin chavan",
+      "role": "Google review, December 2026",
+      "rating": 5,
+      "quote": "Very good ambience n nice food",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2xoNlNXOU5UbVZHZW1VMVRsZERVRU5QVkMxNFRWRRAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOlh6SW9NTmVGemU1TldDUENPVC14TVE%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a/ACg8ocIZ-F8hjPqfe7J8InFewC3CuADAWCo0K4AGjUnA7xeqB1gAlg=s64-c-rp-mo-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT20wNGFXWkdkeTFFTkVOTVFWWm5kV1ZaVlRKU2VGRRAB",
+      "name": "Atul Kanakdande",
+      "role": "Google review, December 2026",
+      "rating": 4,
+      "quote": "Very nice food & ambience",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT20wNGFXWkdkeTFFTkVOTVFWWm5kV1ZaVlRKU2VGRRAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOm04aWZGdy1ENENMQVZndWVZVTJSeFE%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a/ACg8ocKD3ZBkXYtwc8qe8dBDlH6XwyQDxv5BcUzoAPuJflHQ61StKg=s64-c-rp-mo-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT2s5WWJrMUhiM05mTUhVNVRtVkVaVjlTZGkxUlMwRRAB",
+      "name": "Saurabh Honmane",
+      "role": "Google review, December 2026",
+      "rating": 5,
+      "quote": "Food delicious Service top one and best place for your party anniversary birthday Special thanks to Kirti for nice decoration Ambience...",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2s5WWJrMUhiM05mTUhVNVRtVkVaVjlTZGkxUlMwRRAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOk9Ybk1Hb3NfMHU5TmVEZV9Sdi1RS0E%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a-/ALV-UjXfJNDKi7L3wlrcegfVKZUVRQHa6-GKYOa4oPcPClP9eNSZyp34=s64-c-rp-mo-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT2tOMlZEVmhSbGw0YWxaVWMwMXdZekUzUm1aNWIyYxAB",
+      "name": "avinash natekar",
+      "role": "Google review, December 2026",
+      "rating": 4,
+      "quote": "Food was all good but little costly than it actually should be .. rooftop is actually closed and no zomato/swiggy discounts on rooftop...",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2tOMlZEVmhSbGw0YWxaVWMwMXdZekUzUm1aNWIyYxAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOkN2VDVhRll4alZUc01wYzE3RmZ5b2c%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a-/ALV-UjWrHQIF3TsA5RPeka0jfImJowaz7q1fL0cGqJFNO9E_KGqgSLX6Cg=s64-c-rp-mo-ba12-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT2xvek1FWnNWRWR2WnpObmVEUjFRM3BQT1cxeGQwRRAB",
+      "name": "Akshay A",
+      "role": "Google review, December 2026",
+      "rating": 5,
+      "quote": "Everything good. Food quality and taste awesome. I do recommend.",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT2xvek1FWnNWRWR2WnpObmVEUjFRM3BQT1cxeGQwRRAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOlozMEZsVEdvZzNneDR1Q3pPOW1xd0E%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a/ACg8ocK58bTCIdgus_WNVbgnqw2lsWNmWwL0XxvhGo3RNK_zKXYRpQWs=s64-c-rp-mo-ba12-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT25ocU4xbEdWbXBGYkdJNFZYcFVNMDVPY1hSTWVXYxAB",
+      "name": "Sandip Shinde",
+      "role": "Google review, December 2026",
+      "rating": 5,
+      "quote": "Food and service was good amazing experience, will visit again",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25ocU4xbEdWbXBGYkdJNFZYcFVNMDVPY1hSTWVXYxAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOnhqN1lGVmpFbGI4VXpUM05OcXRMeWc%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a-/ALV-UjV-4hj5eezPmPl_A7UK6V8SzZ4O7iNUFACOMlmlhrNkVxF6zn5t=s64-c-rp-mo-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT25KeFRYTmZRMVk1U3pCbFdsaE9VMGhFZWxacFkzYxAB",
+      "name": "Shivaraj Rajashekar",
+      "role": "Google review, December 2026",
+      "rating": 5,
+      "quote": "Reallyyy polite and patient staff, quick service and flavourful food🤩... The first floor had a really family friendly ambience...",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25KeFRYTmZRMVk1U3pCbFdsaE9VMGhFZWxacFkzYxAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOnJxTXNfQ1Y5SzBlWlhOU0hEelZpY3c%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a/ACg8ocI7RyheEbxKoW1ZBE85EBI67RDuW_y39-_nBnkIbMYMXCGs8w=s64-c-rp-mo-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT25CeFJWWnJXWGc1Ulc0eFYxQklia3RaVm5Gb1JrRRAB",
+      "name": "amar patil",
+      "role": "Google review, December 2026",
+      "rating": 5,
+      "quote": "Went here for dinner and had a really solid experience. the staff was polite, supportive and attentive, and the seating felt...",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT25CeFJWWnJXWGc1Ulc0eFYxQklia3RaVm5Gb1JrRRAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOnBxRVZrWXg5RW4xV1BIbktZVnFoRkE%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a-/ALV-UjW4ZoPfW25-va1I2cVFWuQuuo5vy8hIsXm-GGFiyDPSdeTA2rTzlQ=s64-c-rp-mo-br100"
+    },
+    {
+      "id": "Ci9DQUlRQUNvZENodHljRjlvT21WNE5YVXphRkkxY0RWd1ZUVmlablkwYUdGb2FHYxAB",
+      "name": "Shubham Dhake",
+      "role": "Google review, December 2026",
+      "rating": 5,
+      "quote": "It's just superb. Ambience, service, food what not. Food is really tasty and top notch. Highly recommend.",
+      "url": "https://www.google.com/maps/reviews/data=!4m8!14m7!1m6!2m5!1sCi9DQUlRQUNvZENodHljRjlvT21WNE5YVXphRkkxY0RWd1ZUVmlablkwYUdGb2FHYxAB!2m1!1s0x0:0x377712b7e9c140d8!3m1!1s2@1:CAIQACodChtycF9oOmV4NXUzaFI1cDVwVTViZnY0aGFoaGc%7C%7C?hl=en-US",
+      "avatar": "https://lh3.googleusercontent.com/a/ACg8ocLj_IIOArr-m_9_wMpNKEjXOLZJ01zc-7dJvBw3UYSd-bq8lQ=s64-c-rp-mo-ba12-br100"
+    }
+  ]
+}

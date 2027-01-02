@@ -6,6 +6,7 @@ out
 !.env.example
 .DS_Store
 *.log
+.env
 
 # Unoptimized DSLR source folders — re-generate public/images/venues via `npm run optimize:images`
 /public/Sky

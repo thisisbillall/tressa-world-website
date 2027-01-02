@@ -18,6 +18,8 @@ const nextConfig = {
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384, 512, 640, 750],
     minimumCacheTTL: 60 * 60 * 24 * 7,
     remotePatterns: [
+      // Google reviewers' profile photos (lib/googleReviews.json)
+      { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
       { protocol: 'https', hostname: 'images.unsplash.com' },
       { protocol: 'https', hostname: 'plus.unsplash.com' }
     ]

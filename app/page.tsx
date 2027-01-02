@@ -10,6 +10,7 @@ import VideoSection from '@/components/VideoSection';
 import ParallaxQuote from '@/components/ParallaxQuote';
 import Menu from '@/components/Menu';
 import Gallery from '@/components/Gallery';
+import Testimonials from '@/components/Testimonials';
 import FAQ from '@/components/FAQ';
 import Marquee from '@/components/Marquee';
 import Footer from '@/components/Footer';
@@ -101,7 +102,10 @@ export default function Home() {
         <Gallery />
         <ParallaxQuote />
 
-        {/* 5. Answers. (StatsCounter is off until it has real numbers.) */}
+        {/* 5. Guest reviews */}
+        <Testimonials />
+
+        {/* 6. Answers. (StatsCounter is off until it has real numbers.) */}
         <FAQ />
       </main>
       <Footer />
