@@ -13,8 +13,8 @@ const config: Config = {
         muted: '#7a6a5a'
       },
       fontFamily: {
-        sans: ['var(--font-poppins)', 'sans-serif'],
-        serif: ['var(--font-playfair)', 'serif']
+        sans: ['var(--font-poppins-ext)', 'var(--font-poppins)', 'sans-serif'],
+        serif: ['var(--font-playfair-ext)', 'var(--font-playfair)', 'serif']
       },
       keyframes: {
         fadeUp: { '0%': { opacity: '0', transform: 'translateY(40px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },

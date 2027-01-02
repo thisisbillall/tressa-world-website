@@ -1,6 +1,6 @@
 'use client';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Great_Vibes } from 'next/font/google';
+import localFont from 'next/font/local';
 import { useEffect, useState } from 'react';
 
 // CHRISTMAS THEME: countdown to the New Year in the homepage hero, between the
@@ -11,7 +11,7 @@ import { useEffect, useState } from 'react';
 // delete this file and the lines marked CHRISTMAS THEME in components/Hero.tsx.
 // It needs useChristmasSeason from lib/christmas.ts.
 
-const script = Great_Vibes({ weight: '400', subsets: ['latin'], display: 'swap' });
+const script = localFont({ src: '../../app/fonts/great-vibes-latin.woff2', weight: '400', display: 'swap' });
 
 // Midnight 1 January (IST) of the year about to start.
 function target(now: number): { year: number; at: number } {

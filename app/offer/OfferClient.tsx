@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, useReducedMotion, type Variants } from 'framer-motion';
-import { Great_Vibes } from 'next/font/google';
+import localFont from 'next/font/local';
 import { ArrowUpRight, BedDouble, MapPin, UtensilsCrossed } from 'lucide-react';
 import { type CSSProperties, type ReactNode } from 'react';
 import { track } from '@/lib/analytics';
@@ -16,7 +16,7 @@ import { SITE } from '@/lib/seo';
 // Laptops and up (lg): greeting and cards on the left, three tilted columns of
 // photos drifting up and down on the right.
 
-const script = Great_Vibes({ weight: '400', subsets: ['latin'], display: 'swap' });
+const script = localFont({ src: '../fonts/great-vibes-latin.woff2', weight: '400', display: 'swap' });
 
 type Photo = { src: string; alt: string };
 
