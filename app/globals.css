@@ -154,3 +154,71 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 @keyframes loaderSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .loader-ring { animation-duration: 3.5s; } }
+
+/* Testimonials: soft light orbs drifting behind the cards. */
+.testimonial-orb {
+  position: absolute; border-radius: 9999px; pointer-events: none;
+  background: radial-gradient(circle, rgba(227,171,50,0.16) 0%, rgba(227,171,50,0) 70%);
+  animation: testimonialOrb 14s ease-in-out infinite alternate;
+}
+@keyframes testimonialOrb {
+  from { transform: translate3d(0, 0, 0); opacity: 0.6; }
+  to   { transform: translate3d(30px, -40px, 0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .testimonial-orb { animation: none; } }
+
+/* Testimonials: gold spoon and knife in the card corner. A band of light sweeps
+   across the metal (masked to its shape) while a small glint flashes. The
+   component puts .is-shining on one card at a time; masks are costly to animate. */
+.cutlery {
+  position: absolute; right: 0; bottom: -16px; width: 112px; height: 112px;
+  background: url('/images/testimonials/spoon-knife.svg') center / contain no-repeat;
+}
+.cutlery-shine {
+  position: absolute; inset: 0; overflow: hidden;
+  -webkit-mask: url('/images/testimonials/spoon-knife.svg') center / contain no-repeat;
+  mask: url('/images/testimonials/spoon-knife.svg') center / contain no-repeat;
+}
+.cutlery-shine::after {
+  content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 45%;
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,250,230,0.95) 50%, rgba(255,255,255,0) 100%);
+  transform: translateX(-160%) skewX(-18deg);
+  animation: cutleryShine 1.3s ease-in-out both;
+}
+@keyframes cutleryShine {
+  from { transform: translateX(-160%) skewX(-18deg); }
+  to   { transform: translateX(330%) skewX(-18deg); }
+}
+.cutlery-glint {
+  position: absolute; left: 12%; top: 16%; width: 18px; height: 18px; opacity: 0;
+  background:
+    radial-gradient(ellipse 50% 7% at center, #fffbe8 0%, rgba(255,251,232,0) 100%),
+    radial-gradient(ellipse 7% 50% at center, #fffbe8 0%, rgba(255,251,232,0) 100%),
+    radial-gradient(circle at center, rgba(255,240,190,0.9) 0%, rgba(255,240,190,0) 32%);
+  animation: cutleryGlint 1.3s ease-in-out both;
+}
+@keyframes cutleryGlint {
+  0%, 20%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  55%           { opacity: 1; transform: scale(1.25) rotate(45deg); }
+}
+.card-edge:not(.is-shining) :is(.cutlery-shine, .cutlery-glint) { display: none; }
+
+/* Testimonials: near the screen edges each card turns gold from its outer side
+   and fades out. The component sets --edge (0 in view, 1 gone) and --side. */
+.card-edge { opacity: calc(1 - var(--edge, 0) * 0.5); }
+.card-gold {
+  position: absolute; inset: 0;
+  opacity: min(1, calc(var(--edge, 0) * 2.4));
+  transform: scaleX(var(--side, 1));
+  background: linear-gradient(90deg, #f0c660 0%, rgba(227,171,50,0.9) 30%, rgba(205,150,42,0.58) 65%, rgba(184,135,29,0.18) 100%);
+}
+/* On phones a card's outer half is off screen, so the gold reaches further in. */
+@media (max-width: 767px) {
+  .card-gold {
+    background: linear-gradient(90deg, #f0c660 0%, rgba(240,190,75,0.95) 42%, rgba(227,171,50,0.72) 72%, rgba(205,150,42,0.34) 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-edge { opacity: 1; }
+  .card-gold { display: none; }
+}

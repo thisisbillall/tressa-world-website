@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="140" height="140">
+  <defs>
+    <linearGradient id="metal" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#8a5a12"/><stop offset=".22" stop-color="#e3ab32"/><stop offset=".42" stop-color="#fff0bf"/><stop offset=".6" stop-color="#e9b440"/><stop offset="1" stop-color="#7a4a0e"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#b8801f"/><stop offset=".3" stop-color="#f3cb69"/><stop offset=".62" stop-color="#fff3cd"/><stop offset=".68" stop-color="#d79a2a"/><stop offset="1" stop-color="#f6d57c"/>
+    </linearGradient>
+    <radialGradient id="bowl" cx=".62" cy=".72" r=".8">
+      <stop offset="0" stop-color="#ffe9a8"/><stop offset=".4" stop-color="#dba032"/><stop offset="1" stop-color="#7a4a0e"/>
+    </radialGradient>
+  </defs>
+  <!-- knife, leaning right -->
+  <g transform="translate(70 84) rotate(42)">
+    <path d="M-7 -6V-70C-7 -79 -4 -84 1 -86C7 -76 9 -58 9 -40C9 -26 8 -14 6 -6Z" fill="url(#blade)" stroke="#8a5a12" stroke-width=".6"/>
+    <rect x="-7.5" y="-7" width="14" height="5" rx="2" fill="url(#metal)"/>
+    <path d="M-5 -2H4.500C5 20 6.500 40 7 56C7 65 -7.500 65 -7.500 56C-7 40 -5.500 20 -5 -2Z" fill="url(#metal)"/>
+  </g>
+  <!-- soft shadow where the spoon crosses over -->
+  <g transform="translate(71.500 86.500) rotate(-42)" opacity=".35"><path d="M-3.500 -38H3.500C3.500 0 6 34 7 56C7 65 -7 65 -7 56C-6 34 -3.500 0 -3.500 -38Z" fill="#2a1206"/></g>
+  <!-- spoon, leaning left -->
+  <g transform="translate(70 84) rotate(-42)">
+    <path d="M-3 -40H3C3 0 5.500 34 6.500 56C6.500 65 -6.500 65 -6.500 56C-5.500 34 -3 0 -3 -40Z" fill="url(#metal)"/>
+    <path d="M0 -84C10 -84 16.500 -73 16.500 -60C16.500 -47 9 -37 3 -34H-3C-9 -37 -16.500 -47 -16.500 -60C-16.500 -73 -10 -84 0 -84Z" fill="url(#metal)"/>
+    <path d="M0 -80.500C8 -80.500 13.300 -71 13.300 -60C13.300 -49 7 -40.500 0 -40.500C-7 -40.500 -13.300 -49 -13.300 -60C-13.300 -71 -8 -80.500 0 -80.500Z" fill="url(#bowl)"/>
+    <path d="M-8.500 -66C-7.500 -72 -4.500 -75.500 -1 -76.500" fill="none" stroke="#fff6da" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+  </g>
+</svg>
