@@ -6,12 +6,9 @@ import dynamic from 'next/dynamic'; // CHRISTMAS THEME
 import { useSiteContent } from '@/lib/siteContent';
 import { useChristmasSeason } from '@/lib/christmas'; // CHRISTMAS THEME
 
-// CHRISTMAS THEME: hero decorations (Santa, tree, Merry Christmas text, lights).
-// Loaded only during the festive season (1 Dec to 6 Jan). Removal steps are at
-// the top of components/christmas/ChristmasHero.tsx.
-const ChristmasHero = dynamic(() => import('./christmas/ChristmasHero'), { ssr: false });
-const ChristmasMobileTree = dynamic(() => import('./christmas/ChristmasHero').then((m) => m.MobileTree), { ssr: false });
-// Countdown to 1 Jan, in place of the gold line under the subtitle.
+// CHRISTMAS THEME: New Year countdown ("Happy New Year" from midnight 1 Jan),
+// in place of the gold line under the subtitle. Shows until 6 Jan, then the
+// gold line comes back on its own. The Santa, tree and lights are gone.
 const NewYearCountdown = dynamic(() => import('./christmas/NewYearCountdown'), { ssr: false });
 // END CHRISTMAS THEME
 
@@ -36,12 +33,7 @@ export default function Hero() {
         />
       </div>
 
-      {/* CHRISTMAS THEME: lights, snow, Santa + greeting, desktop tree */}
-      {festive && <ChristmasHero />}
-
       <motion.div style={{ y, opacity }} className="relative z-10 text-center px-6">
-        {/* CHRISTMAS THEME: tree above the tagline on phones */}
-        {festive && <ChristmasMobileTree />}
         <motion.p
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}

@@ -5,10 +5,11 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft, CalendarDays, Check, ChevronLeft, ChevronRight, Loader2,
-  Minus, Plus, ShieldCheck, Sparkles, Users, X,
+  Minus, Plus, Sparkles, Star, Users, X,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/apiClient';
 import { track } from '@/lib/analytics';
+import { SITE } from '@/lib/seo';
 
 /* ------------------------------------------------------------------ types */
 type SuiteType = {
@@ -235,21 +236,25 @@ export default function SuitesClient({ initialTypes = null }: { initialTypes?: S
           <Link href="/" className="inline-flex items-center gap-1.5 text-[10px] md:text-[11px] tracking-[0.25em] uppercase text-cream/80 hover:text-gold transition-colors">
             <ArrowLeft size={14} /> Back to TRESSA
           </Link>
-          <div className="mt-8 md:mt-10 max-w-2xl">
+          <GoogleRating />
+          {/* Margins below are tuned so every visible gap in the hero is equal
+              (about 18px), measured letter to letter. Phones get more room (32px)
+              above the heading. */}
+          <div className="mt-[5px] md:mt-2 max-w-2xl lg:max-w-none">
             <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}
-              className="text-[9px] md:text-[11px] tracking-[0.4em] md:tracking-[0.5em] uppercase text-gold mb-3 md:mb-4">TRESSA · Stay With Us</motion.p>
-            <motion.h2 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.1 }}
-              className="font-serif text-5xl md:text-6xl font-light text-cream leading-[1.02]">Aura Suites</motion.h2>
-            <motion.p initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.2 }}
-              className="mt-4 text-[12.5px] md:text-base text-cream/90 leading-relaxed max-w-xl">
-              Choose your suite, pick how many rooms and your dates,<br className="hidden sm:block" /> and book in one secure payment.
+              className="text-[9px] md:text-[11px] tracking-[0.4em] md:tracking-[0.5em] uppercase text-gold mb-[21px] md:mb-[5px]">
+              TRESSA · Stay With Us
+              {/* Real count across all channels (72 on 1 Jan 2027). Update it if bookings change. */}
+              <span className="mt-1.5 block tracking-[0.2em] md:mt-0 md:inline">
+                <span className="hidden md:inline"> · </span>
+                <span className="mr-0.5 inline-block bg-gold px-1.5 py-0.5 text-[12px] md:text-[14px] font-semibold leading-none tracking-[0.04em] text-maroon">70+</span>{' '}
+                bookings in the last 30 days
+              </span>
             </motion.p>
-            <div className="mt-7 hidden sm:flex flex-wrap gap-2.5">
-              <HeroBadge icon={<ShieldCheck size={14} />} label="Secure payment" />
-              <HeroBadge icon={<CalendarDays size={14} />} label="Live availability" />
-              <HeroBadge icon={<Sparkles size={14} />} label="Seasonal offers" />
-            </div>
+            <motion.h2 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.1 }}
+              className="text-center md:text-left font-serif text-5xl md:text-6xl font-light text-cream leading-[1.02]">Aura Suites</motion.h2>
           </div>
+          <AvailableOn />
         </div>
       </section>
 
@@ -285,12 +290,79 @@ export default function SuitesClient({ initialTypes = null }: { initialTypes?: S
   );
 }
 
-/* ------------------------------------------------------------- hero badge */
-function HeroBadge({ icon, label }: { icon: React.ReactNode; label: string }) {
+/* ---------------------------------------------------------- google rating */
+// Copied from the Google listing on 1 Jan 2027. Update both when they change.
+const GOOGLE_RATING = { score: 4.6, reviews: 1964 };
+
+// Tag hanging from the top edge of the page, top right, laid out like Google's
+// own rating block.
+function GoogleRating() {
+  const { score, reviews } = GOOGLE_RATING;
+  const stars = Math.round(score * 2) / 2; // Google rounds to the nearest half star
+  const count = reviews.toLocaleString('en-US');
   return (
-    <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-white/25 bg-white/10 backdrop-blur-xl text-cream text-[10px] tracking-[0.18em] uppercase [box-shadow:0_8px_28px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.2)]">
-      <span className="text-gold">{icon}</span>{label}
-    </span>
+    <a href={SITE.business.mapUrl} target="_blank" rel="noopener noreferrer"
+      aria-label={`Rated ${score} out of 5 from ${count} reviews on Google`}
+      className="absolute right-5 md:right-[8%] top-0 z-10 flex flex-col items-center rounded-b-xl lg:rounded-b-2xl bg-maroon-dark px-2.5 py-1.5 lg:px-6 lg:pt-7 lg:pb-5 text-cream transition-colors duration-300 hover:bg-maroon [box-shadow:0_14px_40px_rgba(0,0,0,0.45)]">
+      <span className="text-[24px] lg:text-[50px] font-semibold leading-none">{score.toFixed(1)}</span>
+      <span className="mt-[5px] lg:mt-2 flex gap-0.5" aria-hidden>
+        {Array.from({ length: 5 }).map((_, i) => (
+          <span key={i} className="relative block h-3 w-3 lg:h-[18px] lg:w-[18px]">
+            <Star className="absolute inset-0 h-full w-full fill-cream/30" strokeWidth={0} />
+            <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${Math.min(Math.max(stars - i, 0), 1) * 100}%` }}>
+              <Star className="h-3 w-3 lg:h-[18px] lg:w-[18px] max-w-none fill-[#FBBC04]" strokeWidth={0} />
+            </span>
+          </span>
+        ))}
+      </span>
+      <span className="mt-[5px] lg:mt-2.5 flex items-center gap-1 lg:gap-1.5 whitespace-nowrap text-[10px] lg:text-[13px] leading-none text-cream/90">
+        <GoogleG className="h-2.5 w-2.5 lg:h-3.5 lg:w-3.5 shrink-0" />
+        {count} reviews
+      </span>
+    </a>
+  );
+}
+
+function GoogleG({ className }: { className?: string }) {
+  return (
+    <svg viewBox="1 1 22 22" className={className} aria-hidden>
+      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+    </svg>
+  );
+}
+
+/* ---------------------------------------------------------- booking sites */
+// Sites that also list the suites. Logos are each brand's own app icon.
+// desktopOnly: left out on phones so the rest fit on one line.
+const BOOKING_SITES: { name: string; logo: string; desktopOnly?: boolean }[] = [
+  { name: 'Booking.com', logo: '/ota/booking.png' },
+  { name: 'Agoda', logo: '/ota/agoda.png' },
+  { name: 'Expedia', logo: '/ota/expedia.png' },
+  { name: 'Hotels.com', logo: '/ota/hotels.png' },
+  { name: 'Trip.com', logo: '/ota/trip.png', desktopOnly: true },
+];
+
+function AvailableOn() {
+  return (
+    <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.3 }}
+      className="mt-2.5 md:mt-[9px]">
+      <p id="available-on" className="text-center md:text-left text-[9.5px] md:text-[10.5px] tracking-[0.28em] uppercase text-gold">Available &amp; trusted on</p>
+      {/* Phones: always one line. The text scales with the screen width and the
+          icons, padding and gaps are in em, so the whole row shrinks together. */}
+      <ul aria-labelledby="available-on"
+        className="mt-3.5 md:mt-[13px] -mx-2.5 md:mx-0 flex md:flex-wrap justify-center md:justify-start gap-[0.4em] md:gap-2 text-[length:min(2.75vw,12px)] md:text-[12.5px]">
+        {BOOKING_SITES.map((site) => (
+          <li key={site.name}
+            className={`${site.desktopOnly ? 'hidden md:inline-flex' : 'inline-flex'} shrink-0 items-center gap-[0.3em] md:gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/10 backdrop-blur-xl py-[0.5em] pl-[0.45em] pr-[0.6em] md:py-1.5 md:pl-2.5 md:pr-3.5 font-medium text-cream [box-shadow:0_8px_28px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.2)]`}>
+            <Image src={site.logo} alt="" width={20} height={20} unoptimized className="h-[1.5em] w-[1.5em] md:h-5 md:w-5 rounded-[0.35em] md:rounded-[5px] bg-white" />
+            {site.name}
+          </li>
+        ))}
+      </ul>
+    </motion.div>
   );
 }
 

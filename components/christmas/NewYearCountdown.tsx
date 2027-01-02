@@ -7,8 +7,9 @@ import { useEffect, useState } from 'react';
 // subtitle and the buttons (it takes the place of the small gold line). Counts
 // to midnight on 1 January India time, so every visitor sees the same clock.
 // From midnight it says "Happy New Year" instead, until the season ends on
-// 6 Jan. To remove: delete this file and the lines marked CHRISTMAS THEME in
-// components/Hero.tsx.
+// 6 Jan, when it hides itself and the gold line is back. To remove it for good:
+// delete this file and the lines marked CHRISTMAS THEME in components/Hero.tsx.
+// It needs useChristmasSeason from lib/christmas.ts.
 
 const script = Great_Vibes({ weight: '400', subsets: ['latin'], display: 'swap' });
 

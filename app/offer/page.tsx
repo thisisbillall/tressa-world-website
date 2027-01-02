@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import OfferClient from './OfferClient';
-import SiteSnow from '@/components/christmas/SiteSnow';
 import { SITE } from '@/lib/seo';
 
 // CHRISTMAS THEME: the festive showcase page. A single screen (no scrolling)
@@ -33,7 +32,6 @@ export default function OfferPage() {
   return (
     <>
       <OfferClient />
-      <SiteSnow />
     </>
   );
 }

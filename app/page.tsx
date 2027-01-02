@@ -15,7 +15,6 @@ import Marquee from '@/components/Marquee';
 import Footer from '@/components/Footer';
 import ScrollProgress from '@/components/ScrollProgress';
 import RooftopNight from '@/components/RooftopNight';
-import SiteSnow from '@/components/christmas/SiteSnow'; // CHRISTMAS THEME
 import { SITE, fullAddress } from '@/lib/seo';
 import { breadcrumbSchema, faqSchema, DEFAULT_FAQS } from '@/lib/jsonld';
 
@@ -106,8 +105,6 @@ export default function Home() {
         <FAQ />
       </main>
       <Footer />
-      {/* CHRISTMAS THEME: snow falling over every section, hero to footer */}
-      <SiteSnow />
 
       {/* Crawlable SEO copy — screen-reader accessible, search-engine-indexed */}
       <section className="sr-only" aria-label="About TRESSA World Pune">
