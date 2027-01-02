@@ -1,6 +1,9 @@
 /* Visitor analytics for the table QR menus (PostHog, same project as the
-   website: see lib/analytics.ts). Tracks how many guests open each space's
-   menu, from which table, and which dishes and drinks they look at and add.
+   website: see lib/analytics.ts). Tracks which dishes and drinks guests look
+   at, add and search for, and from which table.
+
+   These guests are already at the venue, so they must not count as website
+   visitors: no page views are sent from here, only our own menu_ events.
 
    Kept apart from app.js: it only listens to the same clicks, so the menu
    works exactly the same if this file fails or is blocked. Runs only on the
@@ -48,10 +51,13 @@
       autocapture: false,
       rageclick: false,
       capture_dead_clicks: false,
+      capture_pageview: false,
+      capture_pageleave: false,
       disable_session_recording: true,
-      // Every menu event, page views included, says which space and table.
+      // Only menu_ events go out, each with its space and table. PostHog's own
+      // ($pageview, $web_vitals...) would put the menus in the website numbers.
       before_send: (e) => {
-        if (!e || staff()) return null;
+        if (!e || staff() || !/^menu_/.test(e.event)) return null;
         e.properties = Object.assign({}, e.properties, { menu_space: space, table: tableNow() || null });
         return e;
       },
