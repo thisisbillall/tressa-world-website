@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import { Poppins, Playfair_Display } from 'next/font/google';
 import './globals.css';
+import { playfair, playfairExt, poppins, poppinsExt } from './fonts';
 import TransitionProvider from '@/components/TransitionProvider';
 import OfferBanner from '@/components/OfferBanner';
 import ChatWidget from '@/components/ChatWidget';
@@ -14,20 +14,6 @@ import {
   hotelSchema,
   servicesSchema
 } from '@/lib/jsonld';
-
-const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
-  variable: '--font-poppins',
-  display: 'swap'
-});
-
-const playfair = Playfair_Display({
-  subsets: ['latin'],
-  weight: ['400', '600'],
-  variable: '--font-playfair',
-  display: 'swap'
-});
 
 const title = `${SITE.name} | Rooftop Lounge, Family Restaurant, Bar & Luxury Suites in Pune`;
 const ogTitle = `${SITE.name} | Rooftop · Restaurant · Bar · Suites in Pune`;
@@ -151,13 +137,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en-IN"
-      className={`${poppins.variable} ${playfair.variable}`}
+      className={`${poppins.variable} ${poppinsExt.variable} ${playfair.variable} ${playfairExt.variable}`}
       suppressHydrationWarning
     >
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
         {/* Razorpay — warm up the connection so the checkout modal opens
             instantly after the booking POST returns, instead of waiting on
             a fresh TLS handshake + 50-100KB download. */}

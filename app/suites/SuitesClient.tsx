@@ -461,7 +461,7 @@ function TypeCard({ type, nights, onBook }: { type: SuiteType; nights: number; o
                 <p className="text-[10px] tracking-[0.2em] uppercase text-muted">From</p>
                 <p className="mt-0.5 flex items-baseline gap-2">
                   {type.offer_active && <span className="text-sm text-muted/70 line-through">{inr(p.perNight)}</span>}
-                  <span className="font-serif text-2xl text-maroon">{inr(p.perNightAfter)}</span>
+                  <span className="text-xl font-medium text-maroon">{inr(p.perNightAfter)}</span>
                   <span className="text-[11px] text-muted">/ night</span>
                 </p>
                 <p className="text-[10px] text-muted mt-0.5">+ {type.gst_rate}% GST</p>
@@ -642,7 +642,7 @@ function BookingModal({ type, nights, checkIn, checkOut, qty, setCheckIn, setChe
                   ))}
                   <div className="flex items-center justify-between px-4 py-3 bg-cream/40">
                     <span className="text-[11px] tracking-[0.2em] uppercase text-muted">Total paid</span>
-                    <span className="font-serif text-xl text-maroon">{inr(confirmed.total)}</span>
+                    <span className="text-xl font-medium text-maroon">{inr(confirmed.total)}</span>
                   </div>
                 </div>
                 <p className="mt-4 text-[12px] text-muted">Your invoice is downloading and an SMS has been sent. Show your reference at reception.</p>
@@ -687,7 +687,7 @@ function BookingModal({ type, nights, checkIn, checkOut, qty, setCheckIn, setChe
                   <Row label={`GST (${type.gst_rate}%)`} value={inr(p.gst)} muted />
                   <div className="pt-2 mt-1 border-t border-maroon/10 flex items-center justify-between">
                     <span className="text-[11px] tracking-[0.2em] uppercase text-muted">Total payable</span>
-                    <span className="font-serif text-2xl text-maroon">{inr(p.total)}</span>
+                    <span className="text-2xl font-medium text-maroon">{inr(p.total)}</span>
                   </div>
                 </div>
 
